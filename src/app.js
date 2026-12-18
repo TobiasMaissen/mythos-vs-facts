@@ -147,6 +147,11 @@
             '<span>' + esc(item.category) + '</span>' +
           '</div>' +
           '<div class="flex items-center gap-2">' +
+            (item.deepDiveUrl
+              ? '<a href="' + esc(item.deepDiveUrl) + '" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-[var(--primary)] text-[var(--primary-foreground)] hover:opacity-90 transition-opacity whitespace-nowrap">' +
+                  '<span>' + esc(item.deepDiveLabel || '3D-Ansicht') + ' →</span>' +
+                '</a>'
+              : '') +
             '<span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-xs font-semibold ' + esc(v.badgeClass) + '">' +
               '<span class="w-1.5 h-1.5 rounded-full ' + esc(v.dotClass) + '"></span>' +
               esc(v.label) +

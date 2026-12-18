@@ -58,6 +58,8 @@
     {
       "number": 1,
       "id": "weltraumschrott",
+      "deepDiveUrl": "./technologie/starlink/",
+      "deepDiveLabel": "3D Höhen-Querschnitt erleben",
       "domain": "space",
       "category": "Raumfahrt & Umwelt",
       "verdictId": "distorted",

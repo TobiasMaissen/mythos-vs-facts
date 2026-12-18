@@ -1,0 +1,1328 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>#01 Starlink &amp; Weltraumschrott — 3D Höhen-Querschnitt</title>
+  <meta name="description" content="Physik der Orbits: Warum Starlink bei 480–550 km in unter 5 Jahren verglüht, während Trümmer ab 865–1'200 km Jahrhunderte bis Jahrtausende kreisen. Stand Dezember 2026." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23020408'/%3E%3Ccircle cx='16' cy='16' r='5' fill='none' stroke='%2356c8ff' stroke-width='2'/%3E%3Cellipse cx='16' cy='16' rx='12' ry='4.5' transform='rotate(-24 16 16)' fill='none' stroke='%2356c8ff' stroke-opacity='0.65' stroke-width='1.5'/%3E%3C/svg%3E" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #020408;
+      color: #f4f7fb;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    #webgl-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      cursor: grab;
+    }
+    #webgl-container.is-dragging { cursor: grabbing; }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .cinema-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        radial-gradient(115% 100% at 32% 50%, transparent 48%, rgba(2, 4, 8, 0.72) 100%),
+        linear-gradient(180deg, rgba(2, 4, 8, 0.56) 0%, transparent 16%, transparent 84%, rgba(2, 4, 8, 0.72) 100%);
+    }
+
+    /* 3D-verankerte Höhen-Labels im Raum */
+    #space-labels {
+      position: fixed;
+      inset: 0;
+      z-index: 8;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .alt-tag {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform: translate3d(-999px, -999px, 0);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      text-shadow: 0 2px 14px rgba(2, 4, 8, 0.95);
+      transition: opacity 280ms ease;
+    }
+    .alt-tag.is-cyan { color: #8ad8ff; }
+    .alt-tag.is-crimson { color: #ff8a6b; }
+
+    .zone-callout {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform: translate3d(-999px, -999px, 0);
+      max-width: 240px;
+      text-shadow: 0 2px 18px rgba(2, 4, 8, 0.96);
+      transition: opacity 320ms ease;
+    }
+    .zone-callout .z-title {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+      color: #f8fafc;
+    }
+    .zone-callout.is-cyan .z-title { color: #bfe8ff; }
+    .zone-callout.is-crimson .z-title { color: #ffb39c; }
+    .zone-callout .z-sub {
+      margin-top: 4px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: rgba(198, 212, 232, 0.78);
+    }
+
+    /* Oberste Navigationszeile */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 28px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      background: linear-gradient(180deg, rgba(2, 4, 8, 0.78) 0%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      pointer-events: auto;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+    }
+
+    .nav-link {
+      color: rgba(203, 217, 236, 0.78);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 180ms ease;
+      white-space: nowrap;
+    }
+    .nav-link:hover { color: #ffffff; }
+    .nav-sep { color: rgba(255, 255, 255, 0.22); }
+    .nav-current { color: rgba(148, 206, 255, 0.92); font-weight: 600; }
+
+    /* Modus-Umschalter oben rechts */
+    .mode-switch {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid rgba(190, 218, 255, 0.16);
+      background: rgba(7, 12, 22, 0.68);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: rgba(196, 211, 232, 0.74);
+      font-size: 12px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+    .mode-btn:hover { color: #ffffff; }
+    .mode-btn.is-active {
+      background: rgba(86, 178, 255, 0.22);
+      color: #f8fafc;
+      box-shadow: inset 0 0 0 1px rgba(124, 198, 255, 0.42);
+    }
+    .mode-btn.is-active.is-debris {
+      background: rgba(248, 113, 113, 0.22);
+      box-shadow: inset 0 0 0 1px rgba(252, 165, 165, 0.42);
+    }
+
+    /* Headline-Block oben mittig (über dem dunklen Zwischenraum) */
+    .hero-head {
+      position: fixed;
+      top: 78px;
+      left: 34%;
+      max-width: 470px;
+      z-index: 14;
+      pointer-events: none;
+    }
+
+    .verdict-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .verdict-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.36);
+    }
+
+    .hero-h1 {
+      font-family: Georgia, "Iowan Old Style", "Times New Roman", serif;
+      font-size: clamp(26px, 2.85vw, 42px);
+      font-weight: 500;
+      line-height: 1.14;
+      letter-spacing: -0.015em;
+      color: #f8fafc;
+      text-shadow: 0 6px 32px rgba(2, 4, 8, 0.92);
+    }
+
+    .hero-lead {
+      margin-top: 10px;
+      font-size: 14px;
+      line-height: 1.5;
+      color: rgba(196, 212, 232, 0.78);
+      text-shadow: 0 2px 16px rgba(2, 4, 8, 0.95);
+    }
+
+    /* Schwebendes Fakten- & Quellen-Panel unten rechts (Look A3) */
+    .fact-panel {
+      position: fixed;
+      right: 26px;
+      bottom: 20px;
+      width: min(442px, calc(100vw - 40px));
+      max-height: calc(100vh - 200px);
+      overflow-y: auto;
+      z-index: 16;
+      padding: 15px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(190, 218, 255, 0.15);
+      background: rgba(6, 10, 18, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+    }
+
+    .panel-kicker {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(164, 198, 236, 0.85);
+      margin-bottom: 9px;
+    }
+
+    .panel-toggle-btn {
+      display: none;
+      background: none;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #e2e8f0;
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+
+    .fact-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 12.5px;
+      line-height: 1.44;
+      color: rgba(216, 226, 240, 0.88);
+    }
+
+    .fact-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .fact-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      margin-top: 7px;
+      flex-shrink: 0;
+    }
+    .fact-dot.is-cyan { background: #5cc8ff; box-shadow: 0 0 8px rgba(92, 200, 255, 0.8); }
+    .fact-dot.is-crimson { background: #ff7b59; box-shadow: 0 0 8px rgba(255, 123, 89, 0.8); }
+    .fact-dot.is-neutral { background: #94a3b8; }
+
+    .fact-list strong {
+      color: #ffffff;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .critique-strip {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 9px;
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      background: rgba(245, 158, 11, 0.08);
+      font-size: 12px;
+      line-height: 1.5;
+      color: rgba(235, 222, 198, 0.9);
+    }
+    .critique-strip strong {
+      color: #fbbf24;
+      font-weight: 600;
+    }
+
+    .sources-row {
+      margin-top: 13px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .src-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid rgba(190, 218, 255, 0.16);
+      background: rgba(15, 23, 38, 0.72);
+      color: #dceaff;
+      font-size: 12px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
+    }
+    .src-chip:hover {
+      border-color: rgba(124, 198, 255, 0.65);
+      background: rgba(30, 52, 86, 0.78);
+      color: #ffffff;
+    }
+
+    .bottom-hint {
+      position: fixed;
+      left: 28px;
+      bottom: 24px;
+      z-index: 12;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(176, 196, 222, 0.62);
+      pointer-events: none;
+    }
+
+    #webgl-fallback {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: #020408;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      text-align: center;
+    }
+
+    @media (max-width: 980px) {
+      .hero-head {
+        left: 22px;
+        right: 22px;
+        top: 66px;
+        max-width: none;
+      }
+      .hero-h1 { font-size: 24px; }
+      .hero-lead { font-size: 13px; }
+      .top-bar { padding: 12px 16px; flex-wrap: wrap; }
+      .fact-panel {
+        left: 16px;
+        right: 16px;
+        bottom: 14px;
+        width: auto;
+        padding: 14px 16px;
+      }
+      .panel-toggle-btn { display: inline-block; }
+      .fact-panel.is-collapsed .panel-body { display: none; }
+      .bottom-hint { display: none; }
+    }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 2px solid #7cc0ff;
+      outline-offset: 2px;
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+
+  <div id="webgl-container" aria-label="Interaktiver 3D Höhen-Querschnitt der Erdorbits"></div>
+  <div class="cinema-vignette"></div>
+
+  <!-- 3D-projizierte Höhen-Skalen und Zonen-Labels -->
+  <div id="space-labels">
+    <div id="lbl480" class="alt-tag is-cyan">480 km</div>
+    <div id="lbl550" class="alt-tag is-cyan">550 km</div>
+    <div id="lbl865" class="alt-tag is-crimson">865 km</div>
+    <div id="lbl1200" class="alt-tag is-crimson">1'200 km</div>
+
+    <div id="calloutStarlink" class="zone-callout is-cyan">
+      <div class="z-title">&lt; 5 Jahre Selbstreinigung</div>
+      <div class="z-sub">Starlink-Schale (11'171 aktiv) · Restatmosphäre bremst defekte Einheiten bis zum Verglühen.</div>
+    </div>
+
+    <div id="calloutDebris" class="zone-callout is-crimson">
+      <div class="z-title">Jahrhunderte bis &gt; 1'000 Jahre</div>
+      <div class="z-sub">ASAT-Trümmer (China 2007: 65 % noch da) &amp; Alt-Satelliten — kaum Atmosphäre im hohen LEO.</div>
+    </div>
+  </div>
+
+  <!-- Obere Navigation + Fokus-Umschalter -->
+  <header class="top-bar">
+    <nav class="nav-group" aria-label="Navigation">
+      <a href="../../kosmos/" class="nav-link">← Kosmos</a>
+      <span class="nav-sep">/</span>
+      <a href="../../index.html" class="nav-link">Alle 16 Fakten</a>
+      <span class="nav-sep">/</span>
+      <span class="nav-current">#01 Raumfahrt</span>
+    </nav>
+
+    <div class="mode-switch" role="group" aria-label="Orbit-Zone fokussieren">
+      <button type="button" data-focus="both" class="mode-btn is-active">Beide Zonen</button>
+      <button type="button" data-focus="starlink" class="mode-btn">480–550 km · Starlink</button>
+      <button type="button" data-focus="debris" class="mode-btn">865–1'200 km · Alt-Schrott</button>
+    </div>
+  </header>
+
+  <!-- Headline über dem dunklen Weltraum-Zwischenraum -->
+  <section class="hero-head" aria-label="Aussage">
+    <div class="verdict-row">
+      <span class="verdict-pill">Stark verzerrt</span>
+    </div>
+    <h1 class="hero-h1">«Er müllt den Weltraum mit Starlink voll.»</h1>
+    <p class="hero-lead">
+      Physik der Orbits: Warum die Flughöhe entscheidet, ob Satelliten von selbst verglühen — oder ob Trümmer Jahrtausende bleiben.
+    </p>
+  </section>
+
+  <!-- Fakten- & Medien-Panel unten rechts (Look A3, geprüfte Dez.-2026-Daten) -->
+  <aside id="factPanel" class="fact-panel" aria-label="Fakten und Quellen">
+    <div class="panel-kicker">
+      <span>Orbitale Fakten · Stand Dez. 2026</span>
+      <button type="button" id="panelToggleBtn" class="panel-toggle-btn">Ausblenden</button>
+    </div>
+
+    <div class="panel-body">
+      <ul class="fact-list">
+        <li>
+          <span class="fact-dot is-cyan"></span>
+          <span><strong>480–550 km (&lt; 5 Jahre):</strong> 11'171 Starlink-Satelliten kreisen tief in der Restatmosphäre; 1'951 wurden bereits gezielt entsorgt, ~4'400 werden 2026 auf 480 km abgesenkt.</span>
+        </li>
+        <li>
+          <span class="fact-dot is-crimson"></span>
+          <span><strong>865–1'200 km (&gt; 1'000 Jahre):</strong> Die ESA schätzt 1,5 Mio. unkontrollierbare Trümmer (1–10 cm). Vom China-ASAT-Test 2007 (865 km) kreisen noch 65 %, vom Russland-Test 2021 bei 480 km verglühten 99,7 %.</span>
+        </li>
+        <li>
+          <span class="fact-dot is-neutral"></span>
+          <span><strong>1 zu 1'000'000 Ausweichschwelle:</strong> Starlink weicht autonom 100× vorsichtiger aus als die ISS (1 : 10'000).</span>
+        </li>
+      </ul>
+
+      <div class="critique-strip">
+        <strong>Wo Kritik berechtigt bleibt:</strong> Satelliten stören Teleskope und Funkastronomie (32× mehr Störstrahlung bei V2-Mini laut LOFAR), und verglühende Aluminiumoxid-Partikel könnten die Ozonschicht belasten.
+      </div>
+
+      <div class="sources-row" aria-label="Renommierte Quellen">
+        <a href="https://www.nasa.gov/odpo/faqs/" target="_blank" rel="noopener noreferrer" class="src-chip">NASA ODPO ↗</a>
+        <a href="https://www.esa.int/articles/esa-space-environment-report-2026" target="_blank" rel="noopener noreferrer" class="src-chip">ESA Report 2026 ↗</a>
+        <a href="https://sdup.esoc.esa.int/discosweb/statistics/" target="_blank" rel="noopener noreferrer" class="src-chip">ESA Space Debris ↗</a>
+        <a href="https://www.space.com/space-exploration/satellites/spacex-lowering-orbits-of-4-400-starlink-satellites-for-safetys-sake" target="_blank" rel="noopener noreferrer" class="src-chip">Space.com ↗</a>
+        <a href="https://observatoiredeparis.psl.eu/starlink-satellites-a-threat.html" target="_blank" rel="noopener noreferrer" class="src-chip">LOFAR / Obs. de Paris ↗</a>
+        <a href="https://news.agu.org/press-release/satellite-megaconstellations-burn-deplete-ozone/" target="_blank" rel="noopener noreferrer" class="src-chip">AGU Studie ↗</a>
+      </div>
+    </div>
+  </aside>
+
+  <div class="bottom-hint">HÖHEN-QUERSCHNITT · ZIEHEN FÜR 3D-PERSPEKTIVE</div>
+
+  <div id="webgl-fallback">
+    <div>
+      <h1 style="font-size: 22px; margin-bottom: 10px;">«Er müllt den Weltraum mit Starlink voll.»</h1>
+      <p style="color: #94a3b8; margin-bottom: 18px;">WebGL wird in diesem Browser nicht unterstützt — alle geprüften Fakten findest du in der Übersicht:</p>
+      <a href="../../index.html" class="src-chip">Zur Fakten-Übersicht →</a>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+    /* ========================================================================
+     * 1. GLSL NOISE (Simplex 3D + fBM für realistische Nachtseite & Wolken)
+     * ====================================================================== */
+    const GLSL_NOISE = `
+      vec4 permute(vec4 x){ return mod(((x*34.0)+1.0)*x, 289.0); }
+      vec4 taylorInvSqrt(vec4 r){ return 1.79284291400159 - 0.85373472095314 * r; }
+
+      float snoise(vec3 v){
+        const vec2 C = vec2(1.0/6.0, 1.0/3.0);
+        const vec4 D = vec4(0.0, 0.5, 1.0, 2.0);
+        vec3 i  = floor(v + dot(v, C.yyy));
+        vec3 x0 = v - i + dot(i, C.xxx);
+        vec3 g = step(x0.yzx, x0.xyz);
+        vec3 l = 1.0 - g;
+        vec3 i1 = min(g.xyz, l.zxy);
+        vec3 i2 = max(g.xyz, l.zxy);
+        vec3 x1 = x0 - i1 + C.xxx;
+        vec3 x2 = x0 - i2 + C.yyy;
+        vec3 x3 = x0 - D.yyy;
+        i = mod(i, 289.0);
+        vec4 p = permute(permute(permute(
+                  i.z + vec4(0.0, i1.z, i2.z, 1.0))
+                + i.y + vec4(0.0, i1.y, i2.y, 1.0))
+                + i.x + vec4(0.0, i1.x, i2.x, 1.0));
+        float n_ = 1.0/7.0;
+        vec3 ns = n_ * D.wyz - D.xzx;
+        vec4 j = p - 49.0 * floor(p * ns.z * ns.z);
+        vec4 x_ = floor(j * ns.z);
+        vec4 y_ = floor(j - 7.0 * x_);
+        vec4 x = x_ * ns.x + ns.yyyy;
+        vec4 y = y_ * ns.x + ns.yyyy;
+        vec4 h = 1.0 - abs(x) - abs(y);
+        vec4 b0 = vec4(x.xy, y.xy);
+        vec4 b1 = vec4(x.zw, y.zw);
+        vec4 s0 = floor(b0)*2.0 + 1.0;
+        vec4 s1 = floor(b1)*2.0 + 1.0;
+        vec4 sh = -step(h, vec4(0.0));
+        vec4 a0 = b0.xzyw + s0.xzyw*sh.xxyy;
+        vec4 a1 = b1.xzyw + s1.xzyw*sh.zzww;
+        vec3 p0 = vec3(a0.xy, h.x);
+        vec3 p1 = vec3(a0.zw, h.y);
+        vec3 p2 = vec3(a1.xy, h.z);
+        vec3 p3 = vec3(a1.zw, h.w);
+        vec4 norm = taylorInvSqrt(vec4(dot(p0,p0), dot(p1,p1), dot(p2,p2), dot(p3,p3)));
+        p0 *= norm.x; p1 *= norm.y; p2 *= norm.z; p3 *= norm.w;
+        vec4 m = max(0.6 - vec4(dot(x0,x0), dot(x1,x1), dot(x2,x2), dot(x3,x3)), 0.0);
+        m = m * m;
+        return 42.0 * dot(m*m, vec4(dot(p0,x0), dot(p1,x1), dot(p2,x2), dot(p3,x3)));
+      }
+
+      float fbm(vec3 p){
+        float v = 0.0;
+        float a = 0.5;
+        for(int i = 0; i < 5; i++){
+          v += a * snoise(p);
+          p = p * 2.04 + vec3(9.4, 4.1, 7.3);
+          a *= 0.5;
+        }
+        return v;
+      }
+    `;
+
+    /* ========================================================================
+     * 2. RENDERER, SZENE, KAMERA & BLOOM
+     * ====================================================================== */
+    const container = document.getElementById('webgl-container');
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    } catch (err) {
+      document.getElementById('webgl-fallback').style.display = 'flex';
+      throw err;
+    }
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.02;
+    renderer.setClearColor(0x020408, 1);
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+
+    const isMobile = () => window.innerWidth < 980;
+    const camera = new THREE.PerspectiveCamera(
+      isMobile() ? 52 : 38,
+      window.innerWidth / window.innerHeight,
+      0.1,
+      200
+    );
+
+    // Fokus-Kamerazustände (y leicht negativ -> Äquator-Skalenlinie liegt sauber über dem Fakten-Panel)
+    function getCameraPreset(mode) {
+      if (isMobile()) {
+        if (mode === 'starlink') return { pos: new THREE.Vector3(-2.3, -0.25, 11.2), look: new THREE.Vector3(-2.3, -0.25, 0) };
+        if (mode === 'debris')   return { pos: new THREE.Vector3(2.8, -0.25, 11.2),  look: new THREE.Vector3(2.8, -0.25, 0) };
+        return { pos: new THREE.Vector3(0.4, -0.2, 15.6), look: new THREE.Vector3(0.4, -0.45, 0) };
+      }
+      if (mode === 'starlink') {
+        return { pos: new THREE.Vector3(-3.15, -0.35, 8.6), look: new THREE.Vector3(-3.15, -0.35, 0) };
+      }
+      if (mode === 'debris') {
+        return { pos: new THREE.Vector3(2.85, -0.28, 9.6), look: new THREE.Vector3(2.65, -0.28, 0) };
+      }
+      return { pos: new THREE.Vector3(0.15, -0.42, 13.6), look: new THREE.Vector3(0.15, -0.42, 0) };
+    }
+
+    let currentFocus = 'both';
+    let targetCamPos = getCameraPreset('both').pos.clone();
+    let targetLookAt = getCameraPreset('both').look.clone();
+    camera.position.copy(targetCamPos);
+    const currentLookAt = targetLookAt.clone();
+    camera.lookAt(currentLookAt);
+
+    // Präzises UnrealBloom (hoher Threshold -> tiefschwarzer Weltraum bleibt rein)
+    let composer = null;
+    try {
+      composer = new EffectComposer(renderer);
+      composer.addPass(new RenderPass(scene, camera));
+      const bloom = new UnrealBloomPass(
+        new THREE.Vector2(window.innerWidth, window.innerHeight),
+        0.54,
+        0.44,
+        0.54
+      );
+      composer.addPass(bloom);
+      composer.addPass(new OutputPass());
+    } catch (_) {
+      composer = null;
+    }
+
+    /* ========================================================================
+     * 3. KONZENTRISCHE GEOMETRIE-KOORDINATEN (Exakte Look-A3-Kurven)
+     * ====================================================================== */
+    const EARTH_R = 16.0;
+    const EARTH_CENTER = new THREE.Vector3(-21.35, 0.0, 0.0);
+
+    const R_480  = EARTH_R + 1.55;
+    const R_550  = EARTH_R + 2.25;
+    const R_865  = EARTH_R + 6.45;
+    const R_1200 = EARTH_R + 9.25;
+
+    /* ========================================================================
+     * 4. TIEFEN-STERNENFELD
+     * ====================================================================== */
+    function createStars() {
+      const count = 2000;
+      const pos = new Float32Array(count * 3);
+      const col = new Float32Array(count * 3);
+      const sizes = new Float32Array(count);
+
+      for (let i = 0; i < count; i++) {
+        pos[i * 3]     = (Math.random() - 0.5) * 48;
+        pos[i * 3 + 1] = (Math.random() - 0.5) * 30;
+        pos[i * 3 + 2] = -14 - Math.random() * 26;
+
+        const b = 0.2 + Math.pow(Math.random(), 3.0) * 0.72;
+        const warm = Math.random() > 0.85;
+        col[i * 3]     = (warm ? 1.0 : 0.82) * b;
+        col[i * 3 + 1] = (warm ? 0.92 : 0.90) * b;
+        col[i * 3 + 2] = (warm ? 0.78 : 1.0) * b;
+        sizes[i] = 0.7 + Math.pow(Math.random(), 3.2) * 2.0;
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      geo.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
+
+      const mat = new THREE.ShaderMaterial({
+        uniforms: { uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) } },
+        vertexShader: `
+          attribute float aSize;
+          varying vec3 vCol;
+          uniform float uPixelRatio;
+          void main(){
+            vCol = color;
+            vec4 mv = modelViewMatrix * vec4(position, 1.0);
+            gl_PointSize = aSize * uPixelRatio * (34.0 / -mv.z);
+            gl_Position = projectionMatrix * mv;
+          }
+        `,
+        fragmentShader: `
+          varying vec3 vCol;
+          void main(){
+            float d = length(gl_PointCoord - vec2(0.5));
+            if (d > 0.5) discard;
+            gl_FragColor = vec4(vCol, smoothstep(0.5, 0.05, d));
+          }
+        `,
+        transparent: true,
+        depthWrite: false,
+        vertexColors: true,
+        blending: THREE.AdditiveBlending
+      });
+
+      return new THREE.Points(geo, mat);
+    }
+    scene.add(createStars());
+
+    /* ========================================================================
+     * 5. MONUMENTALE NACHTSEITEN-ERDE MIT FEINEN ISS-STADTLICHTERN & SAPHIR-LIMB
+     * ====================================================================== */
+    const earthGeo = new THREE.SphereGeometry(EARTH_R, 144, 112);
+    const earthMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: { value: 0 },
+        uLightDir: { value: new THREE.Vector3(0.95, 0.16, 0.26).normalize() }
+      },
+      vertexShader: `
+        varying vec3 vNormal;
+        varying vec3 vWorldPos;
+        varying vec3 vLocalDir;
+        void main(){
+          vLocalDir = normalize(position);
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          vNormal = normalize(mat3(modelMatrix) * normal);
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        ${GLSL_NOISE}
+        uniform float uTime;
+        uniform vec3 uLightDir;
+        varying vec3 vNormal;
+        varying vec3 vWorldPos;
+        varying vec3 vLocalDir;
+
+        void main(){
+          vec3 N = normalize(vNormal);
+          vec3 V = normalize(cameraPosition - vWorldPos);
+          vec3 L = normalize(uLightDir);
+
+          // Kontinente & feine Küstenstrukturen
+          vec3 p = vLocalDir * 6.2 + vec3(2.4, -1.1, 0.6);
+          float continent = fbm(p);
+          float fine = fbm(p * 3.1 + vec3(5.2));
+          float land = smoothstep(-0.04, 0.24, continent + fine * 0.22);
+
+          // Subtile Wolken-Schleier
+          float clouds = smoothstep(0.16, 0.68, fbm(vLocalDir * 10.5 + vec3(0.0, uTime * 0.008, uTime * 0.012)));
+
+          // Dunkler Ozean & tiefes Nacht-Land
+          vec3 oceanCol = vec3(0.006, 0.014, 0.030);
+          vec3 landCol  = vec3(0.018, 0.026, 0.038);
+          vec3 surface  = mix(oceanCol, landCol, land);
+
+          // Feine, gestochen scharfe ISS-Stadtlicht-Konstellationen (hochfrequent, keine Kleckse)
+          float region  = smoothstep(0.16, 0.62, snoise(vLocalDir * 24.0 + vec3(1.7)));
+          float metro   = smoothstep(0.56, 0.80, snoise(vLocalDir * 135.0 + vec3(4.3))) * region * land;
+          float micro   = smoothstep(0.58, 0.82, snoise(vLocalDir * 280.0 + vec3(9.1))) * region * land;
+          float coast   = smoothstep(0.0, 0.16, land) * (1.0 - smoothstep(0.16, 0.36, land))
+                        * smoothstep(0.42, 0.72, snoise(vLocalDir * 175.0));
+          float lightSum = metro * 0.85 + micro * 0.95 + coast * 0.55;
+          vec3 cityGlow = vec3(1.0, 0.82, 0.48) * lightSum * (1.0 - clouds * 0.65);
+
+          // Sanfte Dämmerungs-Beleuchtung + messerscharfer Atmosphären-Saum
+          float ndv = max(dot(N, V), 0.0);
+          float sharpLimb = pow(1.0 - ndv, 7.6);
+          float wideLimb  = pow(1.0 - ndv, 3.2);
+          float sunSide   = smoothstep(-0.25, 0.92, dot(N, L));
+
+          vec3 cloudTint = vec3(0.12, 0.30, 0.56) * clouds * (0.10 + wideLimb * 0.45) * (0.4 + sunSide * 0.6);
+          vec3 atmoCyan  = vec3(0.24, 0.68, 1.0) * sharpLimb * (0.72 + sunSide * 1.40);
+          vec3 iceEdge   = vec3(0.92, 0.98, 1.0) * pow(1.0 - ndv, 14.5) * (0.68 + sunSide * 1.30);
+
+          vec3 col = surface + cityGlow * (1.0 - sharpLimb * 0.72) + cloudTint + atmoCyan + iceEdge;
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `
+    });
+    const earthMesh = new THREE.Mesh(earthGeo, earthMat);
+    earthMesh.position.copy(EARTH_CENTER);
+    scene.add(earthMesh);
+
+    // Schmaler leuchtender äusserer Atmosphären-Halo entlang der Erdkrümmung
+    const atmoGeo = new THREE.SphereGeometry(EARTH_R + 0.24, 144, 96);
+    const atmoMat = new THREE.ShaderMaterial({
+      vertexShader: `
+        varying vec3 vNormal;
+        varying vec3 vWorldPos;
+        void main(){
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          vNormal = normalize(mat3(modelMatrix) * normal);
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        varying vec3 vNormal;
+        varying vec3 vWorldPos;
+        void main(){
+          vec3 N = normalize(vNormal);
+          vec3 V = normalize(cameraPosition - vWorldPos);
+          float rim = pow(max(0.0, 0.60 - dot(-N, V)), 6.4);
+          vec3 col = mix(vec3(0.16, 0.56, 1.0), vec3(0.75, 0.94, 1.0), rim);
+          float alpha = rim * 0.52;
+          gl_FragColor = vec4(col * alpha * 1.3, alpha);
+        }
+      `,
+      side: THREE.BackSide,
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    });
+    const atmoMesh = new THREE.Mesh(atmoGeo, atmoMat);
+    atmoMesh.position.copy(EARTH_CENTER);
+    scene.add(atmoMesh);
+
+    /* ========================================================================
+     * 6. ARCHITEKTONISCHE HÖHEN-SKALEN (480 km, 550 km, 865 km, 1'200 km)
+     * ====================================================================== */
+    const scaleGroups = { starlink: new THREE.Group(), debris: new THREE.Group() };
+    scene.add(scaleGroups.starlink);
+    scene.add(scaleGroups.debris);
+
+    function createAltitudeArc(radius, colorHex, opacity, tickCount, targetGroup) {
+      const span = 0.58;
+      const pts = [];
+      const steps = 120;
+      for (let i = 0; i <= steps; i++) {
+        const a = -span + (i / steps) * span * 2;
+        pts.push(new THREE.Vector3(
+          EARTH_CENTER.x + Math.cos(a) * radius,
+          EARTH_CENTER.y + Math.sin(a) * radius,
+          0
+        ));
+      }
+      const lineGeo = new THREE.BufferGeometry().setFromPoints(pts);
+      const lineMat = new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity });
+      targetGroup.add(new THREE.Line(lineGeo, lineMat));
+
+      const tickPts = [];
+      for (let t = 0; t <= tickCount; t++) {
+        const a = -span * 0.85 + (t / tickCount) * span * 1.7;
+        const isMajor = t % 5 === 0;
+        const len = isMajor ? 0.16 : 0.08;
+        const x1 = EARTH_CENTER.x + Math.cos(a) * (radius - len * 0.5);
+        const y1 = EARTH_CENTER.y + Math.sin(a) * (radius - len * 0.5);
+        const x2 = EARTH_CENTER.x + Math.cos(a) * (radius + len * 0.5);
+        const y2 = EARTH_CENTER.y + Math.sin(a) * (radius + len * 0.5);
+        tickPts.push(new THREE.Vector3(x1, y1, 0), new THREE.Vector3(x2, y2, 0));
+      }
+      const tickGeo = new THREE.BufferGeometry().setFromPoints(tickPts);
+      const tickMat = new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity: opacity * 0.85 });
+      targetGroup.add(new THREE.LineSegments(tickGeo, tickMat));
+    }
+
+    createAltitudeArc(R_480,  0x5ecbff, 0.34, 40, scaleGroups.starlink);
+    createAltitudeArc(R_550,  0x5ecbff, 0.24, 40, scaleGroups.starlink);
+    createAltitudeArc(R_865,  0xff7a59, 0.28, 45, scaleGroups.debris);
+    createAltitudeArc(R_1200, 0xff7a59, 0.22, 45, scaleGroups.debris);
+
+    /* ========================================================================
+     * 7. STARLINK-SCHALE (480–550 km): 2'200 CYAN-SATELLITEN + VERGLÜH-BÖGEN
+     * ====================================================================== */
+    function createStarlinkBand() {
+      const count = 2200;
+      const angles = new Float32Array(count);
+      const radii  = new Float32Array(count);
+      const speeds = new Float32Array(count);
+      const zOffs  = new Float32Array(count);
+      const positions = new Float32Array(count * 3);
+      const sizes = new Float32Array(count);
+      const brights = new Float32Array(count);
+
+      for (let i = 0; i < count; i++) {
+        angles[i] = (Math.random() - 0.5) * 1.15;
+        const bandT = (Math.random() + Math.random()) * 0.5;
+        radii[i] = R_480 + (R_550 - R_480) * bandT + (Math.random() - 0.5) * 0.22;
+        speeds[i] = (0.045 + Math.random() * 0.045) * (Math.random() > 0.2 ? 1 : -1);
+        zOffs[i]  = (Math.random() - 0.5) * 1.6;
+        sizes[i]  = 1.1 + Math.pow(Math.random(), 2.3) * 2.7;
+        brights[i] = 0.55 + Math.random() * 0.45;
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      geo.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
+      geo.setAttribute('aBright', new THREE.BufferAttribute(brights, 1));
+
+      const mat = new THREE.ShaderMaterial({
+        uniforms: {
+          uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) },
+          uOpacity: { value: 1.0 }
+        },
+        vertexShader: `
+          attribute float aSize;
+          attribute float aBright;
+          varying float vBright;
+          uniform float uPixelRatio;
+          void main(){
+            vBright = aBright;
+            vec4 mv = modelViewMatrix * vec4(position, 1.0);
+            gl_PointSize = aSize * uPixelRatio * (18.0 / -mv.z);
+            gl_Position = projectionMatrix * mv;
+          }
+        `,
+        fragmentShader: `
+          varying float vBright;
+          uniform float uOpacity;
+          void main(){
+            float d = length(gl_PointCoord - vec2(0.5));
+            if (d > 0.5) discard;
+            float core = smoothstep(0.5, 0.05, d);
+            vec3 col = mix(vec3(0.22, 0.78, 1.0), vec3(0.90, 0.98, 1.0), pow(core, 2.0));
+            gl_FragColor = vec4(col * (0.9 + vBright * 0.7), core * uOpacity);
+          }
+        `,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+
+      const pts = new THREE.Points(geo, mat);
+      pts.userData = { angles, radii, speeds, zOffs };
+      return pts;
+    }
+    const starlinkBand = createStarlinkBand();
+    scene.add(starlinkBand);
+
+    // Animierte gold-orange Verglüh-Bögen (elegante Parabeln zurück in die blaue Atmosphäre)
+    const reentryArcs = [];
+    function createReentryArc(startAngle, endAngle, phaseOffset, speed) {
+      const p0 = new THREE.Vector3(
+        EARTH_CENTER.x + Math.cos(startAngle) * (R_480 + 0.34),
+        EARTH_CENTER.y + Math.sin(startAngle) * (R_480 + 0.34),
+        0.16
+      );
+      const midA = startAngle + (endAngle - startAngle) * 0.62;
+      const p1 = new THREE.Vector3(
+        EARTH_CENTER.x + Math.cos(midA) * (EARTH_R + 1.35),
+        EARTH_CENTER.y + Math.sin(midA) * (EARTH_R + 1.35),
+        0.24
+      );
+      const p2 = new THREE.Vector3(
+        EARTH_CENTER.x + Math.cos(endAngle) * (EARTH_R + 0.03),
+        EARTH_CENTER.y + Math.sin(endAngle) * (EARTH_R + 0.03),
+        0.08
+      );
+      const curve = new THREE.QuadraticBezierCurve3(p0, p1, p2);
+      const geo = new THREE.TubeGeometry(curve, 64, 0.014, 6, false);
+      const mat = new THREE.ShaderMaterial({
+        uniforms: {
+          uTime: { value: 0 },
+          uPhase: { value: phaseOffset },
+          uSpeed: { value: speed },
+          uOpacity: { value: 1.0 }
+        },
+        vertexShader: `
+          varying vec2 vUv;
+          void main(){
+            vUv = uv;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          uniform float uPhase;
+          uniform float uSpeed;
+          uniform float uOpacity;
+          varying vec2 vUv;
+          void main(){
+            float head = fract(uTime * uSpeed + uPhase);
+            float distBehind = head - vUv.x;
+            float trail = smoothstep(0.52, 0.0, distBehind) * step(0.0, distBehind);
+            float heat = smoothstep(0.12, 0.95, vUv.x);
+            float baseArc = 0.16 * smoothstep(0.0, 0.18, vUv.x) * smoothstep(1.0, 0.82, vUv.x);
+            float headGlow = exp(-abs(vUv.x - head) * 38.0) * (1.1 + heat * 1.6);
+
+            vec3 col = mix(vec3(1.0, 0.56, 0.16), vec3(1.0, 0.94, 0.72), heat * 0.65 + headGlow * 0.55);
+            float alpha = (baseArc + trail * (0.52 + heat * 0.68) + headGlow) * uOpacity;
+            gl_FragColor = vec4(col * (1.2 + headGlow * 1.1), clamp(alpha, 0.0, 1.0));
+          }
+        `,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+
+      const mesh = new THREE.Mesh(geo, mat);
+      scene.add(mesh);
+      reentryArcs.push(mesh);
+    }
+
+    createReentryArc(0.08, 0.21, 0.08, 0.16);
+    createReentryArc(0.02, 0.14, 0.54, 0.14);
+    createReentryArc(-0.18, -0.29, 0.76, 0.15);
+    createReentryArc(-0.24, -0.34, 0.30, 0.13);
+
+    /* ========================================================================
+     * 8. LANGZEIT-SCHROTT-GÜRTEL (865–1'200 km): PERSISTENTE TRÜMMERWOLKEN
+     * ====================================================================== */
+    function createDebrisBelt() {
+      const grp = new THREE.Group();
+
+      // A) 1'350 feine rote/orange Fragment-Partikel im Vakuum (865–1'200 km)
+      const count = 1350;
+      const angles = new Float32Array(count);
+      const radii  = new Float32Array(count);
+      const speeds = new Float32Array(count);
+      const zOffs  = new Float32Array(count);
+      const positions = new Float32Array(count * 3);
+      const sizes = new Float32Array(count);
+      const heats = new Float32Array(count);
+
+      for (let i = 0; i < count; i++) {
+        const isCore = i < 360;
+        angles[i] = isCore ? (Math.random() - 0.5) * 0.26 : (Math.random() - 0.5) * 0.92;
+        const rT = isCore ? 0.34 + (Math.random() - 0.5) * 0.24 : Math.random();
+        radii[i]  = R_865 + (R_1200 - R_865) * THREE.MathUtils.clamp(rT, -0.05, 1.05);
+        speeds[i] = (0.009 + Math.random() * 0.013) * (Math.random() > 0.35 ? 1 : -1);
+        zOffs[i]  = (Math.random() - 0.5) * 2.6;
+        sizes[i]  = 1.0 + Math.pow(Math.random(), 2.5) * 3.1;
+        heats[i]  = Math.random();
+      }
+
+      const pGeo = new THREE.BufferGeometry();
+      pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+      pGeo.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
+      pGeo.setAttribute('aHeat', new THREE.BufferAttribute(heats, 1));
+
+      const pMat = new THREE.ShaderMaterial({
+        uniforms: {
+          uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) },
+          uOpacity: { value: 1.0 }
+        },
+        vertexShader: `
+          attribute float aSize;
+          attribute float aHeat;
+          varying float vHeat;
+          uniform float uPixelRatio;
+          void main(){
+            vHeat = aHeat;
+            vec4 mv = modelViewMatrix * vec4(position, 1.0);
+            gl_PointSize = aSize * uPixelRatio * (18.0 / -mv.z);
+            gl_Position = projectionMatrix * mv;
+          }
+        `,
+        fragmentShader: `
+          varying float vHeat;
+          uniform float uOpacity;
+          void main(){
+            float d = length(gl_PointCoord - vec2(0.5));
+            if (d > 0.5) discard;
+            float s = smoothstep(0.5, 0.08, d);
+            vec3 col = mix(vec3(0.86, 0.24, 0.14), vec3(1.0, 0.60, 0.26), vHeat);
+            gl_FragColor = vec4(col * 1.1, s * 0.84 * uOpacity);
+          }
+        `,
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+
+      const pts = new THREE.Points(pGeo, pMat);
+      pts.userData = { angles, radii, speeds, zOffs };
+      grp.add(pts);
+
+      // B) 24 feine, kantige metallische 3D-Trümmer-Splitter (realistisch dunkel mit warmem Kantenlicht)
+      const shardGeo = new THREE.OctahedronGeometry(0.038, 0);
+      const shardMat = new THREE.MeshStandardMaterial({
+        color: 0x261a18,
+        emissive: 0x9e3218,
+        emissiveIntensity: 0.36,
+        roughness: 0.35,
+        metalness: 0.88,
+        flatShading: true,
+        transparent: true,
+        opacity: 0.90
+      });
+      const shards = [];
+      for (let s = 0; s < 24; s++) {
+        const m = new THREE.Mesh(shardGeo, shardMat);
+        m.scale.set(
+          0.5 + Math.random() * 1.4,
+          0.25 + Math.random() * 0.7,
+          0.4 + Math.random() * 1.2
+        );
+        m.userData = {
+          angle: (Math.random() - 0.5) * 0.72,
+          radius: R_865 + Math.random() * (R_1200 - R_865),
+          speed: (0.008 + Math.random() * 0.011) * (Math.random() > 0.3 ? 1 : -1),
+          z: (Math.random() - 0.5) * 1.8,
+          rotSpeed: new THREE.Vector3(Math.random() * 0.8, Math.random() * 0.8, Math.random() * 0.6)
+        };
+        grp.add(m);
+        shards.push(m);
+      }
+
+      grp.userData = { pts, pMat, shards, shardMat };
+      return grp;
+    }
+
+    const dirLight = new THREE.DirectionalLight(0xffb090, 1.4);
+    dirLight.position.set(-4, 2, 6);
+    scene.add(dirLight);
+
+    const debrisBelt = createDebrisBelt();
+    scene.add(debrisBelt);
+
+    /* ========================================================================
+     * 9. INTERAKTION: FOKUS-MODUS, PARALLAXE, ZIEHEN & MOBILE PANEL-TOGGLE
+     * ====================================================================== */
+    const focusBtns = document.querySelectorAll('[data-focus]');
+    focusBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentFocus = btn.getAttribute('data-focus');
+        const preset = getCameraPreset(currentFocus);
+        targetCamPos.copy(preset.pos);
+        targetLookAt.copy(preset.look);
+        dragOffset.targetX = 0;
+        dragOffset.targetY = 0;
+
+        focusBtns.forEach((b) => {
+          const isA = b.getAttribute('data-focus') === currentFocus;
+          b.classList.toggle('is-active', isA);
+          b.classList.toggle('is-debris', isA && currentFocus === 'debris');
+        });
+      });
+    });
+
+    const factPanel = document.getElementById('factPanel');
+    const panelToggleBtn = document.getElementById('panelToggleBtn');
+    panelToggleBtn.addEventListener('click', () => {
+      const collapsed = factPanel.classList.toggle('is-collapsed');
+      panelToggleBtn.textContent = collapsed ? 'Fakten & Quellen' : 'Ausblenden';
+    });
+
+    const mouseParallax = { x: 0, y: 0, targetX: 0, targetY: 0 };
+    const dragOffset = { x: 0, y: 0, targetX: 0, targetY: 0 };
+    let isDragging = false;
+    let dragStart = { x: 0, y: 0 };
+
+    container.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      dragStart = { x: e.clientX, y: e.clientY };
+      container.classList.add('is-dragging');
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      const nx = (e.clientX / window.innerWidth) * 2 - 1;
+      const ny = -(e.clientY / window.innerHeight) * 2 + 1;
+      mouseParallax.targetX = nx * 0.32;
+      mouseParallax.targetY = ny * 0.18;
+
+      if (isDragging) {
+        const dx = e.clientX - dragStart.x;
+        const dy = e.clientY - dragStart.y;
+        dragStart = { x: e.clientX, y: e.clientY };
+        dragOffset.targetX = THREE.MathUtils.clamp(dragOffset.targetX - dx * 0.008, -2.2, 2.2);
+        dragOffset.targetY = THREE.MathUtils.clamp(dragOffset.targetY + dy * 0.006, -1.2, 1.2);
+      }
+    });
+
+    window.addEventListener('pointerup', () => {
+      isDragging = false;
+      container.classList.remove('is-dragging');
+    });
+
+    window.addEventListener('resize', () => {
+      camera.fov = isMobile() ? 52 : 38;
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      if (composer) composer.setSize(window.innerWidth, window.innerHeight);
+      const preset = getCameraPreset(currentFocus);
+      targetCamPos.copy(preset.pos);
+      targetLookAt.copy(preset.look);
+    });
+
+    /* ========================================================================
+     * 10. ANIMATIONS-LOOP (60 FPS) & 3D-LABEL-PROJEKTION
+     * ====================================================================== */
+    const lbl480 = document.getElementById('lbl480');
+    const lbl550 = document.getElementById('lbl550');
+    const lbl865 = document.getElementById('lbl865');
+    const lbl1200 = document.getElementById('lbl1200');
+    const calloutStarlink = document.getElementById('calloutStarlink');
+    const calloutDebris = document.getElementById('calloutDebris');
+
+    const proj = new THREE.Vector3();
+    function placeLabel(el, worldPos, dx, dy, opacity) {
+      proj.copy(worldPos).project(camera);
+      if (proj.z > 1.0) {
+        el.style.opacity = '0';
+        return;
+      }
+      const x = (proj.x * 0.5 + 0.5) * window.innerWidth + dx;
+      const y = (-proj.y * 0.5 + 0.5) * window.innerHeight + dy;
+      el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+      el.style.opacity = String(opacity);
+    }
+
+    const clock = new THREE.Clock();
+    let starOpacityCur = 1.0;
+    let debOpacityCur = 1.0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const elapsed = clock.getElapsedTime();
+
+      earthMat.uniforms.uTime.value = elapsed;
+      earthMesh.rotation.y = elapsed * 0.006;
+
+      // Ziel-Deckkraft je Fokus-Modus
+      const starTarget = currentFocus === 'debris' ? 0.24 : 1.0;
+      const debTarget  = currentFocus === 'starlink' ? 0.18 : 1.0;
+      starOpacityCur += (starTarget - starOpacityCur) * Math.min(1, dt * 4.5);
+      debOpacityCur  += (debTarget  - debOpacityCur)  * Math.min(1, dt * 4.5);
+
+      starlinkBand.material.uniforms.uOpacity.value = starOpacityCur;
+      debrisBelt.userData.pMat.uniforms.uOpacity.value = debOpacityCur;
+      debrisBelt.userData.shardMat.opacity = 0.92 * debOpacityCur;
+
+      // Starlink-Satelliten entlang 480–550 km bewegen
+      const sb = starlinkBand.userData;
+      const sbPos = starlinkBand.geometry.attributes.position;
+      for (let i = 0; i < sb.angles.length; i++) {
+        sb.angles[i] += sb.speeds[i] * dt;
+        if (sb.angles[i] > 0.62) sb.angles[i] = -0.62;
+        if (sb.angles[i] < -0.62) sb.angles[i] = 0.62;
+        const a = sb.angles[i];
+        sbPos.setXYZ(
+          i,
+          EARTH_CENTER.x + Math.cos(a) * sb.radii[i],
+          EARTH_CENTER.y + Math.sin(a) * sb.radii[i],
+          sb.zOffs[i]
+        );
+      }
+      sbPos.needsUpdate = true;
+
+      // Verglüh-Bögen animieren
+      reentryArcs.forEach((m) => {
+        m.material.uniforms.uTime.value = elapsed;
+        m.material.uniforms.uOpacity.value = starOpacityCur;
+      });
+
+      // Langzeit-Schrott-Partikel & taumelnde 3D-Fragmente bewegen
+      const db = debrisBelt.userData.pts.userData;
+      const dbPos = debrisBelt.userData.pts.geometry.attributes.position;
+      for (let i = 0; i < db.angles.length; i++) {
+        db.angles[i] += db.speeds[i] * dt;
+        if (db.angles[i] > 0.56) db.angles[i] = -0.56;
+        if (db.angles[i] < -0.56) db.angles[i] = 0.56;
+        const a = db.angles[i];
+        dbPos.setXYZ(
+          i,
+          EARTH_CENTER.x + Math.cos(a) * db.radii[i],
+          EARTH_CENTER.y + Math.sin(a) * db.radii[i],
+          db.zOffs[i]
+        );
+      }
+      dbPos.needsUpdate = true;
+
+      debrisBelt.userData.shards.forEach((sh) => {
+        const u = sh.userData;
+        u.angle += u.speed * dt;
+        if (u.angle > 0.45) u.angle = -0.45;
+        if (u.angle < -0.45) u.angle = 0.45;
+        sh.position.set(
+          EARTH_CENTER.x + Math.cos(u.angle) * u.radius,
+          EARTH_CENTER.y + Math.sin(u.angle) * u.radius,
+          u.z
+        );
+        sh.rotation.x += u.rotSpeed.x * dt;
+        sh.rotation.y += u.rotSpeed.y * dt;
+        sh.rotation.z += u.rotSpeed.z * dt;
+      });
+
+      // Sanfte Kamera-Bewegung
+      mouseParallax.x += (mouseParallax.targetX - mouseParallax.x) * Math.min(1, dt * 3.2);
+      mouseParallax.y += (mouseParallax.targetY - mouseParallax.y) * Math.min(1, dt * 3.2);
+      dragOffset.x += (dragOffset.targetX - dragOffset.x) * Math.min(1, dt * 4.5);
+      dragOffset.y += (dragOffset.targetY - dragOffset.y) * Math.min(1, dt * 4.5);
+
+      const lerp = Math.min(1, dt * 3.8);
+      camera.position.x += (targetCamPos.x + mouseParallax.x + dragOffset.x - camera.position.x) * lerp;
+      camera.position.y += (targetCamPos.y + mouseParallax.y + dragOffset.y - camera.position.y) * lerp;
+      camera.position.z += (targetCamPos.z - camera.position.z) * lerp;
+      currentLookAt.lerp(targetLookAt, lerp);
+      camera.lookAt(currentLookAt);
+
+      // 3D-projizierte Höhen-Skalen & Zonen-Callouts
+      placeLabel(lbl480,  new THREE.Vector3(EARTH_CENTER.x + R_480,  0.0, 0), -58, -9, starOpacityCur);
+      placeLabel(lbl550,  new THREE.Vector3(EARTH_CENTER.x + R_550,  0.0, 0),  12, -9, starOpacityCur);
+      placeLabel(lbl865,  new THREE.Vector3(EARTH_CENTER.x + R_865,  0.0, 0), -60, -9, debOpacityCur);
+      placeLabel(lbl1200, new THREE.Vector3(EARTH_CENTER.x + R_1200, 0.0, 0),  12, -9, debOpacityCur);
+
+      const mobileHide = isMobile();
+      placeLabel(
+        calloutStarlink,
+        new THREE.Vector3(EARTH_CENTER.x + Math.cos(-0.14) * R_550, Math.sin(-0.14) * R_550, 0),
+        18, -14,
+        mobileHide ? 0 : starOpacityCur
+      );
+      placeLabel(
+        calloutDebris,
+        new THREE.Vector3(EARTH_CENTER.x + Math.cos(0.08) * R_1200, Math.sin(0.08) * R_1200, 0),
+        16, -24,
+        mobileHide ? 0 : debOpacityCur
+      );
+
+      if (composer) composer.render();
+      else renderer.render(scene, camera);
+    }
+
+    animate();
+  </script>
+</body>
+</html>
