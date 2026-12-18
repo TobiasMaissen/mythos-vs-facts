@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>#01 Starlink &amp; Weltraumschrott — 3D Höhen-Querschnitt</title>
-  <meta name="description" content="Physik der Orbits: Warum Starlink bei 480–550 km in unter 5 Jahren verglüht, während Trümmer ab 865–1'200 km Jahrhunderte bis Jahrtausende kreisen. Stand Dezember 2026." />
+  <meta name="description" content="Physik der Orbits: Klicke direkt auf die Starlink-Bahn (480–550 km) oder die Alt-Schrott-Zone (865–1'200 km) für interaktive Detaildaten, Verteilungen und Primärquellen." />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23020408'/%3E%3Ccircle cx='16' cy='16' r='5' fill='none' stroke='%2356c8ff' stroke-width='2'/%3E%3Cellipse cx='16' cy='16' rx='12' ry='4.5' transform='rotate(-24 16 16)' fill='none' stroke='%2356c8ff' stroke-opacity='0.65' stroke-width='1.5'/%3E%3C/svg%3E" />
   <style>
     *, *::before, *::after {
@@ -33,6 +33,7 @@
       cursor: grab;
     }
     #webgl-container.is-dragging { cursor: grabbing; }
+    #webgl-container.is-hover-zone { cursor: pointer; }
 
     canvas {
       display: block;
@@ -47,14 +48,14 @@
       pointer-events: none;
       background:
         radial-gradient(115% 100% at 32% 50%, transparent 48%, rgba(2, 4, 8, 0.72) 100%),
-        linear-gradient(180deg, rgba(2, 4, 8, 0.56) 0%, transparent 16%, transparent 84%, rgba(2, 4, 8, 0.72) 100%);
+        linear-gradient(180deg, rgba(2, 4, 8, 0.58) 0%, transparent 16%, transparent 84%, rgba(2, 4, 8, 0.72) 100%);
     }
 
-    /* 3D-verankerte Höhen-Labels im Raum */
+    /* 3D-verankerte Höhen-Labels & klickbare Zonen-Callouts im Raum */
     #space-labels {
       position: fixed;
       inset: 0;
-      z-index: 8;
+      z-index: 10;
       pointer-events: none;
       overflow: hidden;
     }
@@ -80,12 +81,32 @@
       left: 0;
       top: 0;
       transform: translate3d(-999px, -999px, 0);
-      max-width: 240px;
-      text-shadow: 0 2px 18px rgba(2, 4, 8, 0.96);
-      transition: opacity 320ms ease;
+      max-width: 248px;
+      padding: 10px 13px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(5, 10, 18, 0.56);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      text-align: left;
+      cursor: pointer;
+      pointer-events: auto;
+      transition: opacity 280ms ease, border-color 180ms ease, background-color 180ms ease, box-shadow 220ms ease;
+    }
+    .zone-callout.is-cyan:hover,
+    .zone-callout.is-cyan.is-hovered {
+      border-color: rgba(94, 203, 255, 0.68);
+      background: rgba(8, 22, 38, 0.78);
+      box-shadow: 0 0 26px rgba(80, 190, 255, 0.22);
+    }
+    .zone-callout.is-crimson:hover,
+    .zone-callout.is-crimson.is-hovered {
+      border-color: rgba(255, 122, 89, 0.68);
+      background: rgba(34, 12, 12, 0.78);
+      box-shadow: 0 0 26px rgba(255, 100, 70, 0.22);
     }
     .zone-callout .z-title {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 600;
       letter-spacing: -0.01em;
       line-height: 1.25;
@@ -96,11 +117,21 @@
     .zone-callout .z-sub {
       margin-top: 4px;
       font-size: 12px;
-      line-height: 1.45;
-      color: rgba(198, 212, 232, 0.78);
+      line-height: 1.42;
+      color: rgba(198, 212, 232, 0.8);
     }
+    .zone-callout .z-cta {
+      margin-top: 7px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .zone-callout.is-cyan .z-cta { color: #7cd4ff; }
+    .zone-callout.is-crimson .z-cta { color: #ff9a7e; }
 
-    /* Oberste Navigationszeile */
+    /* Oberste Navigationszeile (ohne 3-Button-Switcher!) */
     .top-bar {
       position: fixed;
       top: 0;
@@ -138,51 +169,50 @@
     .nav-sep { color: rgba(255, 255, 255, 0.22); }
     .nav-current { color: rgba(148, 206, 255, 0.92); font-weight: 600; }
 
-    /* Modus-Umschalter oben rechts */
-    .mode-switch {
+    /* Zurück-Button erscheint NUR wenn in eine Zone reingezoomt ist */
+    .zoom-back-btn {
       pointer-events: auto;
       display: inline-flex;
       align-items: center;
-      gap: 2px;
-      padding: 3px;
-      border-radius: 10px;
-      border: 1px solid rgba(190, 218, 255, 0.16);
-      background: rgba(7, 12, 22, 0.68);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-    }
-
-    .mode-btn {
-      border: none;
-      background: transparent;
-      color: rgba(196, 211, 232, 0.74);
+      gap: 7px;
+      padding: 7px 14px;
+      border-radius: 9px;
+      border: 1px solid rgba(190, 218, 255, 0.24);
+      background: rgba(8, 14, 24, 0.76);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      color: #f1f5f9;
       font-size: 12px;
-      font-weight: 500;
-      padding: 6px 12px;
-      border-radius: 7px;
+      font-weight: 600;
       cursor: pointer;
-      white-space: nowrap;
-      transition: background-color 180ms ease, color 180ms ease;
+      opacity: 0;
+      transform: translateY(-4px);
+      pointer-events: none;
+      transition: opacity 220ms ease, transform 220ms ease, border-color 180ms ease;
     }
-    .mode-btn:hover { color: #ffffff; }
-    .mode-btn.is-active {
-      background: rgba(86, 178, 255, 0.22);
-      color: #f8fafc;
-      box-shadow: inset 0 0 0 1px rgba(124, 198, 255, 0.42);
+    .zoom-back-btn.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
     }
-    .mode-btn.is-active.is-debris {
-      background: rgba(248, 113, 113, 0.22);
-      box-shadow: inset 0 0 0 1px rgba(252, 165, 165, 0.42);
+    .zoom-back-btn:hover {
+      border-color: rgba(147, 197, 253, 0.65);
+      color: #ffffff;
     }
 
-    /* Headline-Block oben mittig (über dem dunklen Zwischenraum) */
+    /* Headline-Block oben mittig (blendet im Zoom sanft zurück, damit die Detail-Bühne atmet) */
     .hero-head {
       position: fixed;
       top: 78px;
       left: 34%;
       max-width: 470px;
-      z-index: 14;
+      z-index: 12;
       pointer-events: none;
+      transition: opacity 320ms ease, transform 320ms ease;
+    }
+    .hero-head.is-dimmed {
+      opacity: 0;
+      transform: translateY(-8px);
     }
 
     .verdict-row {
@@ -225,22 +255,29 @@
       text-shadow: 0 2px 16px rgba(2, 4, 8, 0.95);
     }
 
-    /* Schwebendes Fakten- & Quellen-Panel unten rechts (Look A3) */
+    /* Kontextsensitives Fakten-Panel rechts (schlank in der Übersicht, detailreich im Zoom!) */
     .fact-panel {
       position: fixed;
       right: 26px;
       bottom: 20px;
-      width: min(442px, calc(100vw - 40px));
-      max-height: calc(100vh - 200px);
+      width: min(460px, calc(100vw - 40px));
+      max-height: calc(100vh - 96px);
       overflow-y: auto;
       z-index: 16;
-      padding: 15px 18px;
+      padding: 16px 20px;
       border-radius: 14px;
       border: 1px solid rgba(190, 218, 255, 0.15);
-      background: rgba(6, 10, 18, 0.78);
+      background: rgba(6, 10, 18, 0.80);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
-      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.55);
+      box-shadow: 0 18px 50px rgba(0, 0, 0, 0.58);
+      transition: border-color 260ms ease, width 260ms ease;
+    }
+    .fact-panel.is-cyan-focus {
+      border-color: rgba(94, 203, 255, 0.36);
+    }
+    .fact-panel.is-crimson-focus {
+      border-color: rgba(255, 122, 89, 0.38);
     }
 
     .panel-kicker {
@@ -250,58 +287,214 @@
       gap: 8px;
       font-size: 12px;
       font-weight: 600;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.13em;
       text-transform: uppercase;
       color: rgba(164, 198, 236, 0.85);
-      margin-bottom: 9px;
+      margin-bottom: 10px;
+    }
+    .panel-kicker .kicker-cyan { color: #7cd4ff; }
+    .panel-kicker .kicker-crimson { color: #ff9a7e; }
+
+    .panel-inline-back {
+      background: none;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #cbd5e1;
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      text-transform: none;
+      cursor: pointer;
+    }
+    .panel-inline-back:hover {
+      border-color: rgba(255, 255, 255, 0.42);
+      color: #ffffff;
     }
 
-    .panel-toggle-btn {
-      display: none;
-      background: none;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      color: #e2e8f0;
-      border-radius: 6px;
-      padding: 3px 8px;
-      font-size: 12px;
+    .panel-title {
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      color: #f8fafc;
+      margin-bottom: 6px;
+    }
+
+    .panel-intro {
+      font-size: 13px;
+      line-height: 1.5;
+      color: rgba(203, 217, 236, 0.84);
+      margin-bottom: 12px;
+    }
+
+    .quick-zone-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .quick-zone-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 9px 11px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(12, 20, 34, 0.62);
+      color: #f1f5f9;
+      text-align: left;
       cursor: pointer;
+      transition: border-color 180ms ease, background-color 180ms ease;
+    }
+    .quick-zone-btn.is-cyan:hover {
+      border-color: rgba(94, 203, 255, 0.62);
+      background: rgba(16, 40, 62, 0.72);
+    }
+    .quick-zone-btn.is-crimson:hover {
+      border-color: rgba(255, 122, 89, 0.62);
+      background: rgba(52, 18, 16, 0.72);
+    }
+    .quick-zone-btn .qz-alt {
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+    .quick-zone-btn.is-cyan .qz-alt { color: #7cd4ff; }
+    .quick-zone-btn.is-crimson .qz-alt { color: #ff9a7e; }
+    .quick-zone-btn .qz-sub {
+      font-size: 12px;
+      color: rgba(196, 212, 232, 0.76);
+    }
+
+    /* Kompakte Verteilungs-Grafiken im Zoom */
+    .chart-box {
+      padding: 12px 13px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      background: rgba(12, 18, 30, 0.62);
+      margin-bottom: 12px;
+    }
+    .chart-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #e2e8f0;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+    .chart-title span:last-child {
+      color: rgba(164, 186, 214, 0.76);
+      font-weight: 500;
+    }
+
+    .stacked-bar {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      display: flex;
+      gap: 2px;
+      background: rgba(255, 255, 255, 0.06);
+      margin-bottom: 9px;
+    }
+    .stacked-bar > div {
+      height: 100%;
+    }
+
+    .chart-legend {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px 12px;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      color: rgba(203, 217, 236, 0.84);
+    }
+    .legend-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .legend-swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+    .legend-val {
+      font-weight: 600;
+      color: #f8fafc;
+      white-space: nowrap;
+    }
+
+    .culprit-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-top: 8px;
+    }
+    .culprit-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      color: rgba(216, 226, 240, 0.9);
+      font-variant-numeric: tabular-nums;
+    }
+    .culprit-head strong { color: #ffffff; }
+    .culprit-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+    .culprit-fill {
+      height: 100%;
+      border-radius: 999px;
     }
 
     .fact-list {
       list-style: none;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 8px;
       font-size: 12.5px;
-      line-height: 1.44;
+      line-height: 1.48;
       color: rgba(216, 226, 240, 0.88);
+      margin-bottom: 12px;
     }
-
     .fact-list li {
       display: flex;
       align-items: flex-start;
       gap: 8px;
     }
-
     .fact-dot {
       width: 6px;
       height: 6px;
       border-radius: 999px;
-      margin-top: 7px;
+      margin-top: 6px;
       flex-shrink: 0;
     }
     .fact-dot.is-cyan { background: #5cc8ff; box-shadow: 0 0 8px rgba(92, 200, 255, 0.8); }
     .fact-dot.is-crimson { background: #ff7b59; box-shadow: 0 0 8px rgba(255, 123, 89, 0.8); }
-    .fact-dot.is-neutral { background: #94a3b8; }
-
     .fact-list strong {
       color: #ffffff;
       font-weight: 600;
       font-variant-numeric: tabular-nums;
     }
 
+    /* Allgemeiner Kritik-Block — bleibt in JEDER Ansicht ruhig stehen */
     .critique-strip {
-      margin-top: 12px;
       padding: 10px 12px;
       border-radius: 9px;
       border: 1px solid rgba(245, 158, 11, 0.28);
@@ -316,19 +509,19 @@
     }
 
     .sources-row {
-      margin-top: 13px;
-      padding-top: 12px;
+      margin-top: 12px;
+      padding-top: 11px;
       border-top: 1px solid rgba(255, 255, 255, 0.08);
       display: flex;
       flex-wrap: wrap;
-      gap: 7px;
+      gap: 6px;
     }
 
     .src-chip {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 5px 10px;
+      padding: 5px 9px;
       border-radius: 7px;
       border: 1px solid rgba(190, 218, 255, 0.16);
       background: rgba(15, 23, 38, 0.72);
@@ -347,12 +540,12 @@
     .bottom-hint {
       position: fixed;
       left: 28px;
-      bottom: 24px;
+      bottom: 22px;
       z-index: 12;
       font-size: 12px;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.13em;
       text-transform: uppercase;
-      color: rgba(176, 196, 222, 0.62);
+      color: rgba(176, 196, 222, 0.66);
       pointer-events: none;
     }
 
@@ -370,23 +563,23 @@
 
     @media (max-width: 980px) {
       .hero-head {
-        left: 22px;
-        right: 22px;
-        top: 66px;
+        left: 20px;
+        right: 20px;
+        top: 64px;
         max-width: none;
       }
       .hero-h1 { font-size: 24px; }
       .hero-lead { font-size: 13px; }
-      .top-bar { padding: 12px 16px; flex-wrap: wrap; }
+      .top-bar { padding: 12px 16px; }
       .fact-panel {
-        left: 16px;
-        right: 16px;
-        bottom: 14px;
+        left: 14px;
+        right: 14px;
+        bottom: 12px;
         width: auto;
+        max-height: 58vh;
         padding: 14px 16px;
       }
-      .panel-toggle-btn { display: inline-block; }
-      .fact-panel.is-collapsed .panel-body { display: none; }
+      .chart-legend { grid-template-columns: 1fr; }
       .bottom-hint { display: none; }
     }
 
@@ -411,25 +604,27 @@
   <div id="webgl-container" aria-label="Interaktiver 3D Höhen-Querschnitt der Erdorbits"></div>
   <div class="cinema-vignette"></div>
 
-  <!-- 3D-projizierte Höhen-Skalen und Zonen-Labels -->
+  <!-- 3D-projizierte Höhen-Skalen und direkt anklickbare Zonen-Callouts -->
   <div id="space-labels">
     <div id="lbl480" class="alt-tag is-cyan">480 km</div>
     <div id="lbl550" class="alt-tag is-cyan">550 km</div>
     <div id="lbl865" class="alt-tag is-crimson">865 km</div>
     <div id="lbl1200" class="alt-tag is-crimson">1'200 km</div>
 
-    <div id="calloutStarlink" class="zone-callout is-cyan">
+    <button type="button" id="calloutStarlink" class="zone-callout is-cyan" aria-label="In Starlink-Bahn 480 bis 550 km hineinzoomen">
       <div class="z-title">&lt; 5 Jahre Selbstreinigung</div>
-      <div class="z-sub">Starlink-Schale (11'171 aktiv) · Restatmosphäre bremst defekte Einheiten bis zum Verglühen.</div>
-    </div>
+      <div class="z-sub">Starlink-Schale (480–550 km) · Restatmosphäre bremst defekte Einheiten ab.</div>
+      <div class="z-cta">Reinzoomen &amp; Details →</div>
+    </button>
 
-    <div id="calloutDebris" class="zone-callout is-crimson">
+    <button type="button" id="calloutDebris" class="zone-callout is-crimson" aria-label="In Langzeit-Schrott-Zone 865 bis 1'200 km hineinzoomen">
       <div class="z-title">Jahrhunderte bis &gt; 1'000 Jahre</div>
-      <div class="z-sub">ASAT-Trümmer (China 2007: 65 % noch da) &amp; Alt-Satelliten — kaum Atmosphäre im hohen LEO.</div>
-    </div>
+      <div class="z-sub">Alt-Schrott &amp; ASAT-Trümmer (865–1'200 km) · kaum Atmosphäre im Vakuum.</div>
+      <div class="z-cta">Wer &amp; wie viel? →</div>
+    </button>
   </div>
 
-  <!-- Obere Navigation + Fokus-Umschalter -->
+  <!-- Ruhige Top-Navigation (kein 3-Button-Switcher mehr; Zurück erscheint nur im Zoom) -->
   <header class="top-bar">
     <nav class="nav-group" aria-label="Navigation">
       <a href="../../kosmos/" class="nav-link">← Kosmos</a>
@@ -439,63 +634,35 @@
       <span class="nav-current">#01 Raumfahrt</span>
     </nav>
 
-    <div class="mode-switch" role="group" aria-label="Orbit-Zone fokussieren">
-      <button type="button" data-focus="both" class="mode-btn is-active">Beide Zonen</button>
-      <button type="button" data-focus="starlink" class="mode-btn">480–550 km · Starlink</button>
-      <button type="button" data-focus="debris" class="mode-btn">865–1'200 km · Alt-Schrott</button>
-    </div>
+    <button type="button" id="topBackBtn" class="zoom-back-btn">
+      <span>← Zur Gesamtübersicht</span>
+    </button>
   </header>
 
   <!-- Headline über dem dunklen Weltraum-Zwischenraum -->
-  <section class="hero-head" aria-label="Aussage">
+  <section id="heroHead" class="hero-head" aria-label="Aussage">
     <div class="verdict-row">
       <span class="verdict-pill">Stark verzerrt</span>
     </div>
     <h1 class="hero-h1">«Er müllt den Weltraum mit Starlink voll.»</h1>
     <p class="hero-lead">
-      Physik der Orbits: Warum die Flughöhe entscheidet, ob Satelliten von selbst verglühen — oder ob Trümmer Jahrtausende bleiben.
+      Klicke direkt auf eine Umlaufbahn, um hineinzuzoomen — und sieh, was dort oben wirklich fliegt.
     </p>
   </section>
 
-  <!-- Fakten- & Medien-Panel unten rechts (Look A3, geprüfte Dez.-2026-Daten) -->
-  <aside id="factPanel" class="fact-panel" aria-label="Fakten und Quellen">
-    <div class="panel-kicker">
-      <span>Orbitale Fakten · Stand Dez. 2026</span>
-      <button type="button" id="panelToggleBtn" class="panel-toggle-btn">Ausblenden</button>
+  <!-- Kontextsensitives Panel rechts (Übersicht: nur Orientierung + allgemeine Kritik; Zoom: Höhen-Details + Verteilungsgrafik + allgemeine Kritik) -->
+  <aside id="factPanel" class="fact-panel" aria-live="polite" aria-label="Details und Quellen">
+    <div id="dynamicZoneContent"></div>
+
+    <!-- Allgemeiner Kritik-Block bleibt in JEDER Ansicht ruhig stehen -->
+    <div class="critique-strip">
+      <strong>Wo Kritik berechtigt bleibt (allgemein):</strong> Satelliten stören Teleskope und Funkastronomie (bis zu 32× mehr Störstrahlung bei V2-Mini laut LOFAR), und verglühende Aluminiumoxid-Partikel könnten die Ozonschicht belasten.
     </div>
 
-    <div class="panel-body">
-      <ul class="fact-list">
-        <li>
-          <span class="fact-dot is-cyan"></span>
-          <span><strong>480–550 km (&lt; 5 Jahre):</strong> 11'171 Starlink-Satelliten kreisen tief in der Restatmosphäre; 1'951 wurden bereits gezielt entsorgt, ~4'400 werden 2026 auf 480 km abgesenkt.</span>
-        </li>
-        <li>
-          <span class="fact-dot is-crimson"></span>
-          <span><strong>865–1'200 km (&gt; 1'000 Jahre):</strong> Die ESA schätzt 1,5 Mio. unkontrollierbare Trümmer (1–10 cm). Vom China-ASAT-Test 2007 (865 km) kreisen noch 65 %, vom Russland-Test 2021 bei 480 km verglühten 99,7 %.</span>
-        </li>
-        <li>
-          <span class="fact-dot is-neutral"></span>
-          <span><strong>1 zu 1'000'000 Ausweichschwelle:</strong> Starlink weicht autonom 100× vorsichtiger aus als die ISS (1 : 10'000).</span>
-        </li>
-      </ul>
-
-      <div class="critique-strip">
-        <strong>Wo Kritik berechtigt bleibt:</strong> Satelliten stören Teleskope und Funkastronomie (32× mehr Störstrahlung bei V2-Mini laut LOFAR), und verglühende Aluminiumoxid-Partikel könnten die Ozonschicht belasten.
-      </div>
-
-      <div class="sources-row" aria-label="Renommierte Quellen">
-        <a href="https://www.nasa.gov/odpo/faqs/" target="_blank" rel="noopener noreferrer" class="src-chip">NASA ODPO ↗</a>
-        <a href="https://www.esa.int/articles/esa-space-environment-report-2026" target="_blank" rel="noopener noreferrer" class="src-chip">ESA Report 2026 ↗</a>
-        <a href="https://sdup.esoc.esa.int/discosweb/statistics/" target="_blank" rel="noopener noreferrer" class="src-chip">ESA Space Debris ↗</a>
-        <a href="https://www.space.com/space-exploration/satellites/spacex-lowering-orbits-of-4-400-starlink-satellites-for-safetys-sake" target="_blank" rel="noopener noreferrer" class="src-chip">Space.com ↗</a>
-        <a href="https://observatoiredeparis.psl.eu/starlink-satellites-a-threat.html" target="_blank" rel="noopener noreferrer" class="src-chip">LOFAR / Obs. de Paris ↗</a>
-        <a href="https://news.agu.org/press-release/satellite-megaconstellations-burn-deplete-ozone/" target="_blank" rel="noopener noreferrer" class="src-chip">AGU Studie ↗</a>
-      </div>
-    </div>
+    <div id="sourcesRow" class="sources-row" aria-label="Renommierte Quellen"></div>
   </aside>
 
-  <div class="bottom-hint">HÖHEN-QUERSCHNITT · ZIEHEN FÜR 3D-PERSPEKTIVE</div>
+  <div id="bottomHint" class="bottom-hint">KLICKE AUF 480–550 KM ODER 865–1'200 KM ZUM REINZOOMEN</div>
 
   <div id="webgl-fallback">
     <div>
@@ -513,7 +680,183 @@
     import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 
     /* ========================================================================
-     * 1. GLSL NOISE (Simplex 3D + fBM für realistische Nachtseite & Wolken)
+     * 1. KONTEXTSENSITIVE HÖHEN-INHALTE (100 % geprüfte Daten Stand Dez. 2026)
+     * ====================================================================== */
+    const SOURCES_ALL = [
+      { name: 'NASA ODPO', url: 'https://www.nasa.gov/odpo/faqs/' },
+      { name: 'ESA Space Debris', url: 'https://sdup.esoc.esa.int/discosweb/statistics/' },
+      { name: 'ESA Report 2026', url: 'https://www.esa.int/articles/esa-space-environment-report-2026' },
+      { name: 'Space.com', url: 'https://www.space.com/space-exploration/satellites/spacex-lowering-orbits-of-4-400-starlink-satellites-for-safetys-sake' },
+      { name: 'LOFAR / Obs. de Paris', url: 'https://observatoiredeparis.psl.eu/starlink-satellites-a-threat.html' },
+      { name: 'AGU Studie', url: 'https://news.agu.org/press-release/satellite-megaconstellations-burn-deplete-ozone/' }
+    ];
+
+    const SOURCES_STARLINK = [
+      { name: 'Jonathan McDowell (Dez. 2026)', url: 'https://planet4589.org/space/con/star/stats.html' },
+      { name: 'NASA ODPO', url: 'https://www.nasa.gov/odpo/faqs/' },
+      { name: 'Space.com (2026)', url: 'https://www.space.com/space-exploration/satellites/spacex-lowering-orbits-of-4-400-starlink-satellites-for-safetys-sake' },
+      { name: 'LOFAR / Obs. de Paris', url: 'https://observatoiredeparis.psl.eu/starlink-satellites-a-threat.html' },
+      { name: 'AGU Ozon-Studie', url: 'https://news.agu.org/press-release/satellite-megaconstellations-burn-deplete-ozone/' }
+    ];
+
+    const SOURCES_DEBRIS = [
+      { name: 'ESA Space Debris (Nov. 2026)', url: 'https://sdup.esoc.esa.int/discosweb/statistics/' },
+      { name: 'ESA Report 2026', url: 'https://www.esa.int/articles/esa-space-environment-report-2026' },
+      { name: 'NASA ODPO FAQs', url: 'https://www.nasa.gov/odpo/faqs/' },
+      { name: 'LOFAR / Obs. de Paris', url: 'https://observatoiredeparis.psl.eu/starlink-satellites-a-threat.html' }
+    ];
+
+    function renderPanelContent(mode) {
+      const panel = document.getElementById('factPanel');
+      const dyn = document.getElementById('dynamicZoneContent');
+      const srcRow = document.getElementById('sourcesRow');
+      const topBack = document.getElementById('topBackBtn');
+      const heroHead = document.getElementById('heroHead');
+      const hint = document.getElementById('bottomHint');
+
+      panel.classList.toggle('is-cyan-focus', mode === 'starlink');
+      panel.classList.toggle('is-crimson-focus', mode === 'debris');
+      topBack.classList.toggle('is-visible', mode !== 'both');
+      heroHead.classList.toggle('is-dimmed', mode !== 'both');
+
+      if (mode === 'both') {
+        hint.textContent = "KLICKE AUF 480–550 KM ODER 865–1'200 KM ZUM REINZOOMEN";
+        dyn.innerHTML = `
+          <div class="panel-kicker">
+            <span>Flughöhe wählen · Stand Dez. 2026</span>
+          </div>
+          <p class="panel-intro">
+            Entscheidend für die Schrottfrage ist die Höhe: Klicke direkt auf eine Bahn im Raum (oder hier), um die genaue Verteilung und Verursacher zu sehen.
+          </p>
+          <div class="quick-zone-row">
+            <button type="button" data-zoom="starlink" class="quick-zone-btn is-cyan">
+              <span class="qz-alt">480–550 km</span>
+              <span class="qz-sub">Starlink · &lt; 5 Jahre →</span>
+            </button>
+            <button type="button" data-zoom="debris" class="quick-zone-btn is-crimson">
+              <span class="qz-alt">865–1'200 km</span>
+              <span class="qz-sub">Alt-Schrott · &gt; 1'000 J. →</span>
+            </button>
+          </div>
+        `;
+        renderSources(srcRow, SOURCES_ALL);
+      } else if (mode === 'starlink') {
+        hint.textContent = "ZOOM: 480–550 KM STARLINK-SCHALE · ESC ODER KLICK INS LEERE ZURÜCK";
+        dyn.innerHTML = `
+          <div class="panel-kicker">
+            <span class="kicker-cyan">● 480–550 km · Starlink-Schale</span>
+            <button type="button" data-zoom="both" class="panel-inline-back">← Übersicht</button>
+          </div>
+          <h2 class="panel-title">Tiefer Orbit reinigt sich selbst</h2>
+          <p class="panel-intro">
+            In 480–550 km Höhe bremst die Restatmosphäre selbst ausgefallene Satelliten innert Monaten bis unter 5 Jahren ab, bis sie vollständig verglühen.
+          </p>
+
+          <div class="chart-box">
+            <div class="chart-title">
+              <span>Status aller 13'122 gestarteten Starlink</span>
+              <span>McDowell Dez. 2026</span>
+            </div>
+            <div class="stacked-bar" aria-label="Verteilung Starlink-Flotte: 85,0 Prozent aktiv, 14,9 Prozent abgebaut, 0,1 Prozent inaktiv">
+              <div style="width: 85.0%; background: #4cc2ff;" title="11'156 aktiv (85,0 %)"></div>
+              <div style="width: 14.9%; background: #f59e0b;" title="1'951 gezielt abgebaut/verglüht (14,9 %)"></div>
+              <div style="width: 0.4%; background: #64748b;" title="15 inaktiv im Orbit (0,1 %)"></div>
+            </div>
+            <div class="chart-legend">
+              <div class="legend-item">
+                <span class="legend-left"><span class="legend-swatch" style="background:#4cc2ff;"></span>Aktiv steuerbar</span>
+                <span class="legend-val">11'156</span>
+              </div>
+              <div class="legend-item">
+                <span class="legend-left"><span class="legend-swatch" style="background:#f59e0b;"></span>Bereits verglüht</span>
+                <span class="legend-val">1'951</span>
+              </div>
+            </div>
+          </div>
+
+          <ul class="fact-list">
+            <li>
+              <span class="fact-dot is-cyan"></span>
+              <span><strong>Absenkung auf 480 km (2026):</strong> SpaceX senkt ~4'400 Satelliten aktiv weiter ab. Beleg für die Höhe: Vom russischen ASAT-Test 2021 (~480 km) verglühten <strong>99,7 %</strong> der ~1'800 Trümmer innert 5 Jahren.</span>
+            </li>
+            <li>
+              <span class="fact-dot is-cyan"></span>
+              <span><strong>1 zu 1'000'000 Ausweichschwelle:</strong> Starlink weicht autonom 100× strenger aus als die ISS (1 : 10'000) — über 355'000 Manöver zwischen Juni 2025 und Mai 2026.</span>
+            </li>
+          </ul>
+        `;
+        renderSources(srcRow, SOURCES_STARLINK);
+      } else {
+        hint.textContent = "ZOOM: 865–1'200 KM LANGZEIT-SCHROTT · ESC ODER KLICK INS LEERE ZURÜCK";
+        dyn.innerHTML = `
+          <div class="panel-kicker">
+            <span class="kicker-crimson">● 865–1'200 km · Langzeit-Schrott</span>
+            <button type="button" data-zoom="both" class="panel-inline-back">← Übersicht</button>
+          </div>
+          <h2 class="panel-title">Wie viel Schrott fliegt dort — und von wem?</h2>
+          <p class="panel-intro">
+            Ab ~800 km fehlt die bremsende Atmosphäre: Trümmer kreisen Jahrhunderte, ab 1'000 km laut NASA über <strong>1'000 Jahre</strong>.
+          </p>
+
+          <div class="chart-box">
+            <div class="chart-title">
+              <span>ESA-Katalog: 47'605 verfolgte Objekte</span>
+              <span>Nov. 2026</span>
+            </div>
+            <div class="stacked-bar" aria-label="ESA-Objektverteilung im Erdorbit">
+              <div style="width: 33.0%; background: #4cc2ff;" title="15'700 aktive Satelliten (33 %)"></div>
+              <div style="width: 27.6%; background: #ef4444;" title="13'116 Fragmentierungs-Trümmer (27,6 %)"></div>
+              <div style="width: 23.4%; background: #f97316;" title="11'160 unidentifizierte Objekte (23,4 %)"></div>
+              <div style="width: 8.6%; background: #a855f7;" title="4'074 defekte Alt-Satelliten (8,6 %)"></div>
+              <div style="width: 4.4%; background: #94a3b8;" title="2'110 Raketenstufen (4,4 %)"></div>
+              <div style="width: 3.0%; background: #475569;" title="1'445 sonstige Trümmer (3,0 %)"></div>
+            </div>
+            <div class="chart-legend">
+              <div class="legend-item"><span class="legend-left"><span class="legend-swatch" style="background:#ef4444;"></span>Trümmer-Fragmente</span><span class="legend-val">13'116</span></div>
+              <div class="legend-item"><span class="legend-left"><span class="legend-swatch" style="background:#4cc2ff;"></span>Aktive Satelliten</span><span class="legend-val">15'700</span></div>
+              <div class="legend-item"><span class="legend-left"><span class="legend-swatch" style="background:#f97316;"></span>Unidentifiziert</span><span class="legend-val">11'160</span></div>
+              <div class="legend-item"><span class="legend-left"><span class="legend-swatch" style="background:#a855f7;"></span>Defekte Satelliten</span><span class="legend-val">4'074</span></div>
+              <div class="legend-item"><span class="legend-left"><span class="legend-swatch" style="background:#94a3b8;"></span>Raketenstufen</span><span class="legend-val">2'110</span></div>
+              <div class="legend-item"><span class="legend-left"><span class="legend-swatch" style="background:#475569;"></span>Übrige Trümmer</span><span class="legend-val">1'445</span></div>
+            </div>
+            <div style="margin-top: 8px; padding-top: 7px; border-top: 1px solid rgba(255,255,255,0.07); font-size: 12px; color: rgba(255,179,156,0.9);">
+              + geschätzte <strong>1,5 Mio.</strong> unkontrollierbare Splitter (1–10 cm) laut ESA MASTER-8.
+            </div>
+          </div>
+
+          <div class="chart-box">
+            <div class="chart-title">
+              <span>Grösste Langzeit-Verursacher (noch im Orbit)</span>
+              <span>Stand 2026</span>
+            </div>
+            <div class="culprit-row">
+              <div class="culprit-head"><span><strong>China ASAT-Test</strong> (Fengyun-1C, 2007 · 865 km)</span><span><strong>65 %</strong> (~2'314 / 3'533)</span></div>
+              <div class="culprit-track"><div class="culprit-fill" style="width: 65%; background: #ef4444;"></div></div>
+            </div>
+            <div class="culprit-row">
+              <div class="culprit-head"><span><strong>USA / Russland</strong> (Iridium 33 / Kosmos 2251, 2009 · 790 km)</span><span><strong>30 %</strong> (721 / 2'370)</span></div>
+              <div class="culprit-track"><div class="culprit-fill" style="width: 30%; background: #f97316;"></div></div>
+            </div>
+            <div class="culprit-row">
+              <div class="culprit-head"><span><strong>Zum Vergleich: Russland ASAT</strong> (Kosmos 1408, 2021 · 480 km)</span><span><strong>0,3 %</strong> (99,7 % verglüht)</span></div>
+              <div class="culprit-track"><div class="culprit-fill" style="width: 2%; background: #4cc2ff;"></div></div>
+            </div>
+          </div>
+        `;
+        renderSources(srcRow, SOURCES_DEBRIS);
+      }
+
+      panel.scrollTop = 0;
+    }
+
+    function renderSources(el, list) {
+      el.innerHTML = list.map((s) =>
+        `<a href="${s.url}" target="_blank" rel="noopener noreferrer" class="src-chip">${s.name} ↗</a>`
+      ).join('');
+    }
+
+    /* ========================================================================
+     * 2. GLSL NOISE (Simplex 3D + fBM)
      * ====================================================================== */
     const GLSL_NOISE = `
       vec4 permute(vec4 x){ return mod(((x*34.0)+1.0)*x, 289.0); }
@@ -575,7 +918,7 @@
     `;
 
     /* ========================================================================
-     * 2. RENDERER, SZENE, KAMERA & BLOOM
+     * 3. RENDERER, SZENE, KAMERA & BLOOM
      * ====================================================================== */
     const container = document.getElementById('webgl-container');
     let renderer;
@@ -603,30 +946,30 @@
       200
     );
 
-    // Fokus-Kamerazustände (y leicht negativ -> Äquator-Skalenlinie liegt sauber über dem Fakten-Panel)
+    // Kamera-Positionen: im Zoom steht die fokussierte Zone schön links/mittig frei neben dem rechten Detail-Panel!
     function getCameraPreset(mode) {
       if (isMobile()) {
-        if (mode === 'starlink') return { pos: new THREE.Vector3(-2.3, -0.25, 11.2), look: new THREE.Vector3(-2.3, -0.25, 0) };
-        if (mode === 'debris')   return { pos: new THREE.Vector3(2.8, -0.25, 11.2),  look: new THREE.Vector3(2.8, -0.25, 0) };
+        if (mode === 'starlink') return { pos: new THREE.Vector3(-3.0, -0.6, 10.6), look: new THREE.Vector3(-3.0, -0.8, 0) };
+        if (mode === 'debris')   return { pos: new THREE.Vector3(2.4, -0.6, 10.6),  look: new THREE.Vector3(2.4, -0.8, 0) };
         return { pos: new THREE.Vector3(0.4, -0.2, 15.6), look: new THREE.Vector3(0.4, -0.45, 0) };
       }
       if (mode === 'starlink') {
-        return { pos: new THREE.Vector3(-3.15, -0.35, 8.6), look: new THREE.Vector3(-3.15, -0.35, 0) };
+        return { pos: new THREE.Vector3(-2.35, -0.15, 7.8), look: new THREE.Vector3(-2.25, -0.15, 0) };
       }
       if (mode === 'debris') {
-        return { pos: new THREE.Vector3(2.85, -0.28, 9.6), look: new THREE.Vector3(2.65, -0.28, 0) };
+        return { pos: new THREE.Vector3(3.65, -0.10, 8.8), look: new THREE.Vector3(3.85, -0.10, 0) };
       }
       return { pos: new THREE.Vector3(0.15, -0.42, 13.6), look: new THREE.Vector3(0.15, -0.42, 0) };
     }
 
     let currentFocus = 'both';
+    let hoveredZone = null;
     let targetCamPos = getCameraPreset('both').pos.clone();
     let targetLookAt = getCameraPreset('both').look.clone();
     camera.position.copy(targetCamPos);
     const currentLookAt = targetLookAt.clone();
     camera.lookAt(currentLookAt);
 
-    // Präzises UnrealBloom (hoher Threshold -> tiefschwarzer Weltraum bleibt rein)
     let composer = null;
     try {
       composer = new EffectComposer(renderer);
@@ -644,7 +987,7 @@
     }
 
     /* ========================================================================
-     * 3. KONZENTRISCHE GEOMETRIE-KOORDINATEN (Exakte Look-A3-Kurven)
+     * 4. KONZENTRISCHE GEOMETRIE-KOORDINATEN
      * ====================================================================== */
     const EARTH_R = 16.0;
     const EARTH_CENTER = new THREE.Vector3(-21.35, 0.0, 0.0);
@@ -655,7 +998,7 @@
     const R_1200 = EARTH_R + 9.25;
 
     /* ========================================================================
-     * 4. TIEFEN-STERNENFELD
+     * 5. STERNENFELD, ERDE & ATMOSPHÄRE
      * ====================================================================== */
     function createStars() {
       const count = 2000;
@@ -712,9 +1055,6 @@
     }
     scene.add(createStars());
 
-    /* ========================================================================
-     * 5. MONUMENTALE NACHTSEITEN-ERDE MIT FEINEN ISS-STADTLICHTERN & SAPHIR-LIMB
-     * ====================================================================== */
     const earthGeo = new THREE.SphereGeometry(EARTH_R, 144, 112);
     const earthMat = new THREE.ShaderMaterial({
       uniforms: {
@@ -746,21 +1086,17 @@
           vec3 V = normalize(cameraPosition - vWorldPos);
           vec3 L = normalize(uLightDir);
 
-          // Kontinente & feine Küstenstrukturen
           vec3 p = vLocalDir * 6.2 + vec3(2.4, -1.1, 0.6);
           float continent = fbm(p);
           float fine = fbm(p * 3.1 + vec3(5.2));
           float land = smoothstep(-0.04, 0.24, continent + fine * 0.22);
 
-          // Subtile Wolken-Schleier
           float clouds = smoothstep(0.16, 0.68, fbm(vLocalDir * 10.5 + vec3(0.0, uTime * 0.008, uTime * 0.012)));
 
-          // Dunkler Ozean & tiefes Nacht-Land
           vec3 oceanCol = vec3(0.006, 0.014, 0.030);
           vec3 landCol  = vec3(0.018, 0.026, 0.038);
           vec3 surface  = mix(oceanCol, landCol, land);
 
-          // Feine, gestochen scharfe ISS-Stadtlicht-Konstellationen (hochfrequent, keine Kleckse)
           float region  = smoothstep(0.16, 0.62, snoise(vLocalDir * 24.0 + vec3(1.7)));
           float metro   = smoothstep(0.56, 0.80, snoise(vLocalDir * 135.0 + vec3(4.3))) * region * land;
           float micro   = smoothstep(0.58, 0.82, snoise(vLocalDir * 280.0 + vec3(9.1))) * region * land;
@@ -769,7 +1105,6 @@
           float lightSum = metro * 0.85 + micro * 0.95 + coast * 0.55;
           vec3 cityGlow = vec3(1.0, 0.82, 0.48) * lightSum * (1.0 - clouds * 0.65);
 
-          // Sanfte Dämmerungs-Beleuchtung + messerscharfer Atmosphären-Saum
           float ndv = max(dot(N, V), 0.0);
           float sharpLimb = pow(1.0 - ndv, 7.6);
           float wideLimb  = pow(1.0 - ndv, 3.2);
@@ -788,7 +1123,6 @@
     earthMesh.position.copy(EARTH_CENTER);
     scene.add(earthMesh);
 
-    // Schmaler leuchtender äusserer Atmosphären-Halo entlang der Erdkrümmung
     const atmoGeo = new THREE.SphereGeometry(EARTH_R + 0.24, 144, 96);
     const atmoMat = new THREE.ShaderMaterial({
       vertexShader: `
@@ -823,51 +1157,66 @@
     scene.add(atmoMesh);
 
     /* ========================================================================
-     * 6. ARCHITEKTONISCHE HÖHEN-SKALEN (480 km, 550 km, 865 km, 1'200 km)
+     * 6. HÖHEN-SKALEN + UNSICHTBARE 3D-KLICK-BÄNDER FÜR DIREKTES REINZOOMEN
      * ====================================================================== */
-    const scaleGroups = { starlink: new THREE.Group(), debris: new THREE.Group() };
-    scene.add(scaleGroups.starlink);
-    scene.add(scaleGroups.debris);
-
-    function createAltitudeArc(radius, colorHex, opacity, tickCount, targetGroup) {
+    const scaleMats = { starlink: [], debris: [] };
+    function createAltitudeArc(radius, colorHex, opacity, tickCount, key) {
       const span = 0.58;
       const pts = [];
-      const steps = 120;
-      for (let i = 0; i <= steps; i++) {
-        const a = -span + (i / steps) * span * 2;
-        pts.push(new THREE.Vector3(
-          EARTH_CENTER.x + Math.cos(a) * radius,
-          EARTH_CENTER.y + Math.sin(a) * radius,
-          0
-        ));
+      for (let i = 0; i <= 120; i++) {
+        const a = -span + (i / 120) * span * 2;
+        pts.push(new THREE.Vector3(EARTH_CENTER.x + Math.cos(a) * radius, EARTH_CENTER.y + Math.sin(a) * radius, 0));
       }
-      const lineGeo = new THREE.BufferGeometry().setFromPoints(pts);
       const lineMat = new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity });
-      targetGroup.add(new THREE.Line(lineGeo, lineMat));
+      lineMat.userData.baseOpacity = opacity;
+      scaleMats[key].push(lineMat);
+      scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), lineMat));
 
       const tickPts = [];
       for (let t = 0; t <= tickCount; t++) {
         const a = -span * 0.85 + (t / tickCount) * span * 1.7;
-        const isMajor = t % 5 === 0;
-        const len = isMajor ? 0.16 : 0.08;
-        const x1 = EARTH_CENTER.x + Math.cos(a) * (radius - len * 0.5);
-        const y1 = EARTH_CENTER.y + Math.sin(a) * (radius - len * 0.5);
-        const x2 = EARTH_CENTER.x + Math.cos(a) * (radius + len * 0.5);
-        const y2 = EARTH_CENTER.y + Math.sin(a) * (radius + len * 0.5);
-        tickPts.push(new THREE.Vector3(x1, y1, 0), new THREE.Vector3(x2, y2, 0));
+        const len = (t % 5 === 0) ? 0.16 : 0.08;
+        tickPts.push(
+          new THREE.Vector3(EARTH_CENTER.x + Math.cos(a) * (radius - len * 0.5), EARTH_CENTER.y + Math.sin(a) * (radius - len * 0.5), 0),
+          new THREE.Vector3(EARTH_CENTER.x + Math.cos(a) * (radius + len * 0.5), EARTH_CENTER.y + Math.sin(a) * (radius + len * 0.5), 0)
+        );
       }
-      const tickGeo = new THREE.BufferGeometry().setFromPoints(tickPts);
       const tickMat = new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity: opacity * 0.85 });
-      targetGroup.add(new THREE.LineSegments(tickGeo, tickMat));
+      tickMat.userData.baseOpacity = opacity * 0.85;
+      scaleMats[key].push(tickMat);
+      scene.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(tickPts), tickMat));
     }
 
-    createAltitudeArc(R_480,  0x5ecbff, 0.34, 40, scaleGroups.starlink);
-    createAltitudeArc(R_550,  0x5ecbff, 0.24, 40, scaleGroups.starlink);
-    createAltitudeArc(R_865,  0xff7a59, 0.28, 45, scaleGroups.debris);
-    createAltitudeArc(R_1200, 0xff7a59, 0.22, 45, scaleGroups.debris);
+    createAltitudeArc(R_480,  0x5ecbff, 0.34, 40, 'starlink');
+    createAltitudeArc(R_550,  0x5ecbff, 0.24, 40, 'starlink');
+    createAltitudeArc(R_865,  0xff7a59, 0.28, 45, 'debris');
+    createAltitudeArc(R_1200, 0xff7a59, 0.22, 45, 'debris');
+
+    // Grosszügige, sanft aufleuchtende Klick-/Hover-Zonen direkt auf beiden Umlaufbahnen!
+    const zoneHitMeshes = [];
+    function createInteractiveZoneBand(innerR, outerR, zoneKey, tintHex) {
+      const geo = new THREE.RingGeometry(innerR, outerR, 96, 1, -0.58, 1.16);
+      const mat = new THREE.MeshBasicMaterial({
+        color: tintHex,
+        transparent: true,
+        opacity: 0.0,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.copy(EARTH_CENTER);
+      mesh.userData = { zone: zoneKey };
+      scene.add(mesh);
+      zoneHitMeshes.push(mesh);
+      return mesh;
+    }
+
+    const hitStarlink = createInteractiveZoneBand(R_480 - 0.35, R_550 + 0.45, 'starlink', 0x4cc2ff);
+    const hitDebris   = createInteractiveZoneBand(R_865 - 0.45, R_1200 + 0.55, 'debris', 0xff6b4a);
 
     /* ========================================================================
-     * 7. STARLINK-SCHALE (480–550 km): 2'200 CYAN-SATELLITEN + VERGLÜH-BÖGEN
+     * 7. STARLINK-SCHALE (480–550 km) + VERGLÜH-BÖGEN
      * ====================================================================== */
     function createStarlinkBand() {
       const count = 2200;
@@ -934,25 +1283,12 @@
     const starlinkBand = createStarlinkBand();
     scene.add(starlinkBand);
 
-    // Animierte gold-orange Verglüh-Bögen (elegante Parabeln zurück in die blaue Atmosphäre)
     const reentryArcs = [];
     function createReentryArc(startAngle, endAngle, phaseOffset, speed) {
-      const p0 = new THREE.Vector3(
-        EARTH_CENTER.x + Math.cos(startAngle) * (R_480 + 0.34),
-        EARTH_CENTER.y + Math.sin(startAngle) * (R_480 + 0.34),
-        0.16
-      );
+      const p0 = new THREE.Vector3(EARTH_CENTER.x + Math.cos(startAngle) * (R_480 + 0.34), EARTH_CENTER.y + Math.sin(startAngle) * (R_480 + 0.34), 0.16);
       const midA = startAngle + (endAngle - startAngle) * 0.62;
-      const p1 = new THREE.Vector3(
-        EARTH_CENTER.x + Math.cos(midA) * (EARTH_R + 1.35),
-        EARTH_CENTER.y + Math.sin(midA) * (EARTH_R + 1.35),
-        0.24
-      );
-      const p2 = new THREE.Vector3(
-        EARTH_CENTER.x + Math.cos(endAngle) * (EARTH_R + 0.03),
-        EARTH_CENTER.y + Math.sin(endAngle) * (EARTH_R + 0.03),
-        0.08
-      );
+      const p1 = new THREE.Vector3(EARTH_CENTER.x + Math.cos(midA) * (EARTH_R + 1.35), EARTH_CENTER.y + Math.sin(midA) * (EARTH_R + 1.35), 0.24);
+      const p2 = new THREE.Vector3(EARTH_CENTER.x + Math.cos(endAngle) * (EARTH_R + 0.03), EARTH_CENTER.y + Math.sin(endAngle) * (EARTH_R + 0.03), 0.08);
       const curve = new THREE.QuadraticBezierCurve3(p0, p1, p2);
       const geo = new THREE.TubeGeometry(curve, 64, 0.014, 6, false);
       const mat = new THREE.ShaderMaterial({
@@ -1004,12 +1340,10 @@
     createReentryArc(-0.24, -0.34, 0.30, 0.13);
 
     /* ========================================================================
-     * 8. LANGZEIT-SCHROTT-GÜRTEL (865–1'200 km): PERSISTENTE TRÜMMERWOLKEN
+     * 8. LANGZEIT-SCHROTT-GÜRTEL (865–1'200 km)
      * ====================================================================== */
     function createDebrisBelt() {
       const grp = new THREE.Group();
-
-      // A) 1'350 feine rote/orange Fragment-Partikel im Vakuum (865–1'200 km)
       const count = 1350;
       const angles = new Float32Array(count);
       const radii  = new Float32Array(count);
@@ -1072,7 +1406,6 @@
       pts.userData = { angles, radii, speeds, zOffs };
       grp.add(pts);
 
-      // B) 24 feine, kantige metallische 3D-Trümmer-Splitter (realistisch dunkel mit warmem Kantenlicht)
       const shardGeo = new THREE.OctahedronGeometry(0.038, 0);
       const shardMat = new THREE.MeshStandardMaterial({
         color: 0x261a18,
@@ -1087,11 +1420,7 @@
       const shards = [];
       for (let s = 0; s < 24; s++) {
         const m = new THREE.Mesh(shardGeo, shardMat);
-        m.scale.set(
-          0.5 + Math.random() * 1.4,
-          0.25 + Math.random() * 0.7,
-          0.4 + Math.random() * 1.2
-        );
+        m.scale.set(0.5 + Math.random() * 1.4, 0.25 + Math.random() * 0.7, 0.4 + Math.random() * 1.2);
         m.userData = {
           angle: (Math.random() - 0.5) * 0.72,
           radius: R_865 + Math.random() * (R_1200 - R_865),
@@ -1115,40 +1444,50 @@
     scene.add(debrisBelt);
 
     /* ========================================================================
-     * 9. INTERAKTION: FOKUS-MODUS, PARALLAXE, ZIEHEN & MOBILE PANEL-TOGGLE
+     * 9. DIREKT-KLICK AUF DIE BAHNEN (Raycaster + Callouts + Esc/Leerraum-Zurück)
      * ====================================================================== */
-    const focusBtns = document.querySelectorAll('[data-focus]');
-    focusBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        currentFocus = btn.getAttribute('data-focus');
-        const preset = getCameraPreset(currentFocus);
-        targetCamPos.copy(preset.pos);
-        targetLookAt.copy(preset.look);
-        dragOffset.targetX = 0;
-        dragOffset.targetY = 0;
+    const calloutStarlink = document.getElementById('calloutStarlink');
+    const calloutDebris   = document.getElementById('calloutDebris');
 
-        focusBtns.forEach((b) => {
-          const isA = b.getAttribute('data-focus') === currentFocus;
-          b.classList.toggle('is-active', isA);
-          b.classList.toggle('is-debris', isA && currentFocus === 'debris');
-        });
-      });
+    function setFocus(mode) {
+      currentFocus = mode;
+      const preset = getCameraPreset(mode);
+      targetCamPos.copy(preset.pos);
+      targetLookAt.copy(preset.look);
+      dragOffset.targetX = 0;
+      dragOffset.targetY = 0;
+      renderPanelContent(mode);
+    }
+
+    // Klick auf die schwebenden Zonen-Callouts
+    calloutStarlink.addEventListener('click', () => setFocus('starlink'));
+    calloutDebris.addEventListener('click', () => setFocus('debris'));
+    calloutStarlink.addEventListener('mouseenter', () => { hoveredZone = 'starlink'; });
+    calloutStarlink.addEventListener('mouseleave', () => { if (hoveredZone === 'starlink') hoveredZone = null; });
+    calloutDebris.addEventListener('mouseenter', () => { hoveredZone = 'debris'; });
+    calloutDebris.addEventListener('mouseleave', () => { if (hoveredZone === 'debris') hoveredZone = null; });
+
+    document.getElementById('topBackBtn').addEventListener('click', () => setFocus('both'));
+    document.getElementById('factPanel').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-zoom]');
+      if (btn) setFocus(btn.getAttribute('data-zoom'));
     });
 
-    const factPanel = document.getElementById('factPanel');
-    const panelToggleBtn = document.getElementById('panelToggleBtn');
-    panelToggleBtn.addEventListener('click', () => {
-      const collapsed = factPanel.classList.toggle('is-collapsed');
-      panelToggleBtn.textContent = collapsed ? 'Fakten & Quellen' : 'Ausblenden';
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && currentFocus !== 'both') setFocus('both');
     });
 
+    const raycaster = new THREE.Raycaster();
+    const pointerNdc = new THREE.Vector2(99, 99);
     const mouseParallax = { x: 0, y: 0, targetX: 0, targetY: 0 };
     const dragOffset = { x: 0, y: 0, targetX: 0, targetY: 0 };
     let isDragging = false;
     let dragStart = { x: 0, y: 0 };
+    let dragMoved = 0;
 
     container.addEventListener('pointerdown', (e) => {
       isDragging = true;
+      dragMoved = 0;
       dragStart = { x: e.clientX, y: e.clientY };
       container.classList.add('is-dragging');
     });
@@ -1156,21 +1495,36 @@
     window.addEventListener('pointermove', (e) => {
       const nx = (e.clientX / window.innerWidth) * 2 - 1;
       const ny = -(e.clientY / window.innerHeight) * 2 + 1;
-      mouseParallax.targetX = nx * 0.32;
-      mouseParallax.targetY = ny * 0.18;
+      pointerNdc.set(nx, ny);
+      mouseParallax.targetX = nx * 0.28;
+      mouseParallax.targetY = ny * 0.16;
 
       if (isDragging) {
         const dx = e.clientX - dragStart.x;
         const dy = e.clientY - dragStart.y;
+        dragMoved += Math.abs(dx) + Math.abs(dy);
         dragStart = { x: e.clientX, y: e.clientY };
         dragOffset.targetX = THREE.MathUtils.clamp(dragOffset.targetX - dx * 0.008, -2.2, 2.2);
         dragOffset.targetY = THREE.MathUtils.clamp(dragOffset.targetY + dy * 0.006, -1.2, 1.2);
       }
     });
 
-    window.addEventListener('pointerup', () => {
+    window.addEventListener('pointerup', (e) => {
+      if (!isDragging) return;
       isDragging = false;
       container.classList.remove('is-dragging');
+
+      // Sauberer Klick (kein Ziehen) direkt auf die 3D-Bühne
+      if (dragMoved < 8 && e.target === renderer.domElement) {
+        raycaster.setFromCamera(pointerNdc, camera);
+        const hits = raycaster.intersectObjects(zoneHitMeshes, false);
+        if (hits.length > 0) {
+          const z = hits[0].object.userData.zone;
+          setFocus(z);
+        } else if (currentFocus !== 'both') {
+          setFocus('both');
+        }
+      }
     });
 
     window.addEventListener('resize', () => {
@@ -1192,25 +1546,27 @@
     const lbl550 = document.getElementById('lbl550');
     const lbl865 = document.getElementById('lbl865');
     const lbl1200 = document.getElementById('lbl1200');
-    const calloutStarlink = document.getElementById('calloutStarlink');
-    const calloutDebris = document.getElementById('calloutDebris');
 
     const proj = new THREE.Vector3();
-    function placeLabel(el, worldPos, dx, dy, opacity) {
+    function placeLabel(el, worldPos, dx, dy, opacity, interactive) {
       proj.copy(worldPos).project(camera);
-      if (proj.z > 1.0) {
+      if (proj.z > 1.0 || opacity <= 0.05) {
         el.style.opacity = '0';
+        if (interactive) el.style.pointerEvents = 'none';
         return;
       }
       const x = (proj.x * 0.5 + 0.5) * window.innerWidth + dx;
       const y = (-proj.y * 0.5 + 0.5) * window.innerHeight + dy;
       el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
       el.style.opacity = String(opacity);
+      if (interactive) el.style.pointerEvents = 'auto';
     }
 
     const clock = new THREE.Clock();
     let starOpacityCur = 1.0;
     let debOpacityCur = 1.0;
+
+    renderPanelContent('both');
 
     function animate() {
       requestAnimationFrame(animate);
@@ -1220,17 +1576,48 @@
       earthMat.uniforms.uTime.value = elapsed;
       earthMesh.rotation.y = elapsed * 0.006;
 
-      // Ziel-Deckkraft je Fokus-Modus
-      const starTarget = currentFocus === 'debris' ? 0.24 : 1.0;
-      const debTarget  = currentFocus === 'starlink' ? 0.18 : 1.0;
+      // 3D-Hover-Erkennung direkt über den Bahnen
+      if (!isDragging) {
+        raycaster.setFromCamera(pointerNdc, camera);
+        const hits = raycaster.intersectObjects(zoneHitMeshes, false);
+        const overCallout = calloutStarlink.matches(':hover') || calloutDebris.matches(':hover');
+        if (hits.length > 0 && !overCallout) {
+          hoveredZone = hits[0].object.userData.zone;
+          container.classList.add('is-hover-zone');
+        } else {
+          container.classList.remove('is-hover-zone');
+          if (!overCallout) hoveredZone = null;
+        }
+      }
+
+      calloutStarlink.classList.toggle('is-hovered', hoveredZone === 'starlink');
+      calloutDebris.classList.toggle('is-hovered', hoveredZone === 'debris');
+
+      // Sanftes Aufleuchten der gehoverten Bahn
+      const sHoverTarget = (hoveredZone === 'starlink' && currentFocus === 'both') ? 0.09 : 0.0;
+      const dHoverTarget = (hoveredZone === 'debris' && currentFocus === 'both') ? 0.09 : 0.0;
+      hitStarlink.material.opacity += (sHoverTarget - hitStarlink.material.opacity) * Math.min(1, dt * 7.0);
+      hitDebris.material.opacity   += (dHoverTarget - hitDebris.material.opacity)   * Math.min(1, dt * 7.0);
+
+      const starTarget = currentFocus === 'debris' ? 0.18 : 1.0;
+      const debTarget  = currentFocus === 'starlink' ? 0.16 : 1.0;
       starOpacityCur += (starTarget - starOpacityCur) * Math.min(1, dt * 4.5);
       debOpacityCur  += (debTarget  - debOpacityCur)  * Math.min(1, dt * 4.5);
 
       starlinkBand.material.uniforms.uOpacity.value = starOpacityCur;
       debrisBelt.userData.pMat.uniforms.uOpacity.value = debOpacityCur;
-      debrisBelt.userData.shardMat.opacity = 0.92 * debOpacityCur;
+      debrisBelt.userData.shardMat.opacity = 0.90 * debOpacityCur;
 
-      // Starlink-Satelliten entlang 480–550 km bewegen
+      scaleMats.starlink.forEach((m) => {
+        const boost = hoveredZone === 'starlink' ? 1.55 : 1.0;
+        m.opacity = m.userData.baseOpacity * starOpacityCur * boost;
+      });
+      scaleMats.debris.forEach((m) => {
+        const boost = hoveredZone === 'debris' ? 1.55 : 1.0;
+        m.opacity = m.userData.baseOpacity * debOpacityCur * boost;
+      });
+
+      // Starlink-Satelliten bewegen
       const sb = starlinkBand.userData;
       const sbPos = starlinkBand.geometry.attributes.position;
       for (let i = 0; i < sb.angles.length; i++) {
@@ -1238,22 +1625,16 @@
         if (sb.angles[i] > 0.62) sb.angles[i] = -0.62;
         if (sb.angles[i] < -0.62) sb.angles[i] = 0.62;
         const a = sb.angles[i];
-        sbPos.setXYZ(
-          i,
-          EARTH_CENTER.x + Math.cos(a) * sb.radii[i],
-          EARTH_CENTER.y + Math.sin(a) * sb.radii[i],
-          sb.zOffs[i]
-        );
+        sbPos.setXYZ(i, EARTH_CENTER.x + Math.cos(a) * sb.radii[i], EARTH_CENTER.y + Math.sin(a) * sb.radii[i], sb.zOffs[i]);
       }
       sbPos.needsUpdate = true;
 
-      // Verglüh-Bögen animieren
       reentryArcs.forEach((m) => {
         m.material.uniforms.uTime.value = elapsed;
         m.material.uniforms.uOpacity.value = starOpacityCur;
       });
 
-      // Langzeit-Schrott-Partikel & taumelnde 3D-Fragmente bewegen
+      // Langzeit-Schrott bewegen
       const db = debrisBelt.userData.pts.userData;
       const dbPos = debrisBelt.userData.pts.geometry.attributes.position;
       for (let i = 0; i < db.angles.length; i++) {
@@ -1261,12 +1642,7 @@
         if (db.angles[i] > 0.56) db.angles[i] = -0.56;
         if (db.angles[i] < -0.56) db.angles[i] = 0.56;
         const a = db.angles[i];
-        dbPos.setXYZ(
-          i,
-          EARTH_CENTER.x + Math.cos(a) * db.radii[i],
-          EARTH_CENTER.y + Math.sin(a) * db.radii[i],
-          db.zOffs[i]
-        );
+        dbPos.setXYZ(i, EARTH_CENTER.x + Math.cos(a) * db.radii[i], EARTH_CENTER.y + Math.sin(a) * db.radii[i], db.zOffs[i]);
       }
       dbPos.needsUpdate = true;
 
@@ -1275,11 +1651,7 @@
         u.angle += u.speed * dt;
         if (u.angle > 0.45) u.angle = -0.45;
         if (u.angle < -0.45) u.angle = 0.45;
-        sh.position.set(
-          EARTH_CENTER.x + Math.cos(u.angle) * u.radius,
-          EARTH_CENTER.y + Math.sin(u.angle) * u.radius,
-          u.z
-        );
+        sh.position.set(EARTH_CENTER.x + Math.cos(u.angle) * u.radius, EARTH_CENTER.y + Math.sin(u.angle) * u.radius, u.z);
         sh.rotation.x += u.rotSpeed.x * dt;
         sh.rotation.y += u.rotSpeed.y * dt;
         sh.rotation.z += u.rotSpeed.z * dt;
@@ -1298,24 +1670,26 @@
       currentLookAt.lerp(targetLookAt, lerp);
       camera.lookAt(currentLookAt);
 
-      // 3D-projizierte Höhen-Skalen & Zonen-Callouts
-      placeLabel(lbl480,  new THREE.Vector3(EARTH_CENTER.x + R_480,  0.0, 0), -58, -9, starOpacityCur);
-      placeLabel(lbl550,  new THREE.Vector3(EARTH_CENTER.x + R_550,  0.0, 0),  12, -9, starOpacityCur);
-      placeLabel(lbl865,  new THREE.Vector3(EARTH_CENTER.x + R_865,  0.0, 0), -60, -9, debOpacityCur);
-      placeLabel(lbl1200, new THREE.Vector3(EARTH_CENTER.x + R_1200, 0.0, 0),  12, -9, debOpacityCur);
+      // 3D-projizierte Höhen-Skalen & klickbare Callouts (Callouts blenden im Zoom aus, da das Detail-Panel rechts übernimmt!)
+      placeLabel(lbl480,  new THREE.Vector3(EARTH_CENTER.x + R_480,  0.0, 0), -58, -9, starOpacityCur, false);
+      placeLabel(lbl550,  new THREE.Vector3(EARTH_CENTER.x + R_550,  0.0, 0),  12, -9, starOpacityCur, false);
+      placeLabel(lbl865,  new THREE.Vector3(EARTH_CENTER.x + R_865,  0.0, 0), -60, -9, debOpacityCur,  false);
+      placeLabel(lbl1200, new THREE.Vector3(EARTH_CENTER.x + R_1200, 0.0, 0),  12, -9, debOpacityCur,  false);
 
-      const mobileHide = isMobile();
+      const showCallouts = !isMobile() && currentFocus === 'both';
       placeLabel(
         calloutStarlink,
         new THREE.Vector3(EARTH_CENTER.x + Math.cos(-0.14) * R_550, Math.sin(-0.14) * R_550, 0),
-        18, -14,
-        mobileHide ? 0 : starOpacityCur
+        16, -24,
+        showCallouts ? 1 : 0,
+        true
       );
       placeLabel(
         calloutDebris,
         new THREE.Vector3(EARTH_CENTER.x + Math.cos(0.08) * R_1200, Math.sin(0.08) * R_1200, 0),
-        16, -24,
-        mobileHide ? 0 : debOpacityCur
+        14, -36,
+        showCallouts ? 1 : 0,
+        true
       );
 
       if (composer) composer.render();
