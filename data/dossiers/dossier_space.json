@@ -1,0 +1,672 @@
+{
+  "domain": "space",
+  "cards": [
+    {
+      "id": "weltraumschrott",
+      "number": 1,
+      "category": "Raumfahrt & Umwelt",
+      "isAroundTheCorner": false,
+      "headlineClaim": "«Er müllt den Weltraum mit Starlink voll.»",
+      "teaserStat": {
+        "value": "< 5 Jahre",
+        "label": "Natürliches Verglühen im Starlink-Orbit (vs. > 1'000 Jahre ab 1'000 km Höhe)"
+      },
+      "verdict": {
+        "tag": "Stark verzerrt",
+        "severity": "distorted",
+        "oneLiner": "Starlink-Satelliten sind aktiv gesteuerte Nutzlasten in sehr tiefen Umlaufbahnen mit schneller Selbstreinigung — der langlebige Weltraumschrott stammt ganz überwiegend aus höheren Orbits, ausgebrannten Raketenstufen und staatlichen Antisatelliten-Tests."
+      },
+      "narrative": {
+        "whatPeopleSay": "Die schiere Zahl von über zehntausend Starlink-Satelliten wird in öffentlichen Debatten häufig mit «Weltraummüll» gleichgesetzt. Kritiker werfen Elon Musk vor, den erdnahen Orbit rücksichtslos zu verstopfen und ein unumkehrbares Kessler-Syndrom auszulösen, das künftige Raumfahrt unmöglich mache.",
+        "exampleHeadline": "«Tausende Musk-Satelliten im All: Wie Starlink den Orbit in eine Müllhalde verwandelt»"
+      },
+      "realityCheck": {
+        "summary": "Nach Daten des Astrophysikers Jonathan McDowell (Stand 8. Dezember 2026) umkreisen 11'171 Starlink-Satelliten die Erde (davon 11'156 funktionstüchtig, 1'951 wurden bereits aus dem Orbit entfernt), was rund 64 Prozent aller rund 17'300 aktiven Satelliten nach CelesTrak/McDowell entspricht (der ESA-Katalog zählt nach engerer Definition rund 15'700 funktionstüchtige Nutzlasten). Entscheidend für die Schrottfrage ist jedoch die Flughöhe: Starlink operiert tief bei rund 340 bis 550 Kilometern — und SpaceX senkt 2026 rund 4'400 Satelliten aktiv von 550 auf 480 Kilometer ab —, wo die Restatmosphäre selbst ausgefallene Einheiten innert Monaten bis unter fünf Jahren zum Verglühen bringt. Im Gegensatz dazu verbleiben unkontrollierbare Alttrümmer laut NASA-ODPO-Daten bei 800 Kilometern über Jahrhunderte und ab 1'000 Kilometern über Jahrtausende im All. Laut ESA-Weltraumschrott-Statistik (November 2026) werden 47'605 Objekte regelmässig verfolgt (darunter 13'116 katalogisierte Fragmentierungs-Trümmer, 2'110 Raketenstufen, 11'160 unidentifizierte und 1'445 sonstige missionsbezogene Objekte), während Modelle insgesamt 1,5 Millionen Trümmer zwischen 1 und 10 Zentimetern schätzen — aktive, ausweichfähige Satelliten bilden also nur einen Bruchteil der tatsächlichen Trümmerpopulation.",
+        "keyMetrics": [
+          {
+            "value": "480–550 km",
+            "label": "Starlink-Hauptorbits (Verglühen in Monaten bis < 5 Jahren)",
+            "source": "NASA ODPO (2026) / SpaceX (Jan. 2026)"
+          },
+          {
+            "value": "11'171",
+            "label": "Starlink-Satelliten im Orbit (1'951 bereits abgebaut, Stand Dez. 2026)",
+            "source": "Jonathan McDowell, planet4589.org (Dez. 2026)"
+          },
+          {
+            "value": "1,5 Mio.",
+            "label": "Geschätzte unkontrollierbare Trümmer (1–10 cm) im Erdorbit",
+            "source": "ESA Space Debris User Portal / MASTER-8 (2026)"
+          },
+          {
+            "value": "1 zu 1'000'000",
+            "label": "Autonome Ausweichschwelle von Starlink (100× strenger als Industriestandard)",
+            "source": "SpaceX FCC-Halbjahresbericht (Dez. 2025 / Juli 2026)"
+          }
+        ],
+        "visualSpec": {
+          "type": "orbit_altitude",
+          "title": "Orbithöhe entscheidet über die Lebensdauer von Weltraumschrott",
+          "subtitle": "Natürliche Abklingzeit ohne Antrieb nach Höhe (NASA ODPO) sowie Status grosser Trümmerereignisse (Stand Ende 2026)",
+          "data": {
+            "altitudeBands": [
+              {
+                "label": "Starlink abgesenkte Schale (2026)",
+                "altitudeKm": 480,
+                "naturalDecayYears": 1,
+                "decayLabel": "Monate bis ~1–2 Jahre",
+                "category": "starlink",
+                "example": "Ab 2026 werden ~4'400 Satelliten von 550 auf 480 km abgesenkt; Russland-ASAT Kosmos 1408 (2021, ~480 km): 99,7 % der ~1'800 Trümmer nach 5 Jahren verglüht"
+              },
+              {
+                "label": "Starlink Hauptschale (Gen1/Gen2)",
+                "altitudeKm": 550,
+                "naturalDecayYears": 4.5,
+                "decayLabel": "< 5 Jahre (aktiv: Monate)",
+                "category": "starlink",
+                "example": "Aktives Deorbiting am Lebensende; 1'595 Satelliten bereits gezielt entsorgt (McDowell Dez. 2026)"
+              },
+              {
+                "label": "Kollision Iridium 33 / Kosmos 2251",
+                "altitudeKm": 790,
+                "naturalDecayYears": 100,
+                "decayLabel": "Jahrzehnte bis > 100 Jahre",
+                "category": "legacy_debris",
+                "example": "Kollision 2009: von 2'370 katalogisierten Trümmern kreisen Ende 2026 noch 721 (30 %) im Orbit"
+              },
+              {
+                "label": "China-ASAT-Test Fengyun-1C",
+                "altitudeKm": 865,
+                "naturalDecayYears": 200,
+                "decayLabel": "Jahrhunderte",
+                "category": "asat_debris",
+                "example": "Abschuss 2007: von 3'533 katalogisierten Trümmern kreisen 19 Jahre später noch ~2'314 (65 %) im Orbit"
+              },
+              {
+                "label": "Hoher LEO / Alt-Satelliten & OneWeb",
+                "altitudeKm": 1200,
+                "naturalDecayYears": 1000,
+                "decayLabel": "> 1'000 Jahre",
+                "category": "high_leo",
+                "example": "Ab 1'000 km Höhe fallen defekte Objekte laut NASA über Jahrtausende nicht von selbst zurück"
+              }
+            ],
+            "esaCatalogNov2026": {
+              "totalTracked": 47605,
+              "functioningSatellites": 15700,
+              "defunctPayloadsApprox": 4074,
+              "rocketBodies": 2110,
+              "fragmentationDebris": 13116,
+              "unidentifiedObjects": 11160,
+              "otherDebrisAndMissionObjects": 1445,
+              "modelledDebris1to10cm": 1500000
+            },
+            "starlinkAvoidanceManeuversJun2025ToMay2026": 355000
+          }
+        }
+      },
+      "missingContext": {
+        "points": [
+          {
+            "title": "Antisatelliten-Tests prägen das Trümmerfeld weit stärker als aktive Konstellationen",
+            "detail": "Der deutlichste Beleg für die Rolle der Flughöhe sind zwei militärische Waffentests: Chinas Abschuss des Wettersatelliten Fengyun-1C (2007 auf rund 865 km) erzeugte 3'533 verfolgbare Trümmer, von denen Ende 2026 noch rund 2'314 (65 %) im All kreisen. Russlands Abschuss von Kosmos 1408 (2021 auf rund 480 km) erzeugte über 1'800 Trümmer — wegen der geringen Höhe waren Ende 2025/2026 bereits über 99,7 % wieder verglüht."
+          },
+          {
+            "title": "Autonome Ausweichsysteme und strenge Sicherheitsmargen",
+            "detail": "Starlink-Satelliten verfügen über Ionentriebwerke und weichen autonom aus, sobald die berechnete Kollisionswahrscheinlichkeit 1 zu 1'000'000 überschreitet — hundertmal konservativer als der branchenübliche Schwellenwert von 1 zu 10'000 (den auch die ISS anwendet). Die hohe Zahl von über 355'000 Manövern zwischen Juni 2025 und Mai 2026 (207'152 allein von Dezember 2025 bis Mai 2026) spiegelt sowohl die Flottengrösse als auch diesen extrem niedrigen Auslösewert wider."
+          },
+          {
+            "title": "Regulatorischer Druck und aktives Absenken der Orbits",
+            "detail": "Während ältere Satelliten oft noch unter der früheren 25-Jahre-Regel ohne eigenen Antrieb entsorgt wurden, erfüllen Starlink-Satelliten die strengere 5-Jahre-Deorbit-Vorgabe bereits konstruktiv. Nach einer seltenen Anomalie am Satelliten Starlink-35956 im Dezember 2025 (418 km Höhe) kündigte SpaceX im Januar 2026 an, rund 4'400 Satelliten von 550 auf 480 km abzusenken, um im Störfall noch kürzere Abklingzeiten und weniger Verkehrskonflikte zu erreichen."
+          }
+        ],
+        "counterfactual": {
+          "question": "Wäre der Weltraumschrott ohne Starlink gelöst?",
+          "answer": "Nein. Der gefährlichste langlebige Weltraumschrott — hunderte ausgebrannte Raketenoberstufen, defekte staatliche Altsatelliten sowie Trümmerwolken aus militärischen ASAT-Tests und der Iridium-Kosmos-Kollision von 2009 — befindet sich grösstenteils zwischen 700 und 1'200 km Höhe. Zudem treiben inzwischen auch staatliche und private Wettbewerber wie Chinas Qianfan- und Guowang-Netze sowie Amazons LEO-Konstellation den Ausbau im erdnahen Orbit voran."
+        }
+      },
+      "soberVerdict": {
+        "whatIsFalseOrDistorted": "Es ist irreführend, aktive, manövrierfähige Satelliten in selbstreinigenden 340–550-km-Bahnen pauschal als «Weltraummüll» zu bezeichnen. Wer Starlink zum Hauptverursacher langlebigen Orbitalschrotts erklärt, verwechselt kontrollierten Satellitenverkehr in niedrigen Bahnen mit unkontrollierbaren Hochorbit-Trümmern aus Jahrzehnten staatlicher Raumfahrt und Antisatelliten-Tests.",
+        "legitimateCriticism": "Drei Einwände der Wissenschaft sind dennoch gut belegt und gravierend: Erstens belasten optische Lichtspuren und ungewollte Radiostrahlung die Astronomie — eine LOFAR-Studie (Bassa et al., 2024) wies bei Starlink-V2-Mini-Satelliten bis zu 32-mal stärkere unbeabsichtigte Funkemissionen nach als bei der ersten Generation. Zweitens hinterlassen tausende verglühende Satelliten Aluminiumoxid-Nanopartikel in der Stratosphäre (Ferreira et al., 2024; NOAA 2025), was die Ozonschicht beeinträchtigen könnte. Drittens warnt die ESA in ihrem Space Environment Report 2026 vor stark wachsender Verkehrsdichte im LEO — der ESA-Nachhaltigkeitsindex verschlechterte sich binnen eines Jahres um eine Grössenordnung."
+      },
+      "sources": [
+        {
+          "name": "ESA Space Debris User Portal (Nov. 2026)",
+          "detail": "Belegt 47'605 verfolgte Objekte, 15'700 aktive Satelliten, 13'116 Fragmentierungs-Trümmer und 1,5 Mio. geschätzte Objekte (1–10 cm) gemäss MASTER-8.",
+          "url": "https://sdup.esoc.esa.int/discosweb/statistics/"
+        },
+        {
+          "name": "ESA Space Environment Report 2026 (Sept. 2026)",
+          "detail": "Belegt zunehmende LEO-Verkehrsdichte, über 3 Wiedereintritte pro Tag und die Verzehnfachung des ESA Space Environment Health Index.",
+          "url": "https://www.esa.int/articles/esa-space-environment-report-2026"
+        },
+        {
+          "name": "Jonathan McDowell – Starlink Statistics (Dez. 2026)",
+          "detail": "Belegt 13'122 gestartete, 11'171 im Orbit befindliche (11'156 arbeitende) und 1'951 abgebaute Starlink-Satelliten (Stand 8.12.2026).",
+          "url": "https://planet4589.org/space/con/star/stats.html"
+        },
+        {
+          "name": "NASA Orbital Debris Program Office – FAQs (Nov. 2026)",
+          "detail": "Belegt die höhenabhängige Verweildauer von Trümmern (< 600 km: einige Jahre; 800 km: Jahrhunderte; > 1'000 km: > 1'000 Jahre) und die ISS-Ausweichschwelle von 1 zu 10'000.",
+          "url": "https://www.nasa.gov/odpo/faqs/"
+        },
+        {
+          "name": "Space.com (Jan. & Juli 2026)",
+          "detail": "Belegt die Absenkung von 4'400 Starlink-Satelliten auf 480 km im Jahr 2026 sowie 207'152 Ausweichmanöver (Dez. 2025–Mai 2026) laut FCC-Bericht.",
+          "url": "https://www.space.com/space-exploration/satellites/spacex-lowering-orbits-of-4-400-starlink-satellites-for-safetys-sake"
+        },
+        {
+          "name": "AGU / Geophysical Research Letters (Ferreira et al., 2024)",
+          "detail": "Belegt den achtfachen Anstieg von Aluminiumoxid aus Satelliten-Wiedereintritten (2016–2022) und mögliche Folgen für die Ozonschicht.",
+          "url": "https://news.agu.org/press-release/satellite-megaconstellations-burn-deplete-ozone/"
+        },
+        {
+          "name": "Observatoire de Paris / LOFAR (Bassa et al., 2024)",
+          "detail": "Belegt bis zu 32-mal stärkere unbeabsichtigte elektromagnetische Strahlung der Starlink-V2-Mini-Generation in geschützten Radioastronomie-Bändern.",
+          "url": "https://observatoiredeparis.psl.eu/starlink-satellites-a-threat.html"
+        }
+      ]
+    },
+    {
+      "id": "raketen-klima",
+      "number": 2,
+      "category": "Raumfahrt & Umwelt",
+      "isAroundTheCorner": false,
+      "headlineClaim": "«Mit seinen Raketenstarts macht er das Klima kaputt.»",
+      "teaserStat": {
+        "value": "< 0,001 %",
+        "label": "Anteil aller weltweiten Raketenstarts an den globalen CO2-Emissionen (direktes Start-CO2)"
+      },
+      "verdict": {
+        "tag": "Stark verzerrt",
+        "severity": "distorted",
+        "oneLiner": "Beim reinen CO2-Ausstoss sind sämtliche Raketenstarts weltweit gegenüber Luftfahrt und Weltwirtschaft ein winziger Bruchteil — klimawissenschaftlich relevant sind vielmehr stratosphärischer Russ und Ozon-Effekte bei weiter steigenden Startzahlen."
+      },
+      "narrative": {
+        "whatPeopleSay": "Angesichts der stark gestiegenen Startfrequenz von SpaceX — über 130 bis 165 Raketenstarts pro Jahr — werfen Kritiker Musk eine klimapolitische Doppelmoral vor: Während er mit Tesla den Klimaschutz predige, verbrenne er mit riesigen Raketen gewaltige Mengen fossilen Treibstoffs und heize die Erderwärmung massiv an.",
+        "exampleHeadline": "«Klimakiller aus dem Weltraum: Warum Musks Raketenboom das Klima ruiniert»"
+      },
+      "realityCheck": {
+        "summary": "SpaceX absolvierte 2024 insgesamt 134 Falcon-Starts (plus 4 Starship-Testflüge), erreichte 2025 einen Rekord von 165 erfolgreichen Falcon-9-Starts (plus 5 Starship-Tests) — über die Hälfte aller weltweit rund 329–330 orbitalen Startversuche — und lag bis Mitte Dezember 2026 bei über 137 Starts. Dennoch bleibt der direkte CO2-Anteil winzig: Eine Falcon 9 stösst pro Flug rund 336 bis 425 Tonnen CO2 aus, was bei 165 Jahresstarts etwa 0,06 bis 0,07 Millionen Tonnen entspricht; alle orbitalen Raketenstarts weltweit verursachen zusammen rund 0,15 bis 0,2 Millionen Tonnen direktes Start-CO2 pro Jahr (gemäss Barker et al., 2024, und Vliex et al., 2026, entsprach der weltweite Raketentreibstoffverbrauch 2022 gerade einmal 0,021 % des zivilen Flugkerosins). Dem stehen laut Global Carbon Budget 2026 weltweit 38,2 Milliarden Tonnen fossiles CO2 pro Jahr (43,3 Mrd. t inklusive Landnutzung) und rund 1,0 Milliarde Tonnen (ca. 2,6 % der fossilen CO2-Emissionen bzw. ~2,5 % aller CO2-Emissionen inklusive Landnutzung) allein durch die globale Luftfahrt gegenüber — und laut Tesla Impact Report 2025 vermieden Tesla-Fahrzeuge und Energiespeicher allein im Jahr 2025 rund 37 Millionen Tonnen CO2-Äquivalente.",
+        "keyMetrics": [
+          {
+            "value": "38,2 Mrd. t",
+            "label": "Globale fossile CO2-Emissionen im Jahr 2026",
+            "source": "Global Carbon Budget 2026 (Nov. 2026)"
+          },
+          {
+            "value": "~1'000 Mio. t",
+            "label": "Jährlicher CO2-Ausstoss der globalen Luftfahrt (~2,6 % fossil / ~2,5 % gesamt)",
+            "source": "Our World in Data / IEA (2024/2025)"
+          },
+          {
+            "value": "~0,07 Mio. t",
+            "label": "Geschätztes direktes Start-CO2 von 165 Falcon-9-Flügen (2025)",
+            "source": "Berechnung auf Basis 336–425 t CO2/Start & AIAA-Startzahl (2026)"
+          },
+          {
+            "value": "~37 Mio. t",
+            "label": "Vermiedene CO2e-Emissionen durch Tesla-Flotte & Speicher in 2025",
+            "source": "Tesla Impact Report 2025 (Juli 2026)"
+          }
+        ],
+        "visualSpec": {
+          "type": "emissions_scale",
+          "title": "Grössenordnungen im Klimavergleich (Millionen Tonnen CO2 pro Jahr)",
+          "subtitle": "Direkte CO2-Emissionen von Raketenstarts vs. Luftfahrt, globale fossile CO2-Emissionen (38,2 Mrd. t = 100 %) und Teslas vermiedene Emissionen (logarithmische Skala empfohlen)",
+          "data": {
+            "unit": "Mio. Tonnen CO2 / Jahr",
+            "bars": [
+              {
+                "label": "Globale fossile CO2-Emissionen (2026)",
+                "valueMt": 38200,
+                "shareOfGlobalPct": 100,
+                "direction": "emission",
+                "source": "Global Carbon Budget 2026"
+              },
+              {
+                "label": "Globale Luftfahrt (CO2, ~2,6 % fossil / ~2,5 % gesamt, ohne Kondensstreifen)",
+                "valueMt": 1000,
+                "shareOfGlobalPct": 2.6,
+                "direction": "emission",
+                "source": "Our World in Data / IEA"
+              },
+              {
+                "label": "Tesla-Flotte & Speicher: vermiedene CO2e (2025)",
+                "valueMt": 37,
+                "shareOfGlobalPct": 0.097,
+                "direction": "avoided",
+                "source": "Tesla Impact Report 2025 (Eigenangabe)"
+              },
+              {
+                "label": "Gesamte Raumfahrtbranche inkl. Industrie (Schätzung)",
+                "valueMt": 6,
+                "shareOfGlobalPct": 0.016,
+                "direction": "emission",
+                "source": "Polytechnique Insights / Lebenszyklus-Schätzung"
+              },
+              {
+                "label": "Alle Raketenstarts weltweit (direktes Start-CO2 2025)",
+                "valueMt": 0.18,
+                "shareOfGlobalPct": 0.00047,
+                "direction": "emission",
+                "source": "Abgeleitet aus Barker et al. (2024) & 329 Starts (2025)"
+              },
+              {
+                "label": "SpaceX Falcon 9 (165 Starts 2025, direktes Start-CO2)",
+                "valueMt": 0.07,
+                "shareOfGlobalPct": 0.00018,
+                "direction": "emission",
+                "source": "165 Starts × ~425 t CO2"
+              }
+            ],
+            "nonCo2Caveat": {
+              "blackCarbonStratosphericMultiplier": 500,
+              "propellantSootIndexGPerKg": {
+                "keroseneRP1": 22,
+                "methaneStarship": 5,
+                "solidBoosterAlumina": 328
+              },
+              "source": "Ryan et al. (2022) & Barker et al. (2024)"
+            }
+          }
+        }
+      },
+      "missingContext": {
+        "points": [
+          {
+            "title": "Wiederverwendbarkeit spart Herstellungs-Ressourcen — mit Rebound-Effekt",
+            "detail": "2025 flogen 95 Prozent aller Falcon-9-Starts auf bereits eingesetzten Erststufen; einzelne Booster erreichten bis Oktober 2026 bis zu 36 bis 37 Einsätze. Das reduziert den enormen Material- und Energieaufwand für den Neubau von Raketenstufen (laut CNES-Analysen 20 bis 30 % Ressourceneinsparung), wenngleich der Landetreibstoff (~6–12 %) und die durch billigere Starts ausgelöste Zunahme der Flugfrequenz einen Teil der Klimabilanz wieder auffressen."
+          },
+          {
+            "title": "Technologiewechsel von Kerosin auf Methan bei Starship",
+            "detail": "Die Falcon 9 verbrennt Raketenkerosin (RP-1) mit einem hohen primären Russ-Emissionsindex von 22 Gramm pro Kilogramm Treibstoff (Barker et al., 2024). Die neue Grossrakete Starship setzt auf flüssiges Methan (Methalox): Der primäre Russ-Index liegt mit 5 Gramm pro Kilogramm über viermal tiefer — und anders als bei Feststoff-Boostern (etwa der NASA-SLS-Rakete) entstehen weder Chlor- noch Aluminiumoxid-Abgase beim Start."
+          },
+          {
+            "title": "Raketen ermöglichen erst die moderne Klimabeobachtung",
+            "detail": "Ein wesentlicher Teil der weltweiten Klimadaten — von Meeresspiegel- und Eismessungen über Methan-Lecksuche bis zur Wolkenforschung — stammt von Satelliten, die auf Falcon-9-Raketen ins All gebracht wurden (u. a. NASA PACE, MethaneSAT und ESA EarthCARE im Jahr 2024). Ein direkter CO2-Vergleich ohne diesen Systemnutzen blendet aus, dass Satellitenüberwachung oft extrem CO2-intensive Messflüge und Bodeninfrastruktur ersetzt."
+          }
+        ],
+        "counterfactual": {
+          "question": "Wäre dem Weltklima ohne SpaceX-Starts spürbar geholfen?",
+          "answer": "Beim globalen CO2-Budget praktisch nicht: Selbst ein sofortiger Stopp aller SpaceX-Starts würde die weltweiten CO2-Emissionen um weniger als 0,0002 Prozent senken — so viel wie wenige Stunden weltweiter Zivilluftfahrt. Würden die gleichen Nutzlasten stattdessen mit herkömmlichen Einwegraketen und Feststoff-Boostern gestartet, wären Ressourcenverbrauch sowie Chlor- und Aluminiumoxid-Einträge pro Tonne Nutzlast sogar deutlich höher."
+        }
+      },
+      "soberVerdict": {
+        "whatIsFalseOrDistorted": "Die Behauptung, SpaceX-Raketenstarts machten über ihren CO2-Ausstoss das Weltklima kaputt, hält einer Grössenordnungsprüfung nicht stand. Selbst nach dem Startboom von 2025/2026 liegt der direkte CO2-Beitrag der gesamten globalen Raumfahrt um mehrere Grössenordnungen unter dem der Luftfahrt und entspricht nur einem Bruchteil der Emissionen, die Elektrofahrzeuge und Batteriespeicher jährlich einsparen.",
+        "legitimateCriticism": "Die seriöse Klimaforschung weist jedoch auf ein echtes, oft unterschätztes Problem jenseits von CO2 hin: Kerosin-Raketen injizieren Russ (Black Carbon) direkt in die Stratosphäre, wo er laut Ryan et al. (2022) pro Masseeinheit rund 500-mal stärker erwärmend wirkt als am Boden; zudem vervierfachten sich die globalen Raketenemissionen zwischen 2020 und 2025 (AGU 2026). Auch Wasserdampf aus Methan-Triebwerken in grossen Höhen sowie mögliche Ozonverluste (Maloney et al., 2022; Revell et al., 2025) und lokale Umweltkonflikte am texanischen Startplatz Boca Chica (EPA/TCEQ-Rügen zum Wasserflutungssystem 2024, FAA-Umweltprüfungen 2025/2026) verdienen strenge wissenschaftliche und behördliche Aufsicht."
+      },
+      "sources": [
+        {
+          "name": "Global Carbon Project – Global Carbon Budget 2026 (Nov. 2026)",
+          "detail": "Belegt globale fossile CO2-Emissionen von 38,2 Mrd. Tonnen (43,3 Mrd. Tonnen inklusive Landnutzungsänderung) für 2026.",
+          "url": "https://globalcarbonbudget.org/fossil-co2-emissions-decrease-in-2026/"
+        },
+        {
+          "name": "Our World in Data – Global Aviation Emissions (2024)",
+          "detail": "Belegt rund 1 Mrd. Tonnen CO2 bzw. 2,5 % Anteil der globalen Luftfahrt an den weltweiten CO2-Emissionen (~3,5–4 % Erwärmungsanteil inkl. Nicht-CO2-Effekte).",
+          "url": "https://ourworldindata.org/global-aviation-emissions"
+        },
+        {
+          "name": "Barker, Marais & McDowell – Scientific Data (Okt. 2024)",
+          "detail": "Belegt das globale 3D-Inventar der Raketenemissionen (63'000 t Treibstoff bis 80 km im Jahr 2022) sowie Russ-Emissionsindizes für Kerosin (22 g/kg) vs. Methan (5 g/kg).",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11450105/"
+        },
+        {
+          "name": "Eos / American Geophysical Union (Dez. 2026)",
+          "detail": "Belegt den vierfachen Anstieg globaler Raketenemissionen von 2020 bis 2025 (AGU26) sowie die Rolle von Wasserdampf, Stickoxiden und Russ in der Stratosphäre.",
+          "url": "https://eos.org/articles/new-inventory-tallies-emissions-from-space-launches"
+        },
+        {
+          "name": "AIAA / Spaceflight Now (Jan. & Juli 2026)",
+          "detail": "Belegt SpaceX-Rekord von 165 orbitalen Falcon-9-Starts im Jahr 2025 sowie Booster-Wiederverwendungsrekorde von 36+ Flügen in 2026.",
+          "url": "https://aiaa.org/2026/01/02/spacex-smashes-its-own-launch-record-with-165-orbital-flights-in-2025/"
+        },
+        {
+          "name": "Tesla Impact Report 2025 (Juli 2026)",
+          "detail": "Belegt die Eigenberechnung von knapp 37 Mio. Tonnen vermiedener CO2e-Emissionen durch Tesla-Kunden im Jahr 2025 (nach rund 32 Mio. Tonnen 2024).",
+          "url": "https://www.tesla.com/impact"
+        },
+        {
+          "name": "Polytechnique Insights – Institut Polytechnique de Paris (Nov. 2025)",
+          "detail": "Belegt die Lebenszyklus-Grössenordnung der Raumfahrt (~0,01 % global), den 500×-Russ-Faktor in der Stratosphäre und Ressourceneinsparungen durch Wiederverwendbarkeit.",
+          "url": "https://www.polytechnique-insights.com/en/columns/space/carbon-footprint-and-space-activities-an-ambiguous-common-ground/"
+        },
+        {
+          "name": "FAA – SpaceX Starship Boca Chica Environmental Reviews (2025/2026)",
+          "detail": "Belegt die behördlichen Umweltprüfungen und Auflagen zum Wasserflutungssystem sowie zur Startfrequenz in Starbase, Texas.",
+          "url": "https://www.faa.gov/space/stakeholder_engagement/spacex_starship"
+        }
+      ]
+    },
+    {
+      "id": "subventionen",
+      "number": 3,
+      "category": "Raumfahrt & Umwelt",
+      "isAroundTheCorner": false,
+      "headlineClaim": "«Er ist nur dank staatlicher Subventionen reich geworden.»",
+      "teaserStat": {
+        "value": "9 Jahre",
+        "label": "Vorfristige Rückzahlung des Tesla-Staatskredits ($465 Mio.) inklusive Zinsen"
+      },
+      "verdict": {
+        "tag": "Kontext fehlt",
+        "severity": "complex",
+        "oneLiner": "Der Hauptteil der oft zitierten $38 Milliarden sind reguläre Festpreis-Beschaffungsverträge mit Milliardenersparnis für die NASA und ein vorzeitig zurückgezahlter Kredit — doch regulatorische CO2-Zertifikate und lokale Steuerpakete spielten für Teslas Aufstieg tatsächlich eine zentrale Rolle."
+      },
+      "narrative": {
+        "whatPeopleSay": "Unter Verweis auf eine Recherche der «Washington Post» (Februar 2025), wonach Musks Unternehmen über zwei Jahrzehnte mindestens 38 Milliarden Dollar an staatlichen Mitteln erhalten hätten, gilt Musk Kritikern als «Subventions-Milliardär», der sein Vermögen auf Kosten der Steuerzahler angehäuft habe.",
+        "exampleHeadline": "«38 Milliarden vom Staat: Wie Steuerzahler Elon Musks Imperium finanzierten»"
+      },
+      "realityCheck": {
+        "summary": "Die 38-Milliarden-Summe wirft grundverschiedene Geldflüsse in einen Topf. Den grössten Posten (über 22 Mrd. Dollar) bilden reguläre Festpreisverträge von NASA und Pentagon mit SpaceX für konkrete Transportleistungen — keine Subventionen: Laut NASA-Generalinspektorat (OIG IG-20-005 sowie Audit Juni 2026) kostete ein Sitzplatz in SpaceX' Crew Dragon im Ursprungsvertrag rund 55 Millionen Dollar gegenüber rund 90 Millionen bei Boeings (bis Mitte 2026 weiter unzertifiziertem) Starliner und bis zu 86–90 Millionen bei russischen Sojus-Kapseln (insgesamt zahlte die NASA 3,9 Mrd. Dollar für 70 Sojus-Sitze). Teslas bekanntester Bundes-Kredit — 465 Millionen Dollar aus dem DOE-ATVM-Programm 2010 — war weit kleiner als jene an Ford (5,9 Mrd.) und Nissan (1,6 Mrd.) und wurde im Mai 2013 neun Jahre vor Fälligkeit inklusive über 12 Millionen Dollar Zinsen vollständig zurückgezahlt, während die Rettung von General Motors (TARP 2008/2009) die US-Steuerzahler netto 11,2 Milliarden Dollar kostete. Gleichzeitig trifft der Subventionsvorwurf einen realen Kern: Tesla erzielte laut SEC-Berichten über 13 Milliarden Dollar aus dem Verkauf staatlich geschaffener CO2-Zertifikate ($11,4 Mrd. bis 2024 plus $1,99 Mrd. in 2025) und erhielt milliardenschwere lokale Steueranreize etwa in Nevada ($1,3 Mrd. Paket 2014).",
+        "keyMetrics": [
+          {
+            "value": "$55 Mio. vs. $90 Mio.",
+            "label": "NASA-Kosten pro Astronauten-Sitz: SpaceX Crew Dragon vs. Boeing Starliner",
+            "source": "NASA OIG Report IG-20-005 (2019) & Update (Juni 2026)"
+          },
+          {
+            "value": "$465 Mio.",
+            "label": "DOE-ATVM-Kredit an Tesla (2010), 2013 voll mit Zinsen zurückgezahlt",
+            "source": "Tesla Investor Relations (Mai 2013) / U.S. DOE"
+          },
+          {
+            "value": "$13,4 Mrd.",
+            "label": "Kumulierte Tesla-Einnahmen aus regulatorischen CO2-Zertifikaten (bis 2025)",
+            "source": "Washington Post (2025) & Tesla SEC Form 10-K (2025)"
+          },
+          {
+            "value": "$725 Mrd.",
+            "label": "Globale explizite Subventionen für fossile Energien allein im Jahr 2024",
+            "source": "IWF Working Paper 2025/270 (Dez. 2025)"
+          }
+        ],
+        "visualSpec": {
+          "type": "taxpayer_roi",
+          "title": "Beschaffungsvertrag, Kredit oder Subvention? Kostenvergleich für Steuerzahler",
+          "subtitle": "Astronauten-Sitzpreise der NASA (oben) sowie Einordnung staatlicher Geldflüsse im Branchenvergleich (unten)",
+          "data": {
+            "nasaSeatCostMioUsd": [
+              {
+                "provider": "SpaceX Crew Dragon (Festpreis)",
+                "costPerSeatMioUsd": 55,
+                "status2026": "Zertifiziert seit 2020; 12 bemannte NASA-Missionen absolviert",
+                "source": "NASA OIG IG-20-005 & Juni 2026"
+              },
+              {
+                "provider": "Russische Sojus (Durchschnitt ab 2017)",
+                "costPerSeatMioUsd": 80,
+                "status2026": "Spitze bis $86–90 Mio./Sitz; $3,9 Mrd. an Russland (2006–2020)",
+                "source": "NASA OIG IG-20-005"
+              },
+              {
+                "provider": "Boeing Starliner (Festpreis)",
+                "costPerSeatMioUsd": 90,
+                "status2026": "6 Jahre Verzug; Zertifizierung frühestens 2027 erwartet",
+                "source": "NASA OIG IG-20-005 & Juni 2026"
+              }
+            ],
+            "publicSupportComparisonBlnUsd": [
+              {
+                "item": "Tesla DOE-ATVM-Kredit (2010)",
+                "amountBlnUsd": 0.465,
+                "netTaxpayerOutcome": "Vollständig zurückgezahlt 2013 (+>$12 Mio. Zinsgewinn)"
+              },
+              {
+                "item": "Ford DOE-ATVM-Kredit (2009)",
+                "amountBlnUsd": 5.9,
+                "netTaxpayerOutcome": "Verzinster Industriekredit, planmässig getilgt"
+              },
+              {
+                "item": "General Motors TARP-Bailout (Nettoverlust)",
+                "amountBlnUsd": 11.2,
+                "netTaxpayerOutcome": "Endgültiger Nettoverlust für US-Steuerzahler (SIGTARP)"
+              },
+              {
+                "item": "Tesla CO2-Zertifikate kumuliert (bis 2025)",
+                "amountBlnUsd": 13.4,
+                "netTaxpayerOutcome": "Von anderen Autobauern gezahlt (regulatorischer Markt)"
+              },
+              {
+                "item": "Globale explizite Fossile-Subventionen (nur 2024)",
+                "amountBlnUsd": 725,
+                "netTaxpayerOutcome": "Direkte fiskalische Stützung (IWF 2025; implizit: $6,7 Bio.)"
+              }
+            ]
+          }
+        }
+      },
+      "missingContext": {
+        "points": [
+          {
+            "title": "Festpreisverträge statt Kosten-plus-Subventionen — Milliardenersparnis für die NASA",
+            "detail": "Traditionelle US-Raumfahrtprogramme wie die Mondrakete SLS laufen über Kosten-plus-Verträge: Laut NASA OIG (IG-24-001) kostet allein die SLS-Produktion für Artemis IV 2,5 Milliarden Dollar pro Start (Gesamtkosten pro Start mit Orion rund 4,1 Mrd., zuzüglich über 50 Mrd. Entwicklungskosten). Im Commercial-Crew-Programm zahlte die NASA SpaceX hingegen einen festen Gesamtpreis von ursprünglich 2,6 Milliarden Dollar (Boeing erhielt 4,2 Mrd.) — und sparte gegenüber eigenen NAFCOM-Schätzungen und russischen Sojus-Flügen Milliarden."
+          },
+          {
+            "title": "EV-Steuergutschriften galten für alle — und bestraften den Pionier zuerst",
+            "detail": "Die US-Kaufprämie von bis zu 7'500 Dollar (IRC 30D) war keine Tesla-Spezialförderung, sondern stand jedem Hersteller für maximal 200'000 Elektroautos zu. Weil Tesla diese Grenze als Erster erreichte, erhielten Tesla-Käufer von Januar 2020 bis Ende 2022 überhaupt keine Bundesgutschrift, während Konkurrenten weiter gefördert wurden. Erst 2022 hob der Inflation Reduction Act das Limit auf; am 30. September 2025 lief die 7'500-Dollar-Gutschrift in den USA ersatzlos aus."
+          },
+          {
+            "title": "Industriepolitische Einordnung gegenüber etablierten Branchen",
+            "detail": "Staatliche Kredite, Standortrabatte und Nachfrageanreize sind in der Auto-, Luftfahrt- und Energiebranche weltweit üblich. Laut IWF-Update von Dezember 2025 flossen allein 2024 weltweit 725 Milliarden Dollar an direkten fiskalischen Subventionen (und 6,7 Billionen Dollar an impliziten Umweltkosten) in fossile Energien — ein Massstab, der in der Kritik an Elektromobilitäts-Anreizen oft fehlt."
+          }
+        ],
+        "counterfactual": {
+          "question": "Wären SpaceX und Tesla auch ganz ohne staatliche Programme erfolgreich gewesen?",
+          "answer": "Wahrscheinlich nicht in diesem Tempo — und SpaceX hätte Ende 2008 ohne den ersten NASA-COTS-Frachtvertrag (1,6 Mrd. Dollar) kaum überlebt. Umgekehrt hätten die US-Steuerzahler ohne SpaceX weit länger hohe zweistellige Millionenbeträge pro Sitz nach Moskau überweisen oder deutlich teurere Verträge mit etablierten Rüstungskonzernen finanzieren müssen. Es handelte sich in weiten Teilen um eine wechselseitige Public-Private-Partnership, nicht um einseitige Almosen."
+        }
+      },
+      "soberVerdict": {
+        "whatIsFalseOrDistorted": "Wer Raumfahrt-Dienstleistungsverträge und einen vorzeitig mit Zinsen zurückgezahlten Kredit als «Subventionen» bezeichnet, vermischt staatlichen Einkauf mit Fördergeschenken. Gerade bei SpaceX hat der Staat durch Festpreis-Wettbewerb nachweislich Milliarden gespart, statt ein Unternehmen künstlich am Leben zu halten.",
+        "legitimateCriticism": "Die Kritik bleibt in zwei Punkten berechtigt: Erstens stützten regulatorische Emissionszertifikate (über 13 Milliarden Dollar kumuliert, gezahlt von anderen Herstellern aufgrund staatlicher Klimaregeln) sowie grosszügige Steuerpakete einzelner Bundesstaaten (u. a. 1,3 Mrd. Dollar in Nevada 2014, erweitert um 330 Mio. 2023) Teslas frühe Profitabilität und Fabrikaufbau erheblich. Zweitens wirkt Musks spätere pauschale Rhetorik gegen jegliche staatliche Förderung vor dem Hintergrund der eigenen Firmengeschichte widersprüchlich."
+      },
+      "sources": [
+        {
+          "name": "Tesla Investor Relations (Mai 2013)",
+          "detail": "Belegt die vollständige Rückzahlung des $465-Mio.-DOE-ATVM-Kredits am 22. Mai 2013 — neun Jahre vor Fälligkeit inklusive Zinsen.",
+          "url": "https://ir.tesla.com/press-release/tesla-repays-department-energy-loan-nine-years-early"
+        },
+        {
+          "name": "NASA Office of Inspector General – IG-20-005 (Nov. 2019)",
+          "detail": "Belegt Sitzpreise von ~$55 Mio. (SpaceX Crew Dragon), ~$90 Mio. (Boeing Starliner) sowie $3,9 Mrd. NASA-Ausgaben für 70 russische Sojus-Sitze (Durchschnitt $79,7 Mio. nach 2017, Spitze $86 Mio.).",
+          "url": "https://oig.nasa.gov/docs/IG-20-005.pdf"
+        },
+        {
+          "name": "NASA Office of Inspector General – Commercial Crew Audit (Juni 2026)",
+          "detail": "Belegt 12 erfolgreiche bemannte SpaceX-Missionen bis Juni 2026 sowie 6 Jahre Verspätung, Typ-A-Vorfall 2024 und früheste Starliner-Zertifizierung 2027.",
+          "url": "https://oig.nasa.gov/news/nasas-commercial-crew-program-faces-schedule-delays-cost-increases-and-safety-challenges/"
+        },
+        {
+          "name": "NASA Office of Inspector General – IG-24-001 (Okt. 2023)",
+          "detail": "Belegt $2,5 Mrd. allein an Produktionskosten für eine einzelne SLS-Rakete (Artemis IV), ohne Kapsel- und Entwicklungskosten.",
+          "url": "https://oig.nasa.gov/docs/IG-24-001.pdf"
+        },
+        {
+          "name": "The Washington Post (Feb. 2025)",
+          "detail": "Belegt die oft zitierte $38-Mrd.-Aufstellung (Mehrheit SpaceX-Verträge mit NASA/Pentagon; $11,4 Mrd. Tesla-CO2-Zertifikate bis 2024).",
+          "url": "https://www.washingtonpost.com/technology/interactive/2025/elon-musk-business-government-contracts-funding/"
+        },
+        {
+          "name": "Tesla Inc. – SEC Form 10-K FY2025 (Jan. 2026)",
+          "detail": "Belegt Teslas Einnahmen aus regulatorischen Emissionszertifikaten ($2,76 Mrd. in 2024 und $1,99 Mrd. in 2025).",
+          "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/tsla-20251231.htm"
+        },
+        {
+          "name": "IWF Working Paper 2025/270 (Dez. 2025)",
+          "detail": "Belegt weltweite explizite Subventionen für fossile Energien von $725 Mrd. ($0,73 Bio.) und implizite Subventionen von $6,7 Bio. im Jahr 2024.",
+          "url": "https://www.imf.org/en/publications/wp/issues/2025/12/20/underpriced-and-overused-fossil-fuel-subsidies-data-2025-update-572729"
+        },
+        {
+          "name": "U.S. Department of Energy – AFDC (2025)",
+          "detail": "Belegt die allgemeine Ausgestaltung der $7'500-EV-Steuergutschrift (IRC 30D) und ihr gesetzliches Auslaufen am 30. September 2025.",
+          "url": "https://afdc.energy.gov/laws/409"
+        }
+      ]
+    },
+    {
+      "id": "weltraum-ego-hobby",
+      "number": 4,
+      "category": "Raumfahrt & Umwelt",
+      "isAroundTheCorner": true,
+      "headlineClaim": "«Raumfahrt ist ein Milliardärs-Ego-Hobby statt Probleme auf der Erde zu lösen.»",
+      "teaserStat": {
+        "value": "13,6 Mio.",
+        "label": "Aktive Starlink-Kunden in 174 Ländern & Märkten (Stand Q3 2026)"
+      },
+      "verdict": {
+        "tag": "Kontext fehlt",
+        "severity": "distorted",
+        "oneLiner": "Die Raumfahrt-Infrastruktur von SpaceX dient heute überwiegend sehr konkreten Erd-Aufgaben — von Breitband in Funklöchern über Katastrophenhilfe und Klimasatelliten bis zur westlichen Unabhängigkeit von Russland —, auch wenn Musks Mars-Zeitpläne wiederholt unrealistisch blieben."
+      },
+      "narrative": {
+        "whatPeopleSay": "Die Investitionen in Raketen und Mars-Pläne werden oft als weltfremdes Prestigeprojekt superreicher Tech-Milliardäre dargestellt. Das gängige Argument lautet: Statt Milliarden in den Weltraum zu schiessen, sollte das Geld besser direkt für Armutsbekämpfung, Bildung, Infrastruktur oder Klimaschutz auf der Erde eingesetzt werden.",
+        "exampleHeadline": "«Abgehobene Mars-Fantasien: Warum wir auf der Erde brennendere Probleme haben als Musks Raketen»"
+      },
+      "realityCheck": {
+        "summary": "In der Praxis fliesst der überwiegende Teil der operativen SpaceX-Leistung direkt in Anwendungen für die Erde. Laut SpaceX-Quartalszahlen vom Oktober 2026 und dem SpaceX-S-1-Prospekt (Mai 2026) versorgt Starlink per 30. September 2026 bereits 13,6 Millionen Endkunden-Anschlüsse in 174 Ländern und Märkten (nach 2,3 Millionen Ende 2023, 4,4 Millionen Ende 2024 und 8,9 Millionen Ende 2025; zusätzlich über 22 Millionen Starlink-Mobile-Nutzer separat) — darunter abgelegene ländliche Haushalte, Schulen im Amazonasgebiet und in Kenia, Katastrophengebiete, über 22 Fluggesellschaften sowie den seit Juli 2025 kommerziell betriebenen Direct-to-Cell-Notruf- und SMS-Dienst mit T-Mobile für über 1,3 Millionen Quadratkilometer bisheriger Mobilfunk-Funklöcher. Zugleich senkte die wiederverwendbare Falcon 9 die Transportkosten in den erdnahen Orbit um rund 95 Prozent — von etwa 54'500 Dollar pro Kilogramm beim NASA Space Shuttle auf rund 2'600 bis 3'000 Dollar pro Kilogramm (Falcon Heavy ~1'500 $/kg) — und ermöglichte über das Rideshare-Programm bis März 2026 den kostengünstigen Start von über 1'600 Kleinsatelliten für Universitäten, Entwicklungsstaaten sowie Wetter- und Klimaforschung. Auch die Dimension der Ausgaben wird verzerrt: Das gesamte US-Raumfahrtbudget der NASA lag im Fiskaljahr 2026 bei 24,4 Milliarden Dollar (rund 0,33 % der US-Bundesausgaben von 7,40 Billionen Dollar laut CBO), während weltweit allein für Militär 2025 laut SIPRI 2'887 Milliarden Dollar (2,89 Bio. $) und für die Kosmetikbranche laut McKinsey rund 450 Milliarden Dollar pro Jahr ausgegeben wurden.",
+        "keyMetrics": [
+          {
+            "value": "13,6 Mio.",
+            "label": "Starlink-Endkunden weltweit in 174 Märkten (Q3 2026)",
+            "source": "SpaceX Q3-2026-Bericht / Broadband Breakfast (Okt. 2026)"
+          },
+          {
+            "value": "−95 %",
+            "label": "Kostensturz pro kg in den LEO (Shuttle ~$54'500 vs. Falcon 9 ~$2'700)",
+            "source": "NASA NTRS (2018) / CSIS Aerospace Security"
+          },
+          {
+            "value": "> 1'600",
+            "label": "Kleinsatelliten über SpaceX-Rideshare-Missionen gestartet (bis März 2026)",
+            "source": "Space.com / Transporter-16 & Bandwagon (März 2026)"
+          },
+          {
+            "value": "$2'887 Mrd. vs. $24,4 Mrd.",
+            "label": "Globale Militärausgaben (2025) vs. gesamtes NASA-Budget (FY 2026)",
+            "source": "SIPRI (April 2026) / US-Kongress FY2026"
+          }
+        ],
+        "visualSpec": {
+          "type": "orbit_cost_drop",
+          "title": "Preissturz ins All — und die wahren Budget-Relationen",
+          "subtitle": "Startkosten pro Kilogramm in den erdnahen Orbit (USD/kg) sowie globale Jahresausgaben im Vergleich (Mrd. USD)",
+          "data": {
+            "launchCostPerKgUsd": [
+              {
+                "vehicle": "NASA Space Shuttle (1981–2011)",
+                "costPerKgUsd": 54500,
+                "source": "NASA NTRS 20200001093"
+              },
+              {
+                "vehicle": "Konventionelle Einwegraketen (Median 2010er)",
+                "costPerKgUsd": 10750,
+                "source": "CSIS / Our World in Data"
+              },
+              {
+                "vehicle": "SpaceX Falcon 9 (kommerziell, wiederverwendbar)",
+                "costPerKgUsd": 2700,
+                "source": "CSIS / SpaceX / NASA"
+              },
+              {
+                "vehicle": "SpaceX Falcon Heavy (maximale Nutzlast LEO)",
+                "costPerKgUsd": 1500,
+                "source": "CSIS Aerospace Security"
+              }
+            ],
+            "globalSpendingComparisonBlnUsd": [
+              {
+                "sector": "Weltweite Militärausgaben (SIPRI 2025)",
+                "annualBlnUsd": 2887
+              },
+              {
+                "sector": "Globale Kosmetik- & Beauty-Branche (McKinsey 2025)",
+                "annualBlnUsd": 450
+              },
+              {
+                "sector": "Alle staatlichen Raumfahrtbudgets weltweit (2024)",
+                "annualBlnUsd": 132
+              },
+              {
+                "sector": "Gesamtes NASA-Jahresbudget (FY 2026)",
+                "annualBlnUsd": 24.4
+              }
+            ],
+            "starlinkSubscriberGrowthMio": [
+              { "date": "2023-12", "subscribersMio": 2.3 },
+              { "date": "2024-12", "subscribersMio": 4.4 },
+              { "date": "2025-12", "subscribersMio": 8.9 },
+              { "date": "2026-09", "subscribersMio": 13.6 }
+            ]
+          }
+        }
+      },
+      "missingContext": {
+        "points": [
+          {
+            "title": "Beendigung der westlichen Abhängigkeit von russischen Raketen nach 2022",
+            "detail": "Als Russland nach dem Überfall auf die Ukraine 2022 den Zugang zu Sojus-Raketen kappte und Europas Ariane 6 verzögert war, sicherte SpaceX den westlichen Weltraumzugang: Falcon 9 startete das ESA-Weltraumteleskop Euclid (2023), die Klimamission EarthCARE (2024), die Asteroidenmission Hera (2024), vier europäische Galileo-Navigationssatelliten (2024) sowie dutzende Satelliten des britisch-europäischen Starlink-Konkurrenten OneWeb."
+          },
+          {
+            "title": "Katastrophenhilfe, Schulen und Notrufe ausserhalb der Mobilfunknetze",
+            "detail": "Nach den Hurrikanen Helene und Milton (2024) sowie Hurrikan Melissa (2025) stellte Starlink kostenlose Notfall-Verbindungen bereit; im Juni 2026 folgte ein Krisenhilfe-Abkommen mit dem US-Aussenministerium sowie 150 gespendete Kits für die Ebola-Hilfe der Africa CDC im Ostkongo. In schwer zugänglichen Regionen wie dem brasilianischen Amazonasgebiet (140 abgelegene Schulen mit 14'000 Schülern, 2026) und 30 ländlichen Distrikten Kenias (über 32'000 Schüler, 2026) überbrückt Satelliten-Breitband fehlende Glasfasernetze."
+          },
+          {
+            "title": "Raumfahrtgeld wird nicht ins All geschossen, sondern auf der Erde ausgegeben",
+            "detail": "Die Gegenüberstellung «Geld im All vs. Hilfe auf der Erde» beruht auf einem Denkfehler: Raumfahrtbudgets werden auf der Erde für Ingenieure, Zulieferer, Hochschulen und Fertigung bezahlt und erzeugen direkte Wertschöpfung. Allein die NASA generierte laut ihrem Wirtschaftsbericht (Dezember 2026) im Fiskaljahr 2025 eine US-Wirtschaftsleistung von über 73,7 Milliarden Dollar; weltweit erreichte die Raumfahrtökonomie 2025 rund 626 Milliarden Dollar (zu 78 % kommerziell)."
+          }
+        ],
+        "counterfactual": {
+          "question": "Wie sähe die Welt ohne SpaceX und günstige Raketenstarts heute aus?",
+          "answer": "Europa und die USA hätten nach dem Sojus-Aus 2022 über Jahre kaum eigene Startkapazitäten für Navigations-, Wetter- und Klimasatelliten besessen. Ohne den 95-prozentigen Preissturz pro Kilogramm und regelmässige Rideshare-Flüge wären weder globale Niedrigorbit-Breitbandnetze noch hunderte hochauflösende Erdbeobachtungs- und Universitäts-Satelliten wirtschaftlich realisierbar gewesen."
+        }
+      },
+      "soberVerdict": {
+        "whatIsFalseOrDistorted": "Das Narrativ vom nutzlosen «Milliardärs-Ego-Hobby» verkennt, dass günstige Raumfahrt heute kritische Erd-Infrastruktur trägt: Millionen Menschen in unterversorgten Regionen, Katastrophen- und Notrufkommunikation, präzise Klimadaten und strategische Unabhängigkeit westlicher Raumfahrtprogramme.",
+        "legitimateCriticism": "Berechtigt bleibt Kritik an Musks notorisch überoptimistischen Mars-Versprechen: Noch im September 2024 kündigte er fünf unbemannte Starship-Flüge zum Mars für 2026 an — bis Dezember 2026 fand keiner statt, SpaceX schwenkte im Februar 2026 vorrangig auf den Mond um und nennt nun «frühestens 2028» für Mars-Frachtflüge. Zudem ist die gesellschaftliche Debatte über Opportunitätskosten privater Grossvermögen sowie die enorme Machtkonzentration legitim: Ein einziges Privatunternehmen brachte 2025 über 80 Prozent der weltweiten Nutzlastmasse (2'213 Tonnen laut SpaceX-S-1-Prospekt) ins All."
+      },
+      "sources": [
+        {
+          "name": "Broadband Breakfast – SpaceX Q3 2026 Earnings (Okt. 2026)",
+          "detail": "Belegt 13,6 Millionen Starlink-Endkunden in 174 Ländern und Märkten per 30. September 2026.",
+          "url": "https://broadbandbreakfast.com/starlink-reaches-13-6-million-subscribers-globally-as-spacex-revenue-jumps-161/"
+        },
+        {
+          "name": "NASA NTRS – Harry Jones (2018)",
+          "detail": "Belegt Space-Shuttle-Startkosten von rund $54'500/kg ($1,5 Mrd. für 27'500 kg in den LEO) im historischen Vergleich zur Falcon 9.",
+          "url": "https://ntrs.nasa.gov/citations/20200001093"
+        },
+        {
+          "name": "CSIS Aerospace Security – Launch Costs to LEO (2022)",
+          "detail": "Belegt den historischen Kostenrückgang pro Kilogramm in den erdnahen Orbit über Jahrzehnte bis Falcon 9 und Falcon Heavy.",
+          "url": "https://aerospace.csis.org/data/space-launch-to-low-earth-orbit-how-much-does-it-cost/"
+        },
+        {
+          "name": "Space.com – Transporter-16 Rideshare (März 2026)",
+          "detail": "Belegt über 1'600 gestartete Kleinsatelliten und Nutzlasten über die SpaceX-Rideshare-Programme Transporter und Bandwagon.",
+          "url": "https://www.space.com/space-exploration/launches-spacecraft/spacex-transporter-16-rideshare-mission-launch"
+        },
+        {
+          "name": "SIPRI – Trends in World Military Expenditure 2025 (April 2026)",
+          "detail": "Belegt weltweite Militärausgaben von $2'887 Mrd. ($2,89 Bio.) im Jahr 2025.",
+          "url": "https://www.sipri.org/publications/2026/sipri-fact-sheets/trends-world-military-expenditure-2025"
+        },
+        {
+          "name": "McKinsey – State of Beauty 2025 (Juni 2025)",
+          "detail": "Belegt das globale Marktvolumen der Kosmetik- und Schönheitsbranche von rund $450 Mrd. pro Jahr.",
+          "url": "https://www.mckinsey.com/industries/consumer-packaged-goods/our-insights/state-of-beauty-2025"
+        },
+        {
+          "name": "T-Mobile Newsroom – T-Satellite / Direct to Cell (Jan. 2026)",
+          "detail": "Belegt den kommerziellen Betrieb von Starlink Direct-to-Cell für Notrufe, SMS und mobile Daten in bisherigen Funklöchern seit Juli 2025.",
+          "url": "https://www.t-mobile.com/news/un-carrier/reaching-for-the-stars-with-t-satellite"
+        },
+        {
+          "name": "SpaceX – Mission: Mars (2026)",
+          "detail": "Belegt die Verschiebung unbemannter Starship-Mars-Frachtflüge auf frühestens 2028.",
+          "url": "https://www.spacex.com/humanspaceflight/mars"
+        }
+      ]
+    }
+  ]
+}

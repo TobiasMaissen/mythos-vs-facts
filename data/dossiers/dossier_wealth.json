@@ -1,0 +1,833 @@
+{
+  "domain": "wealth",
+  "cards": [
+    {
+      "id": "trillionaer-vermoegen",
+      "number": 13,
+      "category": "Geld, Macht & Tech",
+      "isAroundTheCorner": false,
+      "headlineClaim": "«Niemand darf Trillionär sein und so viel Geld auf seinem Konto horten.»",
+      "teaserStat": {
+        "value": ">95 %",
+        "label": "seines Vermögens sind Unternehmensanteile — kein Bargeld auf dem Konto"
+      },
+      "verdict": {
+        "tag": "Stark verzerrt",
+        "severity": "distorted",
+        "oneLiner": "Musks Rekordvermögen besteht fast vollständig aus volatilen Aktienpaketen mit Verkaufssperren, nicht aus gehortetem Bargeld — doch Steuerprivilegien auf Aktienkredite werfen berechtigte Fragen auf."
+      },
+      "narrative": {
+        "whatPeopleSay": "Spätestens seit dem SpaceX-Börsengang im Juni 2026 und Teslas neuem Vergütungsplan wird Musk oft als «Trillionär» dargestellt, der unvorstellbare Geldsummen hortet und der Gesellschaft entzieht. Kritiker suggerieren, man könne dieses Vermögen einfach abschöpfen oder umverteilen, als lägen hunderte Milliarden Dollar in bar auf einem Bankkonto.",
+        "exampleHeadline": "«Weltrekord der Gier: Wie Elon Musk zum ersten Trillionär aufsteigt und sich das nächste Billionen-Paket genehmigen lässt»"
+      },
+      "realityCheck": {
+        "summary": "Nach dem historischen SpaceX-Börsengang am 12. Juni 2026 (Bewertung rund 1,77 Billionen US-Dollar) überschritt Musk kurzzeitig als erste Person überhaupt die Marke von einer Billion US-Dollar (im Englischen «trillionaire», im Deutschen korrekt: Dollar-Billionär) und erreichte am 16. Juni eine Intraday-Spitze von rund 1,45 Billionen Dollar. Bereits Ende Juli 2026 fiel sein geschätztes Vermögen laut Forbes und Fortune jedoch nach einem ~50-%-Kursrückgang von SpaceX, einem Tesla-Kursrückgang und der Forbes-Neubewertung gesperrter Tesla-Aktien binnen sechs Wochen auf rund 695,7 Milliarden Dollar — ein Buchverlust von rund 750 Milliarden Dollar («former trillionaire»). Per Dezember 2026 schätzt Forbes sein Nettovermögen auf rund 890 Milliarden US-Dollar (Bloomberg im November 2026: 856 Milliarden), wovon über 95 Prozent in Unternehmensbeteiligungen stecken — primär rund 42 Prozent an SpaceX (mit Post-IPO-Sperrfrist bis Juni 2027) und 19,9 Prozent an Tesla (SEC-Meldung Juni 2026, davon 286,4 Millionen Aktien gesperrt bis Januar 2028). Musks Vergütungspaket von 2018 wurde am 19. Dezember 2025 vom Delaware Supreme Court einstimmig wiederhergestellt; zudem genehmigten am 6. November 2025 über 75 Prozent der Tesla-Aktionäre ein neues 10-Jahres-Leistungspaket über bis zu eine Billion US-Dollar, das jedoch null Dollar Grundgehalt vorsieht und erst voll fällig wird, wenn Teslas Börsenwert auf 8,5 Billionen US-Dollar steigt. 2021 zahlte Musk bei der Ausübung von Aktienoptionen rund 11 Milliarden US-Dollar Steuern — die grösste einzelne Einkommensteuerzahlung der US-Geschichte.",
+        "keyMetrics": [
+          {
+            "value": "890 Mrd. USD",
+            "label": "Geschätztes Nettovermögen laut Forbes (1. Dez. 2026; Bloomberg Nov. 2026: 856 Mrd. USD)",
+            "source": "Forbes Top 10 Billionaires / Bloomberg (Nov./Dez. 2026)"
+          },
+          {
+            "value": ">95 %",
+            "label": "Anteil gebundener Unternehmensbeteiligungen am Gesamtvermögen (SpaceX, Tesla, private Firmen — geschätzt 98–99 %)",
+            "source": "Schätzung aus Forbes, SEC 13G/A & SpaceX-IPO-Daten (Dez. 2026)"
+          },
+          {
+            "value": "~80,1 %",
+            "label": "Anteil an Tesla im Besitz anderer Aktionäre (über 4'334 institutionelle Fonds, Pensionskassen, Kleinanleger)",
+            "source": "SEC Form 13F / Schedule 13G/A Analyse Q3 2026 (Dez. 2026)"
+          },
+          {
+            "value": "~11 Mrd. USD",
+            "label": "Einkommensteuerrechnung 2021 (ca. 10,7 Mrd. USD Bundessteuern plus Kalifornien)",
+            "source": "CNN / CTV News nach SEC-Pflichtmeldungen (Dez. 2021)"
+          }
+        ],
+        "visualSpec": {
+          "type": "wealth_breakdown_simulator",
+          "title": "Buchwert statt Bargeld: Musks Vermögensstruktur & Liquidations-Effekt (Stand Dez. 2026)",
+          "subtitle": "Illustrative Aufteilung der rund 890 Mrd. USD (Forbes, 1. Dez. 2026) sowie Marktmodell bei Zwangsverkauf grosser Aktienpakete",
+          "data": {
+            "totalNetWorthUsdBn": 890,
+            "bloombergEstimateUsdBn": 856,
+            "peakJune2026UsdBn": 1450,
+            "troughJuly2026UsdBn": 695.7,
+            "july2026PaperLossUsdBn": 754,
+            "segments": [
+              {
+                "id": "spacex",
+                "label": "SpaceX (inkl. Starlink & xAI/X, ~42 % Anteil)",
+                "valueUsdBn": 570,
+                "sharePct": 64.0,
+                "liquid": false,
+                "lockupNote": "Post-IPO-Verkaufssperre bis Juni 2027"
+              },
+              {
+                "id": "tesla",
+                "label": "Tesla (699,6 Mio. Aktien, 19,9 % Anteil)",
+                "valueUsdBn": 289,
+                "sharePct": 32.5,
+                "liquid": false,
+                "lockupNote": "286,4 Mio. Aktien mit Sperrfrist bis Jan. 2028; 207,5 Mio. als Kreditsicherheit verpfändet"
+              },
+              {
+                "id": "private",
+                "label": "Neuralink & The Boring Company",
+                "valueUsdBn": 20,
+                "sharePct": 2.3,
+                "liquid": false,
+                "lockupNote": "Nicht börsennotiert, illiquide"
+              },
+              {
+                "id": "cash",
+                "label": "Geschätzte liquide Mittel (netto)",
+                "valueUsdBn": 11,
+                "sharePct": 1.2,
+                "liquid": true,
+                "lockupNote": "Frei verfügbarer Anteil liegt deutlich unter 5 %"
+              }
+            ],
+            "coOwners": [
+              {
+                "company": "Tesla (TSLA)",
+                "muskSharePct": 19.9,
+                "otherInvestorsSharePct": 80.1,
+                "note": "Über 4'334 institutionelle Investoren (u. a. Vanguard, BlackRock, State Street, UBS AM), Mitarbeitende und Kleinanleger"
+              },
+              {
+                "company": "SpaceX (SPCX)",
+                "muskSharePct": 42.0,
+                "otherInvestorsSharePct": 58.0,
+                "note": "Mitarbeitende, Frühinvestoren und seit dem Nasdaq-IPO im Juni 2026 Publikumsaktionäre (Musk hält jedoch >80 % der Stimmrechte)"
+              }
+            ],
+            "liquidationScenarios": [
+              {
+                "sellPct": 0,
+                "estimatedPriceDropPct": 0,
+                "netCashRealizedUsdBn": 11,
+                "controlImpact": "Volle Stimmrechtskontrolle erhalten"
+              },
+              {
+                "sellPct": 10,
+                "estimatedPriceDropPct": 12,
+                "netCashRealizedUsdBn": 68,
+                "controlImpact": "Spürbarer Kursdruck (vgl. ~11 % Rückgang bei Verkäufen Ende 2021)"
+              },
+              {
+                "sellPct": 25,
+                "estimatedPriceDropPct": 28,
+                "netCashRealizedUsdBn": 128,
+                "controlImpact": "Massiver Vertrauensverlust am Markt, Margin-Call-Risiko auf verpfändete Aktien"
+              },
+              {
+                "sellPct": 50,
+                "estimatedPriceDropPct": 48,
+                "netCashRealizedUsdBn": 176,
+                "controlImpact": "Verlust der strategischen Kontrolle über Tesla; hunderte Mrd. USD Vernichtung bei Pensionskassen"
+              },
+              {
+                "sellPct": 100,
+                "estimatedPriceDropPct": 65,
+                "netCashRealizedUsdBn": 235,
+                "controlImpact": "Illustrative Obergrenze nach Kurseinbruch und US-Kapitalertrags-/Einkommensteuern (~24–37 %)"
+              }
+            ]
+          }
+        }
+      },
+      "missingContext": {
+        "points": [
+          {
+            "title": "Vermögenszuwachs ist kein Nullsummenspiel",
+            "detail": "Musks Beteiligung an Tesla ist nur deshalb hunderte Milliarden Dollar wert, weil Millionen anderer Investoren — darunter Altersvorsorgefonds, Indexfonds wie Vanguard und BlackRock sowie Tesla-Mitarbeitende — die übrigen rund 80,1 Prozent halten. Auch das 2025er-Vergütungspaket schüttet seine volle Summe von bis zu einer Billion Dollar erst aus, wenn Tesla einen Börsenwert von 8,5 Billionen US-Dollar erreicht und damit rund 7 Billionen US-Dollar an neuem Wert für die übrigen Aktionäre schafft."
+          },
+          {
+            "title": "Historische Volatilität widerlegt das Bild vom «Geldspeicher»",
+            "detail": "Kein Bargeldvermögen der Welt schrumpft in sechs Wochen um rund 750 Milliarden Dollar. Genau das geschah zwischen dem 16. Juni und Ende Juli 2026: Laut Forbes und Fortune sank Musks geschätztes Nettovermögen von 1,45 Billionen auf 695,7 Milliarden Dollar, weil SpaceX rund 50 Prozent vom Höchstkurs einbüsste, Tesla nachgab und Forbes 116 Milliarden Dollar an gesperrten Tesla-Aktien herausrechnete — nach einem früheren Buchverlust von 200 Milliarden Dollar bei Tesla im Jahr 2022."
+          },
+          {
+            "title": "Unterschied zwischen Einkommensteuer und unrealisierten Buchgewinnen",
+            "detail": "Laut ProPublica-Steuerdaten zahlte Musk zwischen 2014 und 2018 rund 455 Millionen Dollar Bundessteuern auf 1,52 Milliarden Dollar steuerpflichtiges Einkommen (effektiv rund 29,9 Prozent). Die medienwirksame Quote von 3,27 Prozent entstand erst, indem man Steuern ins Verhältnis zu nicht verkauften Aktienkursgewinnen setzte. Sobald Musk 2021 Optionen realisierte, fielen rund 11 Milliarden Dollar Steuern an."
+          }
+        ],
+        "counterfactual": {
+          "question": "Was wäre passiert, wenn man Musk gezwungen hätte, seine Anteile frühzeitig abzugeben oder hoch zu besteuern?",
+          "answer": "Ein erzwungener Verkauf grosser Aktienpakete hätte nicht Bargeld aus einem Tresor umverteilt, sondern Aktienkurse massiv gedrückt — zulasten von Pensionskassen und Kleinanlegern. Zudem hätte Musk die Kontrolle über SpaceX und Tesla wohl verloren, bevor die extrem kapitalintensiven Wetten auf wiederverwendbare Raketen, Starlink und elektrische Massenfertigung profitabel wurden."
+        }
+      },
+      "soberVerdict": {
+        "whatIsFalseOrDistorted": "Die Vorstellung, Elon Musk horte eine Billion Dollar in bar oder habe 2025 ein Geschenk von einer Billion Dollar erhalten, ist ökonomisch falsch. Über 95 Prozent seines Vermögens sind nicht liquide Unternehmensanteile mit teils mehrjährigen Verkaufssperren, deren Marktwert bei einem Massenverkauf einbrechen würde.",
+        "legitimateCriticism": "Die extreme Vermögenskonzentration — Musk ist per Ende 2026 mehr als dreimal so vermögend wie der Zweitplatzierte der Forbes-Liste — wirft dennoch reale steuer- und gesellschaftspolitische Fragen auf. Laut Tesla-Proxy-Statement (Oktober 2026) hat Musk 207,5 Millionen Tesla-Aktien (rund 29,7 Prozent seines Pakets) als Kreditsicherheit verpfändet; das US-Steuerrecht erlaubt über die «Buy, Borrow, Die»-Mechanik (steuerfreie Beleihung plus steuerfreier Bewertungs-Reset im Erbfall nach 26 U.S.C. § 1014) eine dauerhafte Steuerstundung, und die geringe Ausschüttungsquote der Musk Foundation sowie seine über 291 Millionen Dollar politischen Spenden im Wahlzyklus 2024 zeigen, wie Kapitalkonzentration direkt in politischen Einfluss übersetzt werden kann."
+      },
+      "sources": [
+        {
+          "name": "Forbes (Dez. 2026)",
+          "detail": "Belegt Musks geschätztes Nettovermögen von 890 Mrd. USD per 1. Dezember 2026 sowie den Aufstieg über die 1-Billion-Dollar-Marke beim SpaceX-IPO am 12. Juni 2026.",
+          "url": "https://www.forbes.com/sites/forbeswealthteam/article/the-top-ten-richest-people-in-the-world/"
+        },
+        {
+          "name": "Fortune / Forbes (Juli 2026)",
+          "detail": "Belegt den sechswöchigen Buchverlust von rund 750 Mrd. USD (von 1,45 Bio. USD Spitze am 16. Juni auf 695,7 Mrd. USD Ende Juli 2026) infolge des SpaceX-/Tesla-Rückgangs und der Neubewertung gesperrter Aktien.",
+          "url": "https://fortune.com/2026/07/29/elon-musk-money-matters-x-money-former-trillionaire/"
+        },
+        {
+          "name": "Harvard Law School Forum on Corporate Governance (Feb. 2026)",
+          "detail": "Belegt das einstimmige Urteil des Delaware Supreme Court vom 19. Dez. 2025 (Wiederherstellung des 2018er-Pakets) sowie die Struktur und 8,5-Bio.-USD-Meilensteine des 2025er-Tesla-Pakets.",
+          "url": "https://corpgov.law.harvard.edu/2026/02/02/what-the-tesla-decision-means-for-executive-compensation-and-other-corporate-issues/"
+        },
+        {
+          "name": "SEC Filing Analysis / Tesla EDGAR Q3 2026 (Dez. 2026)",
+          "detail": "Belegt Musks wirtschaftlichen Tesla-Anteil von 19,9 % (699,6 Mio. Aktien per 13G/A Juni 2026), die Sperrfrist bis Jan. 2028 sowie die über 4'334 institutionellen 13F-Investoren.",
+          "url": "https://sec-api.io/insights/who-holds-tesla-inc-tsla-top-13f-holders-at-q3-2026-top-10-at-17-7-and-musk-at-19-9-sec-filing-analysis"
+        },
+        {
+          "name": "CrowdfundedWealth / SEC DEF 14A Analyse (Nov. 2026)",
+          "detail": "Belegt 207,5 Mio. verpfändete Tesla-Aktien (29,7 %) laut Proxy-Statement vom 19. Okt. 2026, Teslas 25-%-/3,5-Mrd.-USD-Kreditdeckel und die steuerliche «Buy, Borrow, Die»-Mechanik (26 U.S.C. § 1001, § 1014).",
+          "url": "https://www.crowdfundedwealth.com/articles/buy-borrow-die-pledged-shares-proxy-statements-2026"
+        },
+        {
+          "name": "CTV News / CNN (Dez. 2021)",
+          "detail": "Belegt Musks Einkommensteuerrechnung von rund 11 Mrd. USD (ca. 10,7 Mrd. USD Bundessteuern) aus den Optionsausübungen im Jahr 2021.",
+          "url": "https://www.ctvnews.ca/business/article/elon-musk-owes-us11-billion-in-taxes-after-wrapping-up-his-tesla-stock-sales/"
+        },
+        {
+          "name": "Wikipedia – Initial public offering of SpaceX (2026)",
+          "detail": "Belegt den Nasdaq-Börsengang von SpaceX (SPCX) am 12. Juni 2026 zu 1,77 Bio. USD Bewertung, den Juli-Rückgang um rund 50 % und die Integration von xAI.",
+          "url": "https://en.wikipedia.org/wiki/Initial_public_offering_of_SpaceX"
+        }
+      ]
+    },
+    {
+      "id": "machtkonzentration",
+      "number": 14,
+      "category": "Geld, Macht & Tech",
+      "isAroundTheCorner": false,
+      "headlineClaim": "«So viel Macht über kritische Infrastruktur darf eine einzelne Person nicht haben.»",
+      "teaserStat": {
+        "value": ">80 %",
+        "label": "der globalen Orbital-Nutzlastmasse 2025/2026 stammt von SpaceX — weil etablierte Riesen nicht lieferten"
+      },
+      "verdict": {
+        "tag": "Berechtigte Debatte",
+        "severity": "complex",
+        "oneLiner": "Das Klumpenrisiko rund um SpaceX und Starlink ist real und sicherheitspolitisch hochrelevant — aber diese Dominanz entstand durch überlegene Ausführung, nicht durch ein staatliches Monopol oder Verdrängungskäufe."
+      },
+      "narrative": {
+        "whatPeopleSay": "Selbst sachliche Beobachter warnen davor, dass eine einzelne Person faktisch über den westlichen Zugang zum Weltraum, das globale Satelliteninternet, eine führende KI- und Kommunikationsplattform (xAI/X), einen zentralen Batterie- und E-Auto-Konzern sowie ein führendes Neurotech-Unternehmen entscheidet. Daraus wird oft der Ruf nach Zerschlagung, Entmachtung oder politischer Bestrafung Musks abgeleitet.",
+        "exampleHeadline": "«Allein im Orbit: Wie Elon Musk zum gefährlichsten Monopolisten des 21. Jahrhunderts wurde»"
+      },
+      "realityCheck": {
+        "summary": "Die Zahlen zur Marktmacht sind eindrücklich: Laut SpaceX-Börsenprospekt (S-1) und BryceTech brachte SpaceX 2025 mit 165 Falcon-9-Starts (50 Prozent aller 329 weltweiten Orbitalstarts) rund 2'213 Tonnen Nutzlast ins All — mehr als 80 Prozent der globalen Orbitalmasse, ein Anteil, der sich 2026 (rund 1'950 Tonnen bis Oktober) fortsetzt. Starlink betreibt per Dezember 2026 laut Astrophysiker Jonathan McDowell 11'171 Satelliten im Orbit (rund 64 Prozent aller 17'316 aktiven Satelliten weltweit bzw. etwa 75 Prozent der aktiv manövrierbaren Satelliten) und versorgt 13,6 Millionen Kunden in 174 Ländern (11,4 Milliarden Dollar Umsatz und 4,4 Milliarden Betriebsgewinn 2025). Tesla installierte 2025 den Rekordwert von 46,7 GWh an Energiespeichern (Megapack/Powerwall; bereits 36 GWh in den ersten neun Monaten 2026) und blieb trotz rückläufiger 1,64 Millionen E-Auto-Auslieferungen profitabel, während SpaceX im Februar 2026 xAI (inklusive X) übernahm und Neuralink im November 2026 die FDA-Genehmigung für die erste klinische US-Zulassungsstudie eines Hirnimplantats (LINK Pivotal Study, über 30 bisherige Studienpatienten; noch keine Marktzulassung) erhielt. Entscheidend ist jedoch das «Wie»: Diese Vormacht entstand nicht durch Aufkauf von Konkurrenten oder gesetzliche Schutzmauern, sondern weil Boeing (über 2 Milliarden Dollar Verlust bei Starliner), Arianespace (Ariane 6 mit vier Jahren Verspätung und erst 10 Starts bis Mitte Dezember 2026: einer 2024, vier 2025, fünf 2026 inkl. VA271 am 24. November), Blue Origin (Startrampen-Explosion der New Glenn im Mai 2026) und etablierte Autokonzerne (Ford Model e verlor 2022–2025 kumuliert über 16 Milliarden Dollar im operativen E-Auto-Geschäft) jahrelang nicht konkurrenzfähig lieferten.",
+        "keyMetrics": [
+          {
+            "value": "2'213 t (>80 %)",
+            "label": "Orbital-Nutzlastmasse von SpaceX im Jahr 2025 (165 Falcon-9-Starts; 95 % wiederverwendete Booster)",
+            "source": "SpaceX S-1 / BryceTech / Contrary Research (2026)"
+          },
+          {
+            "value": "11'171 (~64 %)",
+            "label": "Starlink-Satelliten im Orbit von 17'316 aktiven Satelliten weltweit (13,6 Mio. Kunden in 174 Ländern)",
+            "source": "Jonathan McDowell / SpaceX Q3 2026 Bericht (Okt./Dez. 2026)"
+          },
+          {
+            "value": "46,7 GWh",
+            "label": "Installierte Tesla-Energiespeicher 2025 (+49 % vs. 2024); 36,0 GWh in den ersten 9 Monaten 2026",
+            "source": "Tesla SEC-Berichte / Energy-Storage.News (2026)"
+          },
+          {
+            "value": "10 vs. 165",
+            "label": "Alle Ariane-6-Starts (Juli 2024 bis Mitte Dez. 2026 inkl. VA271) im Vergleich zu SpaceX Falcon 9 allein 2025",
+            "source": "ESA / KeepTrack / Spaceflight Now (Dez. 2026)"
+          }
+        ],
+        "visualSpec": {
+          "type": "dominance_vs_legacy",
+          "title": "Woher die Dominanz kommt: Musk-Firmen vs. etablierte Konkurrenz (Stand 2025/2026)",
+          "subtitle": "Harte Leistungskennzahlen zeigen sowohl das reale Klumpenrisiko als auch das jahrelange Lieferdefizit etablierter Anbieter",
+          "data": {
+            "orbitalLaunchesComparison": [
+              {
+                "provider": "SpaceX (Falcon 9, 2025)",
+                "launches": 165,
+                "reusable": true,
+                "statusNote": "2'213 t Nutzlast (>80 % global); 95 % gebrauchte Booster"
+              },
+              {
+                "provider": "Rocket Lab (Electron, 2026)",
+                "launches": 23,
+                "reusable": false,
+                "statusNote": "Starke Kleinsatelliten-Kadenz (0,3 t LEO); mittlere Neutron auf 2027 verschoben"
+              },
+              {
+                "provider": "Ariane 6 (ESA/ArianeGroup, total 2024–2026)",
+                "launches": 10,
+                "reusable": false,
+                "statusNote": "1 (2024) + 4 (2025) + 5 (bis Nov. 2026 inkl. VA271); 4 J. verspätet; 32–38 Mio. EUR Subvention/Start"
+              },
+              {
+                "provider": "Blue Origin (New Glenn, total 2025–2026)",
+                "launches": 3,
+                "reusable": true,
+                "statusNote": "1. Booster-Landung Nov. 2025; Rampen-Explosion 28. Mai 2026 (Pause bis 2027)"
+              },
+              {
+                "provider": "NASA SLS (Boeing/Lockheed, total 2022–2026)",
+                "launches": 2,
+                "reusable": false,
+                "statusNote": "Artemis I (2022) & Artemis II (April 2026); ~4,1 Mrd. USD pro Einweg-Mission"
+              }
+            ],
+            "activeSatellitesDec2026": {
+              "totalActiveInOrbit": 17316,
+              "starlinkInOrbit": 11171,
+              "starlinkOperationalShell": 9278,
+              "starlinkSharePct": 64.5,
+              "otherOperatorsCombined": 6145,
+              "starlinkSubscribersM": 13.6,
+              "starlinkCountries": 174
+            },
+            "sectorDominanceMatrix": [
+              {
+                "sector": "Orbital-Transport",
+                "company": "SpaceX",
+                "metric": ">80 % globale Nutzlastmasse (2025/2026)",
+                "origin": "Wiederverwendbare Raketen aus dem Nichts entwickelt",
+                "legacyFailure": "Boeing Starliner (>2 Mrd. USD Verlust), Ariane 6 (4 Jahre zu spät), ULA/SLS extrem teuer"
+              },
+              {
+                "sector": "LEO-Satelliteninternet",
+                "company": "Starlink",
+                "metric": "64,5 % aller aktiven Satelliten; 13,6 Mio. Kunden",
+                "origin": "Vertikale Integration mit eigener Falcon-9-Flotte",
+                "legacyFailure": "Amazon Leo & europäische IRIS²-Pläne liegen um tausende Satelliten zurück"
+              },
+              {
+                "sector": "Netzspeicher & E-Mobilität",
+                "company": "Tesla",
+                "metric": "46,7 GWh Speicher (2025); 1,64 Mio. EVs",
+                "origin": "Frühe Investition in Megafabriken & Software-Integration",
+                "legacyFailure": "Ford Model e verlor >16 Mrd. USD EBIT (2022–2025) plus 19,5 Mrd. USD Abschreibung Dez. 2025"
+              },
+              {
+                "sector": "KI, Plattform & Neurotech",
+                "company": "SpaceX/xAI (inkl. X) & Neuralink",
+                "metric": ">80 % Stimmrechte bei SpaceX/xAI; >30 Neuralink-Patienten",
+                "origin": "Zusammenführung von Rechenzentren, Plattform & Raumfahrt; FDA-Genehmigung für klinische Zulassungsstudie Nov. 2026",
+                "legacyFailure": "Konzentration der Stimmrechte über Dual-Class-Aktien verschärft Governance-Risiken"
+              }
+            ]
+          }
+        }
+      },
+      "missingContext": {
+        "points": [
+          {
+            "title": "Leistungsmonopol statt Verdrängungsmonopol",
+            "detail": "Kartellrechtlich unterscheidet man strikt zwischen missbräuchlicher Marktabschottung und überlegener Innovation. SpaceX kaufte keinen einzigen Raketenkonkurrenten auf, sondern unterbot staatlich geschützte Platzhirsche wie United Launch Alliance (Boeing/Lockheed) und Arianespace dramatisch bei Preis und Startfrequenz — selbst Konkurrent Amazon buchte Falcon-9-Starts für seine eigenen Satelliten."
+          },
+          {
+            "title": "Die konstruktive Antwort heisst Wettbewerb, nicht Bestrafung",
+            "detail": "Einen funktionierenden Infrastruktur-Anbieter politisch auszubremsen, ohne gleichwertigen Ersatz zu haben, schwächt unmittelbar westliche Raumfahrt-, Energie- und Sicherheitsinteressen. Die richtige Antwort auf das Klumpenrisiko ist konsequente Förderung und Beschaffung bei Herausforderern wie Rocket Lab (Neutron), Blue Origin (New Glenn), Firefly sowie europäischen NewSpace-Anbietern wie Isar Aerospace, RFA und MaiaSpace — wie es die ESA mit ihrer European Launcher Challenge 2026 bereits ansatzweise verfolgt."
+          },
+          {
+            "title": "Im E-Auto-Markt herrscht längst harter Wettbewerb",
+            "detail": "Anders als im Orbit besitzt Musk im Automarkt kein Monopol mehr: Teslas globale Auslieferungen sanken 2025 auf 1,64 Millionen Fahrzeuge, während der chinesische Hersteller BYD bei reinen Elektroautos vorbeizog und europäische Marken wie VW in Europa zulegten. Das zeigt, dass Marktdominanz dort schmilzt, wo Wettbewerber tatsächlich aufholen."
+          }
+        ],
+        "counterfactual": {
+          "question": "Wie stünde der Westen heute ohne Musks Unternehmen bei Raumfahrt und Satellitenkommunikation da?",
+          "answer": "Ohne SpaceX und Starlink hätte der Westen nach dem Wegfall russischer Sojus-Raketen ab 2022 und der jahrelangen Verspätung von Ariane 6, Vulcan und Starliner über Jahre hinweg kaum eigenen, bezahlbaren Zugang zum Orbit besessen. Sowohl die Versorgung der ISS als auch krisenfeste Satellitenkommunikation — etwa für die Ukraine oder abgelegene Regionen weltweit — wären massiv eingeschränkt gewesen."
+        }
+      },
+      "soberVerdict": {
+        "whatIsFalseOrDistorted": "Irreführend ist die Unterstellung, Musk habe sich durch unfaire Monopolpraktiken oder Zukäufe von Wettbewerbern eine unrechtmässige Machtstellung erschlichen — tatsächlich füllten SpaceX, Starlink und Tesla ein jahrzehntelanges Innovationsvakuum etablierter Grosskonzerne.",
+        "legitimateCriticism": "Dies ist dennoch das sachlich stärkste Argument der Musk-Kritik: Ein einzelner, politisch hochgradig polarisierender Unternehmer kontrolliert über Dual-Class-Stimmrechte (über 80 Prozent bei SpaceX inklusive Starlink und xAI/X) kritische Infrastruktur von globaler Sicherheitsrelevanz. Ein solcher Single Point of Failure ist für Staaten und Demokratien ein reales strategisches Risiko, das zwingend redundante Wettbewerber, klare vertragliche Leitplanken und transparente Corporate Governance erfordert."
+      },
+      "sources": [
+        {
+          "name": "The Motley Fool / SpaceX S-1 & BryceTech (Sept. 2026)",
+          "detail": "Belegt 2'213 Tonnen SpaceX-Nutzlast im Jahr 2025 (>80 % der globalen Orbitalmasse) laut S-1-Börsenprospekt und BryceTech.",
+          "url": "https://www.fool.com/research/space-launch-statistics/"
+        },
+        {
+          "name": "Contrary Research (Nov. 2026)",
+          "detail": "Belegt 165 Falcon-9-Starts bei 329 globalen Orbitalstarts 2025 (95 % wiederverwendete Booster) sowie den Rückstand der Wiederverwendungs-Konkurrenz.",
+          "url": "https://research.contrary.com/cutting-edges/2026/spacex-still-only-company-reusing-rockets-scale"
+        },
+        {
+          "name": "Jonathan's Space Report / Space Atlas (Dez. 2026)",
+          "detail": "Belegt 17'316 aktive Satelliten im Erdorbit, davon 11'171 Starlink-Satelliten (9'278 im Betriebsorbit, ~64,5 % Marktanteil per 8. Dez. 2026).",
+          "url": "https://www.spaceatlas.tech/how-many-starlink-satellites"
+        },
+        {
+          "name": "Broadband Breakfast / SpaceX Q3 2026 (Okt. 2026)",
+          "detail": "Belegt 13,6 Millionen Starlink-Kunden in 174 Ländern/Märkten per Q3 2026.",
+          "url": "https://broadbandbreakfast.com/starlink-reaches-13-6-million-subscribers-globally-as-spacex-revenue-jumps-161/"
+        },
+        {
+          "name": "ESA / KeepTrack – Ariane 6 (Nov./Dez. 2026)",
+          "detail": "Belegt Erstflug der Ariane 6 am 9. Juli 2024 und genau 10 Starts bis Mitte Dez. 2026 (1 in 2024, 4 in 2025, 5 in 2026 inkl. VA271 am 24. Nov. 2026) sowie die laufende Subventionierung.",
+          "url": "https://keeptrack.space/deep-dive/ariane-6-launch-cost"
+        },
+        {
+          "name": "AviationPros / NASA OIG Audit (Juli 2026)",
+          "detail": "Belegt Boeings Verluste von über 2 Milliarden USD beim Starliner-Programm und die vertraglichen Verzögerungen.",
+          "url": "https://www.aviationpros.com/aircraft-maintenance-technology/aircraft-technology/news/55388794/boeing-starliner-costly-but-cheaper-for-nasa-than-spacex-switch-audit-says"
+        },
+        {
+          "name": "Energy-Storage.News (Okt. 2026)",
+          "detail": "Belegt Teslas Energiespeicher-Auslieferungen (46,7 GWh 2025; 36 GWh in den ersten 9 Monaten 2026; 13,7 GWh in Q3 2026).",
+          "url": "https://www.energy-storage.news/tesla-q3-2026-energy-storage-revenues-fall-despite-second-highest-quarterly-deployments/"
+        },
+        {
+          "name": "Stratrix / Ford SEC 10-K Analyse (Sept. 2026)",
+          "detail": "Belegt Fords kumulierte Model-e-EBIT-Verluste von über 16 Mrd. USD (2022–2025; 4,8 Mrd. USD 2025) sowie die 19,5-Mrd.-USD-Restrukturierungsbelastung im Dez. 2025.",
+          "url": "https://www.stratrix.com/business-model/ford-s-ev-losses-and-the"
+        },
+        {
+          "name": "KeepTrack Space / SpaceX Ownership (Okt. 2026)",
+          "detail": "Belegt Musks kontrollierende Dual-Class-Stimmrechte (>80 %) an SpaceX nach dem Nasdaq-IPO (SPCX) im Juni 2026.",
+          "url": "https://keeptrack.space/deep-dive/who-owns-spacex"
+        }
+      ]
+    },
+    {
+      "id": "kein-ingenieur",
+      "number": 15,
+      "category": "Geld, Macht & Tech",
+      "isAroundTheCorner": false,
+      "headlineClaim": "«Er ist gar kein Ingenieur, sondern nur ein reicher Marketing-Investor, der Ideen einkauft.»",
+      "teaserStat": {
+        "value": "6",
+        "label": "namhafte Raumfahrt-, Software- und Auto-Ingenieure belegen öffentlich seine technische Führungsrolle"
+      },
+      "verdict": {
+        "tag": "Faktenwidrig",
+        "severity": "myth",
+        "oneLiner": "Die Behauptung, Musk sei bloss ein fachfremder Geldgeber, wird durch seine Physik-Ausbildung, die Gründung von SpaceX aus dem Nichts, dokumentierte Systementscheidungen und übereinstimmende Aussagen führender Ingenieure klar widerlegt."
+      },
+      "narrative": {
+        "whatPeopleSay": "In sozialen Medien und Kommentaren hält sich das Bild, Elon Musk habe gar kein technisches Verständnis, schmücke sich fremder Leistungen und habe sich bei Tesla und SpaceX lediglich als reicher Investor eingekauft, während bezahlte Ingenieure die eigentliche Arbeit machten.",
+        "exampleHeadline": "«Mythos Genie: Warum Elon Musk kein Erfinder, sondern nur ein geschickter Verkäufer ist»"
+      },
+      "realityCheck": {
+        "summary": "Musk erwarb an der University of Pennsylvania zwei dokumentierte Bachelor-Abschlüsse — einen B.A. in Physik und einen B.S. in Ökonomie (Wharton, formell 1997 nach Studium bis 1995 verliehen, offiziell vom UPenn-Registrar bestätigt). SpaceX kaufte er nicht zu, sondern gründete das Unternehmen 2002 komplett bei Null und fungiert dort seit Beginn als Chief Engineer; bei Tesla führte er im Februar 2004 die 7,5-Millionen-Dollar-Series-A (6,5 Millionen aus eigener Tasche) an, als die sieben Monate zuvor juristisch gegründete Firma erst drei Mitarbeitende, kein serienreifes Auto, keine Fabrik und keine eigene Batteriefertigung besass. Mindestens sechs hochrangige, teils längst unabhängige Ingenieure — darunter SpaceX-Antriebs-Mitgründer Tom Mueller, Ex-NASA-Astronaut Garrett Reisman, Software-Pionier John Carmack, Luftfahrtingenieur Jim Cantrell, Ex-NASA-JPL-Manager Kevin Watson und Automobil-Teardown-Experte Sandy Munro — haben übereinstimmend und öffentlich bestätigt, dass Musk tief in Systemarchitektur, Materialwahl und Fertigungsphysik steckt. Zentrale, hochriskante Architekturentscheidungen wie der Wechsel beim Starship von Kohlefaser auf rostfreien Edelstahl (Ende 2018), die radikale Vereinfachung der Raptor-Triebwerke (Raptor 3 Erstflug Mai 2026), das einteilige Aluminium-Gigacasting bei Tesla und der erstmalige Wechsel einer gesamten Fahrzeug-Niedervoltelektrik auf 48 Volt (Cybertruck) tragen direkt seine Handschrift.",
+        "keyMetrics": [
+          {
+            "value": "B.A. + B.S.",
+            "label": "Bestätigte Abschlüsse in Physik und Ökonomie an der University of Pennsylvania (verliehen 1997)",
+            "source": "University of Pennsylvania Registrar / Snopes (2022)"
+          },
+          {
+            "value": "2002 (0 → 1)",
+            "label": "Neugründung von SpaceX komplett aus eigener Hand — kein Zukauf bestehender Raketentechnik",
+            "source": "SpaceX-Gründungshistorie / The Hustle (2024)"
+          },
+          {
+            "value": "3 Mitarbeitende",
+            "label": "Grösse von Tesla beim Einstieg Musks im Feb. 2004 (6,5 Mio. USD von 7,5 Mio. Series A; keine Fabrik)",
+            "source": "Tesla-Gründungschronik / SEC- & Gerichtsakten (2004/2009)"
+          },
+          {
+            "value": "~300 Roboter",
+            "label": "Einsparung im Karosserierohbau (Fremont) durch Teslas einteiliges Model-Y-Gigacasting",
+            "source": "Sandy Munro / Branchenanalysen (2020–2023)"
+          }
+        ],
+        "visualSpec": {
+          "type": "engineer_evidence_cards",
+          "title": "Primärzeugnisse & Architekturentscheidungen: Was echte Top-Ingenieure über Musk sagen",
+          "subtitle": "Dokumentierte Aussagen von Ingenieuren, die direkt mit Musk gearbeitet oder seine Hardware zerlegt haben",
+          "data": {
+            "testimonials": [
+              {
+                "name": "Tom Mueller",
+                "role": "SpaceX-Gründungsmitarbeiter Nr. 1 & langjähriger CTO Propulsion (heute CEO Impulse Space)",
+                "year": "2019 / 2023",
+                "verdict": "Bestätigt technische Führungsrolle",
+                "quoteSummary": "Widersprach öffentlich Behauptungen, Musk leite die Triebwerksentwicklung nicht: «Elon und die Antriebsabteilung leiten die Entwicklung der SpaceX-Triebwerke, insbesondere Raptor.» Schilderte zugleich, wie Musk harte, unkonventionelle Richtungswechsel erzwingt — manchmal mit Fehlschlägen, oft als entscheidender Durchbruch."
+              },
+              {
+                "name": "Garrett Reisman",
+                "role": "Ex-NASA-Astronaut & 2011–2018 Director of Space Operations bei SpaceX",
+                "year": "2020",
+                "verdict": "Bestätigt aussergewöhnliche Systembreite",
+                "quoteSummary": "Betonte im Interview mit Joe Rogan, Musks eigentliche Stärke liege in der Rolle als «Chief Designer und Chief Engineer»: Er wechsle fliessend zwischen Detailfragen zu Flugsoftware und speziellen Schweissverfahren für exotische Legierungen."
+              },
+              {
+                "name": "John Carmack",
+                "role": "Software-Legende (id Software), Gründer Armadillo Aerospace & Ex-CTO Oculus VR",
+                "year": "2020",
+                "verdict": "Bestätigt Ingenieurskompetenz",
+                "quoteSummary": "Urteilte knapp und unmissverständlich: «Elon ist definitiv ein Ingenieur. Er ist tief in technische Entscheidungen bei SpaceX und Tesla eingebunden. Er schreibt heute keinen Code und macht kein CAD, ist aber vollkommen dazu fähig.»"
+              },
+              {
+                "name": "Jim Cantrell",
+                "role": "Luft- und Raumfahrtingenieur, SpaceX-Gründungsteam (2001/2002)",
+                "year": "2014 / 2024",
+                "verdict": "Bestätigt systematisches Fachstudium",
+                "quoteSummary": "Dokumentierte, wie Musk 2001 seine Universitäts-Lehrbücher zu Raketenantrieben (u. a. Sutton «Rocket Propulsion Elements» und Bate/Mueller/White «Fundamentals of Astrodynamics») auslieh, Fachwissen von Experten systematisch aufsog und einen «echten angewandten Verstand» zeigte."
+              },
+              {
+                "name": "Kevin Watson",
+                "role": "Ex-Manager am NASA Jet Propulsion Laboratory (JPL) & SpaceX-Avionik",
+                "year": "2015",
+                "verdict": "Bestätigt First-Principles-Physik",
+                "quoteSummary": "Beschrieb (in Ashlee Vances Biografie, von Watson bestätigt), dass Musk Bauchgefühl-Antworten ablehnt, Probleme auf physikalische Grundgesetze herunterbricht und Orbital- sowie Massenberechnungen in Meetings direkt im Kopf überprüft."
+              },
+              {
+                "name": "Sandy Munro",
+                "role": "Gründer Munro & Associates, Veteran der Automobil-Teardown-Analyse",
+                "year": "2020–2023",
+                "verdict": "Bestätigt Fertigungs-Radikalität — mit Einschränkungen",
+                "quoteSummary": "Schilderte nach dem Zerlegen von Model 3, Model Y und Cybertruck, wie Musk das einteilige Gigacasting und das Octovalve-Wärmemanagement gegen klassische Zulieferer-Trägheit durchsetzte — merkte aber kritisch an, dass Grossgussteile bei schweren Unfällen kaum reparierbar sind."
+              }
+            ],
+            "architectureDecisions": [
+              {
+                "project": "Starship-Rumpf (ab Ende 2018)",
+                "decision": "Wechsel von Kohlefaser (~150–200 USD/kg inkl. Verschnitt) auf rostfreien 301/304L-Edelstahl (<3 USD/kg)",
+                "engineeringRationale": "Höhere Festigkeit bei kryogenen Temperaturen und deutlich höherer Schmelzpunkt beim Wiedereintritt."
+              },
+              {
+                "project": "Raptor-Triebwerk (Generation 1 → 3)",
+                "decision": "Eliminierung externer Leitungen und individueller Hitzeschutz-Verkleidungen durch integrierte Kühlkanäle",
+                "engineeringRationale": "Raptor 3 flog erstmals im Mai 2026 (~250 t Schub auf Meereshöhe) mit massiv reduzierter Teilezahl und höherer Robustheit."
+              },
+              {
+                "project": "Tesla Gigacasting (ab 2020, Model Y)",
+                "decision": "Ersatz von rund 70 Einzelteilen im Model-Y-Heckrahmen durch ein einteiliges Aluminium-Druckgussteil (später auch im Frontrahmen)",
+                "engineeringRationale": "Rund 30 % kleinere Rohbaufläche und etwa 300 Roboter weniger im Werk Fremont."
+              },
+              {
+                "project": "48-Volt-Architektur (Cybertruck, ab 2023)",
+                "decision": "Erstes Serienauto mit durchgängiger 48-Volt-Niedervoltelektrik statt 70 Jahre altem 12-Volt-Standard",
+                "engineeringRationale": "Vierfache Spannung erlaubt dünnere Kupferkabel, geringeres Gewicht und weniger Leitungsverluste."
+              }
+            ],
+            "originFacts": [
+              {
+                "entity": "SpaceX (2002)",
+                "boughtOrBuilt": "Bei Null gegründet",
+                "initialState": "0 Angestellte, 0 Patente — komplett selbst aufgebaut."
+              },
+              {
+                "entity": "Tesla (2003/2004)",
+                "boughtOrBuilt": "Frühester Hauptfinanzier & Skalierer",
+                "initialState": "Juristisch Juli 2003 von Eberhard & Tarpenning gegründet; bei Musks Series-A-Einstieg (Feb. 2004, 6,5 Mio. USD) 3 Mitarbeitende, kein Serien-Prototyp, keine Fabrik."
+              }
+            ]
+          }
+        }
+      },
+      "missingContext": {
+        "points": [
+          {
+            "title": "Systemarchitekt statt einsamer Erfinder",
+            "detail": "In der modernen Raumfahrt und Automobilindustrie konstruiert kein Mensch allein eine Rakete oder ein Elektroauto. Musks Rolle entspricht der eines Chef-Systemarchitekten: Er erzwingt physikalische Zielgrössen, streicht überflüssige Bauteile und integriert Fachbereiche wie Antrieb, Software und Fertigung, die in klassischen Konzernen in getrennten Silos arbeiten."
+          },
+          {
+            "title": "Tesla war beim Einstieg 2004 noch eine Idee ohne Fabrik",
+            "detail": "Die juristische Gründung von Tesla Motors am 1. Juli 2003 durch Martin Eberhard und Marc Tarpenning ist unstrittig — ebenso ihr Verdienst, das Lithium-Ionen-Konzept von AC Propulsion als Geschäftsidee aufgegriffen zu haben. Doch erst Musks Kapital, der von ihm rekrutierte Technikchef JB Straubel und die anschliessende Skalierung schufen das reale Produkt und später die Massenproduktion. Ein Gerichtsvergleich im September 2009 gestand allen fünf Beteiligten (Eberhard, Tarpenning, Ian Wright, Musk und Straubel) den Mitgründer-Titel zu."
+          },
+          {
+            "title": "Marketing-Vorwurf verwechselt Ursache und Wirkung",
+            "detail": "Tesla gab über viele Jahre praktisch kein klassisches Werbebudget aus, und SpaceX verkauft Raketenstarts nicht an Endkonsumenten, sondern an extrem nüchterne Prüfer bei NASA, US Space Force und Satellitenbetreibern. Dort entscheidet kein Marketing-Hype, sondern nachgewiesene Flugphysik und Zuverlässigkeit."
+          }
+        ],
+        "counterfactual": {
+          "question": "Reicht blosses Kapital eines «Marketing-Investors», um SpaceX oder Tesla nachzubauen?",
+          "answer": "Die Industrie liefert das Gegenexperiment: Andere Milliardäre wie Jeff Bezos (Blue Origin, zwei Jahre vor SpaceX gegründet) oder etablierte Konzerne mit hunderten Milliarden Budget (Boeing, VW, Ford) verfügten über deutlich mehr Startkapital als Musk im Jahr 2002. Geld allein erzeugte weder die Wiederverwendungs-Kadenz der Falcon 9 noch Teslas Software- und Fertigungsvorsprung."
+        }
+      },
+      "soberVerdict": {
+        "whatIsFalseOrDistorted": "Die Behauptung, Musk sei ein technisch ahnungsloser Marketing-Investor, der fertige Erfindungen bloss aufkaufe, ist durch seinen Physik-Abschluss, die Gründung von SpaceX bei Null, belegte Architekturentscheidungen und übereinstimmende Primärzeugnisse hochrangiger Ingenieure widerlegt.",
+        "legitimateCriticism": "Ebenso falsch wäre ein Personenkult vom einsamen Universalgenie: Die Detailkonstruktion, Software und Fertigung leisten zehntausende hochqualifizierte Ingenieurinnen und Ingenieure bei SpaceX, Tesla und Neuralink. Zudem trägt Musk keinen klassischen Ingenieurstitel («Licensed Professional Engineer»), Tesla wurde juristisch 2003 von Eberhard und Tarpenning gegründet, und sein berüchtigt konfrontativer Führungsstil — samt impulsiver Schuldzuweisungen und Entlassungen — hat wiederholt wertvolle Fachkräfte vergrault und auch zu Fehlentscheidungen wie dem kommerziell gefloppten Cybertruck geführt."
+      },
+      "sources": [
+        {
+          "name": "Snopes Fact Check (Dez. 2022)",
+          "detail": "Bestätigt über die University of Pennsylvania Musks Abschlüsse B.A. in Physik und B.S. in Ökonomie (verliehen 1997).",
+          "url": "https://www.snopes.com/fact-check/musk-physics-degree/"
+        },
+        {
+          "name": "Space.com / Popular Mechanics Interview (Jan. 2019)",
+          "detail": "Belegt Musks technische Begründung für den Wechsel des Starship-Rumpfes von Kohlefaser auf Edelstahl.",
+          "url": "https://www.space.com/43101-elon-musk-explains-stainless-steel-starship.html"
+        },
+        {
+          "name": "Wikipedia – SpaceX Raptor (2026)",
+          "detail": "Belegt die Vereinfachung von Raptor 1 bis Raptor 3 sowie den Erstflug von Raptor 3 im Mai 2026.",
+          "url": "https://en.wikipedia.org/wiki/SpaceX_Raptor"
+        },
+        {
+          "name": "Wikipedia – Tesla, Inc. (2026)",
+          "detail": "Belegt die Gründung am 1. Juli 2003 (Eberhard/Tarpenning), die Series-A im Feb. 2004 (6,5 von 7,5 Mio. USD durch Musk) und den Mitgründer-Vergleich 2009.",
+          "url": "https://en.wikipedia.org/wiki/Tesla,_Inc."
+        },
+        {
+          "name": "Wikipedia – 42-volt / 48-volt electrical system (2026)",
+          "detail": "Belegt die erstmalige Serien-Einführung einer durchgängigen 48-Volt-Niedervoltarchitektur im Tesla Cybertruck.",
+          "url": "https://en.wikipedia.org/wiki/42-volt_electrical_system"
+        },
+        {
+          "name": "Business Insider / Walter Isaacson Biografie (Sept. 2023)",
+          "detail": "Belegt Tom Muellers jahrzehntelange Zusammenarbeit mit Musk und seine differenzierte Einschätzung von Musks technischem Antreiber-Stil.",
+          "url": "https://www.businessinsider.com/elon-musk-spacex-tom-mueller-race-mars-walter-isaacson-biography-2023-9"
+        },
+        {
+          "name": "The Hustle – Jim Cantrell Profil (Okt. 2024)",
+          "detail": "Belegt Jim Cantrells Zusammenarbeit mit Musk ab 2001, die geliehenen Raketen-Lehrbücher und die Gründung von SpaceX.",
+          "url": "https://thehustle.co/jim-cantrell-rocket-expert-that-elon-musk-called-when-he-wanted-to-go-to-mars"
+        },
+        {
+          "name": "The Autopian – Sandy Munro & Gigacasting (Sept. 2023)",
+          "detail": "Belegt Sandy Munros Einschätzung von Musks Durchsetzung des einteiligen Gigacastings bei Model Y.",
+          "url": "https://www.theautopian.com/how-tesla-made-gigacasting-the-most-important-word-in-the-car-industry/"
+        },
+        {
+          "name": "Erik Engheim / Primärzitate-Dokumentation (Dez. 2021)",
+          "detail": "Dokumentiert die wörtlichen Einschätzungen von Garrett Reisman (Joe Rogan Interview), John Carmack und Jim Cantrell zu Musks Ingenieurskompetenz.",
+          "url": "https://erik-engheim.medium.com/is-elon-musk-just-a-sales-guy-9d3eb7a1b49c"
+        }
+      ]
+    },
+    {
+      "id": "zu-spaete-versprechen",
+      "number": 16,
+      "category": "Geld, Macht & Tech",
+      "isAroundTheCorner": true,
+      "headlineClaim": "«Seine Versprechen kommen immer zu spät — am Ende alles nur Hype und Luftschlösser.»",
+      "teaserStat": {
+        "value": "+12 Jahre",
+        "label": "Verspätung bei Stuttgart 21 (2019 → 2031) — Verzögerungen treffen Grossprojekte überall, Durchbrüche nicht"
+      },
+      "verdict": {
+        "tag": "Kontext fehlt",
+        "severity": "complex",
+        "oneLiner": "«Elon Time» ist ein reales, für Kunden oft ärgerliches Problem — doch wer es als «Luftschlösser» abtut, blendet eine beispiellose Durchbruchs-Bilanz und noch grössere Verzögerungen etablierter Grossprojekte aus."
+      },
+      "narrative": {
+        "whatPeopleSay": "Weil Elon Musk wiederholt unrealistisch frühe Zieldaten nennt — am berühmtesten für vollautonomes Fahren (FSD), Robotaxis und Marsflüge —, folgern viele Kritiker, seine Ankündigungen seien grundsätzlich blosser Börsen-Hype ohne Substanz.",
+        "exampleHeadline": "«Versprochen, verschoben, vergessen: Warum man Elon Musks Zukunfts-Versprechen nicht mehr glauben darf»"
+      },
+      "realityCheck": {
+        "summary": "Zuerst die ehrliche Soll-Seite: «Elon Time» ist real und gut dokumentiert. Im April 2019 versprach Musk eine Million Robotaxis für 2020 — tatsächlich startete der erste bezahlte Robotaxi-Pilot in Austin erst Mitte 2025 und der fahrerlose Cybercab-Dienst im September 2026 (plus fünf bis sechs Jahre; zugleich eröffnete die NHTSA eine Sicherheitsprüfung, und das kalifornische DMV rügte Tesla im Dezember 2025/Februar 2026 wegen irreführender «Autopilot»-Vermarktung). Auch der Tesla Semi (2019 → Dezember 2022, plus drei Jahre), der Cybertruck (Ende 2021 → November 2023, plus zwei Jahre; im November 2026 kündigte Tesla zudem das Produktionsende in Austin ab Mitte 2027 an) und die Mars-Daten für Starship (2022/2024 → Ende 2026 erst Erdorbit) lagen deutlich hinter Musks Prognosen. Auf der Haben-Seite stehen jedoch historische technische Durchbrüche, die Branchenexperten zuvor für unmöglich hielten: 37 Flüge eines einzelnen Falcon-9-Boosters (B1067, August 2026), das erstmalige Auffangen des 71-Meter-Super-Heavy-Boosters mit den Mechazilla-Turmarmen am 13. Oktober 2024 sowie der weltweit erste Fang einer aus dem Erdorbit zurückkehrenden Starship-Oberstufe am 14. November 2026, das Model Y als weltweit meistverkauftes Auto 2023 (erstes E-Auto überhaupt an der Weltspitze), 13,6 Millionen zahlende Kunden beim profitablen Satellitennetz Starlink (4,4 Milliarden Dollar Betriebsgewinn 2025), 46,7 GWh Megapack-Speicherleistung allein 2025 sowie über 30 Neuralink-Patienten samt FDA-Genehmigung am 25. November 2026 für die erste klinische US-Zulassungsstudie eines Hirnimplantats (LINK Pivotal Study — noch keine kommerzielle Marktzulassung). Zum Vergleich: «Seriöse» staatliche Grossprojekte wie Stuttgart 21 (2019 → 2031, plus zwölf Jahre, Kostenanstieg von 4,1 auf 14,5 Milliarden Euro), der Flughafen BER (2011 → 2020, plus neun Jahre, von 2 auf rund 6 bis 7,3 Milliarden Euro) oder die NASA-Mondrakete SLS (NASA-Baseline Ende 2017 → November 2022, plus fünf Jahre; gegenüber dem Kongress-Ziel 2016 knapp sechs Jahre, rund 4,1 Milliarden Dollar pro Einweg-Start) verzeichnen mindestens ebenso drastische Verspätungen — meist ohne technologischen Paradigmenwechsel und auf Kosten der Steuerzahler.",
+        "keyMetrics": [
+          {
+            "value": "+5–6 Jahre",
+            "label": "Verspätung bei Teslas Robotaxi-Start (2019 für 2020 versprochen → Austin-Pilot 2025, Cybercab Sept. 2026)",
+            "source": "Tesla Cybercab / California DMV (2025/2026)"
+          },
+          {
+            "value": "37 Flüge",
+            "label": "Wiederverwendungs-Rekord eines einzelnen Falcon-9-Boosters (B1067, Aug. 2026); 1. Starship-Orbit-Catch Nov. 2026",
+            "source": "Strategic Revenue Insights / EarthSky (Aug./Nov. 2026)"
+          },
+          {
+            "value": "+12 Jahre",
+            "label": "Verzögerung bei Stuttgart 21 (2019 → 2031); Kosten stiegen von 4,1 Mrd. (2009) auf 14,5 Mrd. EUR (Juni 2026)",
+            "source": "Deutschlandfunk / ZDFheute (Juni 2026)"
+          },
+          {
+            "value": ">30 Patienten",
+            "label": "Menschen mit Neuralink-Implantat; FDA-Genehmigung für klinische LINK-Zulassungsstudie am 25. Nov. 2026 (noch keine Marktzulassung)",
+            "source": "Neuralink / MassDevice (Nov. 2026)"
+          }
+        ],
+        "visualSpec": {
+          "type": "elon_time_vs_megaprojects",
+          "title": "Doppelte Bilanz: «Elon Time» vs. etablierte Grossprojekte & gelieferte Durchbrüche (Stand Dez. 2026)",
+          "subtitle": "Gegenüberstellung realer Zeitplan-Verfehlungen mit staatlichen Grossprojekten und tatsächlich erreichten Pionierleistungen",
+          "data": {
+            "delayComparison": [
+              {
+                "project": "Stuttgart 21 (Deutsche Bahn)",
+                "group": "legacy",
+                "plannedYear": 2019,
+                "actualOrTargetYear": 2031,
+                "delayYears": 12,
+                "costNote": "4,1 Mrd. EUR (2009) → 14,5 Mrd. EUR (Juni 2026, +254 %)",
+                "fundedBy": "Öffentliche Hand / DB"
+              },
+              {
+                "project": "Flughafen BER (Berlin)",
+                "group": "legacy",
+                "plannedYear": 2011,
+                "actualOrTargetYear": 2020,
+                "delayYears": 9,
+                "costNote": "~2,0 Mrd. EUR → ~5,9–7,3 Mrd. EUR (+195 % bis +265 %)",
+                "fundedBy": "Öffentliche Hand"
+              },
+              {
+                "project": "NASA SLS (Boeing/Lockheed)",
+                "group": "legacy",
+                "plannedYear": 2017,
+                "actualOrTargetYear": 2022,
+                "delayYears": 5,
+                "costNote": "NASA-Baseline 2017 → Nov. 2022 (+5 J.; Kongress-Ziel 2016: ~6 J.); ~4,1 Mrd. USD/Mission, Artemis II April 2026",
+                "fundedBy": "US-Steuerzahler"
+              },
+              {
+                "project": "Ariane 6 (ESA/ArianeGroup)",
+                "group": "legacy",
+                "plannedYear": 2020,
+                "actualOrTargetYear": 2024,
+                "delayYears": 4,
+                "costNote": "3,6 Mrd. EUR Entwicklung + 32–38 Mio. EUR Subvention/Start",
+                "fundedBy": "Europäische Steuerzahler"
+              },
+              {
+                "project": "Tesla Robotaxi / Cybercab",
+                "group": "musk",
+                "plannedYear": 2020,
+                "actualOrTargetYear": 2026,
+                "delayYears": 6,
+                "costNote": "Pilot in Austin ab Mitte 2025, Cybercab Sept. 2026; breiter FSD-Rollout offen",
+                "fundedBy": "Privates Kapital / Kunden"
+              },
+              {
+                "project": "Starship Mars-Zeitplan",
+                "group": "musk",
+                "plannedYear": 2022,
+                "actualOrTargetYear": 2028,
+                "delayYears": 6,
+                "costNote": "1. Orbit Sept. 2026 & Ship-Catch Nov. 2026; Mars-Start weiter verschoben",
+                "fundedBy": "Privates Kapital / IPO"
+              },
+              {
+                "project": "Tesla Semi (Erstauslieferung)",
+                "group": "musk",
+                "plannedYear": 2019,
+                "actualOrTargetYear": 2022,
+                "delayYears": 3,
+                "costNote": "Erste Auslieferung Dez. 2022 an PepsiCo; Serien-Hochlauf 2025/2026",
+                "fundedBy": "Privates Kapital"
+              },
+              {
+                "project": "Tesla Cybertruck",
+                "group": "musk",
+                "plannedYear": 2021,
+                "actualOrTargetYear": 2023,
+                "delayYears": 2,
+                "costNote": "Auslieferung Nov. 2023 deutlich teurer; Auslauf in Austin ab Mitte 2027 angekündigt",
+                "fundedBy": "Privates Kapital"
+              }
+            ],
+            "breakthroughsDelivered": [
+              {
+                "milestone": "Wiederverwendbare Orbital-Booster",
+                "year": "2015 → 2026",
+                "metric": "37 Flüge eines Boosters (B1067, Aug. 2026); 95 % Wiederverwendung bei 165 Starts 2025",
+                "priorSkepticism": "Branchengiganten wie Arianespace erklärten vertikale Landungen jahrelang für unwirtschaftlich."
+              },
+              {
+                "milestone": "Mechazilla-Auffangmanöver (Booster & Oberstufe)",
+                "year": "Okt. 2024 & Nov. 2026",
+                "metric": "71-m-Booster aufgefangen (Flug 5) & 1. Fang einer Starship-Oberstufe aus dem Orbit (Flug 15, 14. Nov. 2026)",
+                "priorSkepticism": "Das Auffangen einer rückkehrenden Orbitalrakete mit Turmarmen galt vielen Fachleuten als Science-Fiction."
+              },
+              {
+                "milestone": "Model Y als Welt-Bestseller",
+                "year": "2023–2025",
+                "metric": "Nr. 1 aller Autos weltweit 2023 (JATO); weltweit meistverkauftes E-Auto 2025 (~1,07 Mio.)",
+                "priorSkepticism": "Klassische Hersteller bezweifelten jahrzehntelang, dass ein reines E-Auto global die Spitze erreichen kann."
+              },
+              {
+                "milestone": "Profitables globales LEO-Satelliteninternet (Starlink)",
+                "year": "2023–2026",
+                "metric": "13,6 Mio. Kunden in 174 Ländern (Q3 2026); 11,4 Mrd. USD Umsatz & 4,4 Mrd. Betriebsgewinn 2025",
+                "priorSkepticism": "Vorläufer wie Iridium (1999) und Globalstar (2002) scheiterten an den Startkosten und gingen insolvent."
+              },
+              {
+                "milestone": "Industrielle Netzspeicher (Megapack)",
+                "year": "2024–2026",
+                "metric": "46,7 GWh installiert 2025 (+49 % vs. 2024); 36,0 GWh in den ersten 9 Monaten 2026",
+                "priorSkepticism": "Grossbatterien galten lange als zu teuer für den stabilen Einsatz im Stromnetz."
+              },
+              {
+                "milestone": "Neuralink Hirn-Computer-Schnittstelle",
+                "year": "2024–2026",
+                "metric": ">30 implantierte Patienten; FDA-Genehmigung für klinische US-Zulassungsstudie (LINK Pivotal Study, noch keine Marktzulassung) am 25. Nov. 2026",
+                "priorSkepticism": "Drahtlose, hochkanalige Hirnimplantate für gelähmte Patienten galten als Jahrzehnte entfernt."
+              }
+            ]
+          }
+        }
+      },
+      "missingContext": {
+        "points": [
+          {
+            "title": "Doppelstandard bei Grossprojekt-Verspätungen",
+            "detail": "Der dänische Megaprojekt-Forscher Bent Flyvbjerg zeigt empirisch, dass über 90 Prozent grosser Infrastruktur- und Technologieprojekte weltweit verspätet oder teurer werden. Bei Stuttgart 21 (+12 Jahre, +10,4 Milliarden Euro seit 2009), dem BER (+9 Jahre) oder der NASA-SLS-Rakete stehen jedoch selten einzelne CEOs persönlich als «Betrüger» am Pranger — obwohl dort Steuermilliarden für konventionelle Technik verbraucht werden."
+          },
+          {
+            "title": "Aggressive Zieltermine als interne Management-Methode — mit Nebenwirkungen",
+            "detail": "Ex-Mitarbeitende bei SpaceX und Tesla beschreiben, dass Musk bewusst «unmögliche» Fristen setzt, um Teams zu maximalem Tempo zu zwingen. Ein Ingenieur verglich es damit, ein Auto für die Strecke Los Angeles–New York mit einer Ladung zu verlangen: Man scheitert am Ziel, landet aber dennoch in New Mexico — weiter als jeder Wettbewerber. Problematisch wird diese Methode genau dann, wenn interne Streckziele als verbindliche Kaufversprechen an Endkunden kommuniziert werden."
+          },
+          {
+            "title": "Verspätet geliefert ist nicht identisch mit nie geliefert",
+            "detail": "Wer Musks Bilanz nüchtern misst, muss zwischen Termin-Treue und Ergebnis-Treue unterscheiden. Die Termin-Treue ist chronisch schwach; die Ergebnis-Treue bei physikalisch radikalen Projekten — von wiederverwendbaren Raketen über globale Satellitennetze bis zum Massenmarkt-E-Auto — sucht in der modernen Industriegeschichte ihresgleichen."
+          }
+        ],
+        "counterfactual": {
+          "question": "Was wäre besser gewesen: realistische Zeitpläne ohne Durchbrüche oder überoptimistische Zeitpläne mit Durchbrüchen?",
+          "answer": "Konservative Konzerne wie Arianespace, Boeing oder klassische Autohersteller versprachen vorsichtigere Schritte — und verpassten ihre Termine dennoch um Jahre, ohne eine wiederverwendbare Rakete oder ein globales Satellitennetz hervorzubringen. Dennoch hätte eine ehrlichere Kommunikation gegenüber Tesla-Käufern weder das Innovationstempo gebremst noch Milliarden an Reputationsschaden verursacht."
+        }
+      },
+      "soberVerdict": {
+        "whatIsFalseOrDistorted": "Die pauschale Behauptung, Musks Ankündigungen seien blosse «Luftschlösser», scheitert an der Realität: Von 37-fach wiederverwendeten Orbital-Boostern über den Fang von Super Heavy (2024) und Starship (2026) mit Turmarmen bis hin zu 13,6 Millionen Starlink-Kunden und Neuralinks klinischer FDA-Zulassungsstudie wurden zahlreiche für unmöglich erklärte Ziele geliefert — meist später als angekündigt, aber Jahre vor der Konkurrenz.",
+        "legitimateCriticism": "Die Kritik an «Elon Time» ist dort völlig berechtigt, wo zahlende Kunden direkt betroffen sind: Jahrelange «Nächstes Jahr»-Zusagen für vollautonomes Fahren (FSD), während Käufer tausende Dollar im Voraus bezahlten, führten nachvollziehbar zu massivem Vertrauensverlust, Sammelklagen und der kalifornischen DMV-Rüge (Dezember 2025 / Februar 2026) wegen irreführender «Autopilot»- und «Full Self-Driving»-Werbung. Zudem zeigt der Ende 2026 angekündigte Produktionsauslauf des Cybertrucks in Austin, dass auch Musks Wetten kommerziell scheitern können."
+      },
+      "sources": [
+        {
+          "name": "EarthSky (Nov. 2026)",
+          "detail": "Belegt den historischen ersten Fang der aus dem Erdorbit zurückkehrenden Starship-Oberstufe (Flug 15, Ship 42) durch Mechazilla am 14. November 2026.",
+          "url": "https://earthsky.org/space/glorious-starship-capture-spacex-makes-spaceflight-history-again/"
+        },
+        {
+          "name": "Strategic Revenue Insights (Nov. 2026)",
+          "detail": "Belegt den Falcon-9-Wiederverwendungsrekord von 37 Flügen eines Boosters (B1067, Aug. 2026) und 95 % Wiederverwendungsquote bei 165 Starts 2025.",
+          "url": "https://www.strategicrevenueinsights.com/blogs/which-rockets-are-actually-reusable-in-2026"
+        },
+        {
+          "name": "Neuralink Official Update / MassDevice (Nov. 2026)",
+          "detail": "Belegt über 30 implantierte Studienpatienten und die FDA-Zulassung vom 25. Nov. 2026 für die erste US-Zulassungsstudie (LINK Pivotal Study).",
+          "url": "https://www.massdevice.com/neuralink-receives-fda-go-ahead-for-pivotal-brain-implant-trial/"
+        },
+        {
+          "name": "California Department of Motor Vehicles (Feb. 2026)",
+          "detail": "Offizielle Mitteilung zur DMV-Entscheidung (Dez. 2025 / Feb. 2026) wegen irreführender Nutzung der Begriffe «Autopilot» und «Full Self-Driving» in Kalifornien.",
+          "url": "https://www.dmv.ca.gov/portal/news-and-media/tesla-takes-corrective-action-to-avoid-dmv-suspension/"
+        },
+        {
+          "name": "Wikipedia – Tesla Cybercab & Cybertruck (2026)",
+          "detail": "Belegt den bezahlten Cybercab-Start in Austin im Sept. 2026 (samt NHTSA-Prüfung) sowie die Cybertruck-Verzögerung (2021 → Nov. 2023) und den angekündigten Produktionsauslauf in Austin ab Mitte 2027.",
+          "url": "https://en.wikipedia.org/wiki/Tesla_Cybercab"
+        },
+        {
+          "name": "JATO Dynamics (Juni 2024)",
+          "detail": "Belegt das Tesla Model Y als weltweit meistverkauftes Auto des Jahres 2023 (erstes Elektroauto an der Weltspitze).",
+          "url": "https://www.jato.com/resources/media-and-press-releases/tesla-model-y-worlds-best-selling-car-2023"
+        },
+        {
+          "name": "Deutschlandfunk (Juni 2026)",
+          "detail": "Belegt die Verschiebung der Stuttgart-21-Eröffnung um weitere fünf Jahre auf 2031 und den Anstieg der Gesamtkosten auf 14,5 Milliarden Euro.",
+          "url": "https://www.deutschlandfunk.de/stuttgart-21-wird-nochmals-teurer-gesamtkosten-von-14-5-milliarden-euro-erwartet-100.html"
+        },
+        {
+          "name": "Flughafen Berlin Brandenburg – BER Corporate (Okt. 2025)",
+          "detail": "Belegt die tatsächliche Eröffnung des BER am 31. Oktober 2020 (neun Jahre nach dem ursprünglich geplanten Termin 2011).",
+          "url": "https://corporate.berlin-airport.de/en/company-media/media-portal/pressemitteilungen/2025-10-30-5-jahre-ber.html"
+        },
+        {
+          "name": "NASA Office of Inspector General – IG-22-003 (2021/2026)",
+          "detail": "Belegt die Kosten von rund 4,1 Milliarden USD pro Artemis-SLS-Mission und mehrjährige Zeitplan-Verzögerungen im Mondprogramm.",
+          "url": "https://oig.nasa.gov/docs/IG-22-003.pdf"
+        }
+      ]
+    }
+  ]
+}

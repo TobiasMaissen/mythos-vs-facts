@@ -1,0 +1,666 @@
+{
+  "domain": "industry",
+  "cards": [
+    {
+      "id": "tesla-braende-framing",
+      "number": 5,
+      "category": "Auto, Arbeit & DE",
+      "isAroundTheCorner": false,
+      "headlineClaim": "«Teslas fangen ständig Feuer – Elektroautos sind rollende Brandbomben»",
+      "teaserStat": {
+        "value": "8× seltener",
+        "label": "Brandereignisse pro Fahrleistung bei Tesla gegenüber dem US-Durchschnitt (2012–2024)"
+      },
+      "verdict": {
+        "tag": "Stark verzerrt",
+        "severity": "distorted",
+        "oneLiner": "Statistisch brennen Elektroautos und Teslas deutlich seltener als Verbrenner, erhalten aber durch selektives Medien-Framing ein Vielfaches an Aufmerksamkeit."
+      },
+      "narrative": {
+        "whatPeopleSay": "In sozialen Netzwerken und Boulevardmedien entsteht der Eindruck, Fahrzeuge von Tesla und Elektroautos generell würden sich auffällig oft spontan entzünden. Einzelne spektakuläre Videos brennender Batterien verstärken das Bild einer permanenten Brandgefahr in Tiefgaragen und auf Autobahnen.",
+        "exampleHeadline": "«Tesla geht auf Autobahn in Flammen auf – Feuerwehr kämpft stundenlang» vs. «PKW gerät während Fahrt in Brand»"
+      },
+      "realityCheck": {
+        "summary": "Laut Teslas offiziellem Vehicle Fire Safety Report (Zeitraum 2012–2024) ereignete sich global durchschnittlich ein Brandereignis pro 140 Millionen gefahrener Meilen (rund 225 Mio. km bzw. 7,1 Brände je Milliarde Meilen). Im US-Gesamtdurchschnitt verzeichnen die Brandschutzorganisation NFPA und das US-Verkehrsministerium hingegen einen Fahrzeugbrand alle 17 Millionen Meilen (58,8 Brände je Milliarde Meilen) – mehr als achtmal so häufig. Unabhängige europäische Behördendaten bestätigen das klare Muster: In Schweden registrierte die Zivilschutzbehörde MCF (vormals MSB) im Jahr 2025 lediglich 46 Brände unter 1'030'661 Elektro- und Hybrid-Pkw (4,5 pro 100'000 Fahrzeuge), während bei den rund 4,01 Millionen Verbrenner- und sonstigen Pkw knapp 2'750 Brände anfielen (rund 69 pro 100'000, inkl. Brandstiftung). In Norwegen entfielen im ersten Halbjahr 2025 nur 7,4 Prozent aller Fahrzeugbrände auf reine Elektroautos, obwohl diese 28,3 Prozent des Fahrzeugbestands ausmachten.",
+        "keyMetrics": [
+          {
+            "value": "1 pro 140 Mio. Mi.",
+            "label": "Tesla-Brandereignisse global 2012–2024 (US-Schnitt NFPA/DOT: 1 pro 17 Mio. Mi.)",
+            "source": "Tesla Vehicle Fire Safety Report / NFPA & U.S. DOT (2025)"
+          },
+          {
+            "value": "4,5 vs. ~69",
+            "label": "Pkw-Brände pro 100'000 Fahrzeuge in Schweden 2025 (E-/Hybrid-Pkw exkl. Brandstiftung vs. übrige Antriebe inkl. Brandstiftung)",
+            "source": "Myndigheten för civilt försvar (MCF, vormals MSB, Aug. 2026)"
+          },
+          {
+            "value": "7,4 % vs. 28,3 %",
+            "label": "Anteil reiner E-Autos an Fahrzeugbränden vs. an der Gesamtflotte in Norwegen (H1 2025)",
+            "source": "Norwegische Feuerwehrdaten / PSNM-Auswertung (2025)"
+          },
+          {
+            "value": "~208'000 / Jahr",
+            "label": "US-Fahrzeugbrände 2024 (15 % aller 1,388 Mio. US-Brände, ~570/Tag; davon ~175'000 Strassenfahrzeuge)",
+            "source": "NFPA – Fire Loss in the United States (Okt. 2025)"
+          }
+        ],
+        "visualSpec": {
+          "type": "fire_rate_and_framing",
+          "title": "Brandrealität vs. Wahrnehmungs-Asymmetrie",
+          "subtitle": "Unabhängige Behördendaten zur Brandhäufigkeit im Kontrast zur alltäglichen US-Brandbasis",
+          "data": {
+            "usPerBillionMiles": {
+              "unit": "Brände pro Mrd. Meilen",
+              "period": "2012–2024",
+              "tesla": 7.1,
+              "usAverage": 58.8,
+              "ratio": 8.2,
+              "note": "Tesla zählt Gebäude-, Wald- und Brandstiftungsbrände mit; Flotte im Schnitt jünger als US-Bestand"
+            },
+            "sweden2025Per100k": {
+              "unit": "Brände pro 100'000 Pkw",
+              "evAndPlugInHybrid": 4.5,
+              "evAndPlugInCount": 46,
+              "evAndPlugInFleet": 1030661,
+              "otherDrivetrains": 68.7,
+              "otherDrivetrainsCountApprox": 2754,
+              "otherDrivetrainsFleet": 4008770,
+              "note": "MCF-Zahlen 2025: 46 E-/Hybrid-Fälle ohne Brandstiftung; Gesamtzahl ~2'800 Pkw-Brände inkl. Brandstiftung"
+            },
+            "norwayH1_2025": {
+              "totalFires": 403,
+              "iceFires": 359,
+              "hybridFires": 12,
+              "bevFires": 30,
+              "otherOrUnknownFires": 2,
+              "bevFireSharePct": 7.4,
+              "bevFleetSharePct": 28.3
+            },
+            "usDailyBaselineNfpa2024": {
+              "totalUsFires2024": 1388000,
+              "vehicleFireSharePct": 15,
+              "vehicleFiresApprox": 208000,
+              "highwayVehicleFiresApprox": 175000,
+              "nonHighwayVehicleFires": 33000,
+              "approxVehicleFiresPerDay": 570,
+              "framingNote": "Über 500 tägliche US-Fahrzeugbrände bleiben fast durchwegs anonym («PKW brennt»), während einzelne Tesla-Fälle (inkl. Fehlmeldungen wie AXA 2022 oder Las Vegas Jan. 2025) überregional mit Markennamen getitelt werden."
+            }
+          }
+        }
+      },
+      "missingContext": {
+        "points": [
+          {
+            "title": "Verfügbarkeitsheuristik und Markennennung im Titel",
+            "detail": "In den USA rücken Feuerwehren laut NFPA jährlich zu rund 208'000 Fahrzeugbränden aus (rund 570 pro Tag, davon etwa 175'000 Strassenfahrzeuge) – statistisch brennt alle paar Minuten ein Auto, ganz überwiegend ein Verbrenner. Solche Alltagsbrände schaffen es kaum in überregionale Medien und erscheinen lokal fast immer anonym als «PKW-Brand», während bei einem Tesla Markenname und Elon Musks Bekanntheit Klicks garantieren. Diese kognitive Verzerrung (Salience Bias) lässt seltene Ereignisse allgegenwärtig erscheinen."
+          },
+          {
+            "title": "Dokumentierte Medien- und PR-Fehlframes",
+            "detail": "Wie stark die Wahrnehmung verzerrt wird, zeigen konkrete Einzelfälle: Im August 2022 musste sich die AXA Schweiz öffentlich entschuldigen, nachdem sie bei einem Crashtest einen spektakulären Tesla-Brand per Fernzündung inszeniert hatte – die Batteriezellen waren zuvor ausgebaut worden, und die AXA stellte klar, E-Autos brannten nicht häufiger als Verbrenner. Am 1. Januar 2025 titelten US-Medien nach einer Explosion in Las Vegas vorschnell «Tesla Cybertruck explodiert», obwohl Feuerwerkskörper und Benzinkanister auf der Ladefläche gezündet worden waren."
+          },
+          {
+            "title": "Methodische Grenzen der Statistiken fair mitdenken",
+            "detail": "Auch seriöse Faktenchecks müssen Verzerrungen auf beiden Seiten benennen: Die oft zitierte AutoInsuranceEZ-Auswertung (25 E-Auto-Brände gegenüber 1'530 bei Verbrennern und 3'475 bei Hybriden je 100'000 Verkäufe) setzt Brände im Gesamtbestand ins Verhältnis zu Jahresverkäufen und überzeichnet damit den Abstand. Zudem sind Elektroautos im Schnitt jünger als der gesamte Fahrzeugbestand. Dennoch bestätigen ADAC, GDV, Empa und Fraunhofer ISI (2025) übereinstimmend, dass E-Autos nicht häufiger, sondern tendenziell seltener brennen – besonders moderne LFP-Zellen."
+          }
+        ],
+        "counterfactual": {
+          "question": "Wie sähe die öffentliche Wahrnehmung ohne den Markennamen «Tesla» im Titel aus?",
+          "answer": "Würden Medien bei jedem Autobahnbrand konsequent «VW Golf», «BMW 3er» oder «Ford Fiesta» statt «PKW» in die Schlagzeile setzen, wäre die tägliche Nachrichtenlage von brennenden Verbrennern dominiert. Dass ausgerechnet die statistisch seltenere Antriebsart im kollektiven Gedächtnis als besonders feuergefährlich gilt, ist primär ein Effekt der Nachrichtenauswahl."
+        }
+      },
+      "soberVerdict": {
+        "whatIsFalseOrDistorted": "Die Behauptung, Teslas oder Elektroautos würden überdurchschnittlich häufig brennen, ist durch globale Flotten- wie unabhängige europäische Feuerwehrstatistiken widerlegt. Sowohl pro Fahrleistung (Tesla/NFPA: Faktor 8) als auch pro Fahrzeugbestand (Schweden MCF, Norwegen DSB) liegt die Brandhäufigkeit klar unter jener von Verbrennern.",
+        "legitimateCriticism": "Wenn eine Lithium-Ionen-Hochvoltbatterie tatsächlich in Brand gerät (Thermal Runaway), ist der Löscheinsatz anspruchsvoller: Akkus können thermisch nachreagieren, erfordern spezielle Taktiken, mehr Kühlwasser und längere Nachbeobachtung gegen Rückzündung – auch wenn norwegische Erfahrungen zeigen, dass routinierte Feuerwehren solche Brände inzwischen meist binnen einer Stunde beherrschen. Zudem sind sicherheitskritische Debatten über versenkbare, rein elektronische Türgriffe nach Unfällen mit Stromausfall sachlich berechtigt: China verbot solche Konstruktionen im Februar 2026 verbindlich ab 2027, und die US-Behörde NHTSA eröffnete im Juli 2026 ebenfalls ein Regelungsverfahren."
+      },
+      "sources": [
+        {
+          "name": "Tesla Vehicle Fire Safety Report (2025)",
+          "detail": "Belegt 1 Brandereignis je 140 Mio. Meilen (2012–2024) vs. NFPA/U.S. DOT 1 je 17 Mio. Meilen.",
+          "url": "https://www.tesla.com/VehicleFireSafetyReport"
+        },
+        {
+          "name": "Myndigheten för civilt försvar – MCF, vormals MSB (Aug. 2026)",
+          "detail": "Belegt offizielle schwedische Brandstatistik 2025: 46 E-/Hybrid-Pkw-Brände bei 1'030'661 Fahrzeugen (4,5 pro 100'000) vs. ~2'800 Pkw-Brände gesamt bei 5'039'431 Pkw.",
+          "url": "https://www.mcf.se/sv/amnesomraden/skydd-mot-olyckor-och-farliga-amnen/stod-till-kommunal-raddningstjanst/statistik-och-larande-fran-olyckor/intraffade-brander-i-elfordon/"
+        },
+        {
+          "name": "PSNM / Norwegische Feuerwehrdaten (Aug. 2025)",
+          "detail": "Belegt norwegische Brandzahlen H1 2025 (30 BEV-Brände von 403 gesamt = 7,4 % bei 28,3 % Flottenanteil) und Einsatzzeiten von ca. 1 Stunde.",
+          "url": "https://psnm.org/2025/information/norwegia-obala-mit-o-pozarach-elektrykow-auta-spalinowe-plona-nawet-6-razy-czesciej/?lang=en"
+        },
+        {
+          "name": "NFPA Research – Fire Loss in the United States (Okt. 2025)",
+          "detail": "Belegt die Grössenordnung von US-Fahrzeugbränden (15 % aller 1,388 Mio. US-Brände 2024).",
+          "url": "https://www.nfpa.org/education-and-research/research/nfpa-research/fire-statistical-reports/fire-loss-in-the-united-states"
+        },
+        {
+          "name": "AXA Schweiz – Stellungnahme Crashtests (Aug. 2022)",
+          "detail": "Belegt die öffentliche Entschuldigung für den ohne Batteriezellen inszenierten Tesla-Brand und die Feststellung gleicher bzw. nicht erhöhter Brandgefahr.",
+          "url": "https://www.axa.ch/de/ueber-axa/medien/medienmitteilungen/aktuelle-medienmitteilungen/20220829-crashtests-2022-statement-brand-tesla.html"
+        },
+        {
+          "name": "ADAC – E-Auto-Brände und Feuerwehr-Löschtaktik (2024)",
+          "detail": "Belegt Einschätzung von ADAC, GDV und Deutschem Feuerwehrverband zu Brandhäufigkeit und erhöhtem Löschaufwand.",
+          "url": "https://www.adac.de/rund-ums-fahrzeug/elektromobilitaet/elektroauto/e-auto-loeschen/"
+        },
+        {
+          "name": "NPR / TechCrunch – Regulierung elektronischer Türgriffe (Feb./Juli 2026)",
+          "detail": "Belegt Chinas ab 2027 geltendes Verbot rein elektronischer versenkbarer Türgriffe (Feb. 2026) und den NHTSA-Regulierungsprozess (Juli 2026).",
+          "url": "https://techcrunch.com/2026/07/23/teslas-door-handles-may-spur-new-u-s-safety-rules/"
+        }
+      ]
+    },
+    {
+      "id": "jobs-deutschland",
+      "number": 6,
+      "category": "Auto, Arbeit & DE",
+      "isAroundTheCorner": true,
+      "headlineClaim": "«Elon Musk baut Jobs ab und schadet dem Industriestandort Deutschland»",
+      "teaserStat": {
+        "value": "+12'600 Jobs",
+        "label": "neu aufgebaut in Grünheide vs. über 92'000 angekündigte Abbau-Stellen bei 7 DE-Autokonzernen"
+      },
+      "verdict": {
+        "tag": "Kontext fehlt",
+        "severity": "distorted",
+        "oneLiner": "Während deutsche Traditionskonzerne und Zulieferer zwischen 2024 und 2035 zigtausende Stellen streichen, hat Tesla in Brandenburg aus dem Nichts die grösste neue Autofabrik des Landes errichtet."
+      },
+      "narrative": {
+        "whatPeopleSay": "Musk gilt in der deutschen Debatte häufig als rücksichtsloser «Jobkiller» nach US-Muster – befeuert durch globale Entlassungswellen bei Tesla und X sowie harte Konflikte mit der IG Metall. Gleichzeitig wird Teslas Konkurrenzdruck mitverantwortlich gemacht für die Krise der heimischen Industrie.",
+        "exampleHeadline": "«Job-Kahlschlag bei Musk: Wie der Tesla-Chef deutsche Arbeitnehmerrechte unter Druck setzt»"
+      },
+      "realityCheck": {
+        "summary": "Die Beschäftigungsbilanz am Standort Deutschland fällt im Branchenvergleich genau umgekehrt aus als oft suggeriert: Allein sieben grosse Traditionskonzerne und Zulieferer haben zwischen 2024 und Ende 2026 sozialverträgliche und strukturelle Abbauprogramme von konservativ gerechnet über 92'000 Stellen in Deutschland beschlossen oder angekündigt – darunter die Volkswagen AG (35'000 Stellen in DE bis 2030 laut Tarifeinigung Dez. 2024, zusätzlich zum konzernweiten Zukunftsplan 2030 über weitere 50'000 Stellen weltweit vom Sept. 2026), Bosch (rund 22'000 Stellen in der deutschen Mobility-Sparte bis 2030), ZF Friedrichshafen (11'000–14'000 in DE bis Ende 2028), Porsche (rund 8'900 Stellen in der Region Stuttgart bis 2035, zzgl. ~500 bei Töchtern), Audi (7'500 in DE bis 2029 plus rund 3'000 durch die Schliessung des Werks Brüssel im Feb. 2025), Continental (10'150 Automotive-Stellen weltweit, davon gut 5'000 in DE) sowie Ford (2'900 Stellen in Köln 2024 angekündigt, Schliessung von Saarlouis Ende 2025 sowie das im Dez. 2026 verkündete Ende der Pkw-Produktion in Köln Mitte 2028 mit 2'300 betroffenen Jobs). Demgegenüber baute Tesla in Grünheide ab 2020 mit einer Anfangsinvestition von rund 5 Milliarden Euro die einzige komplett neue Grossfabrik eines Autoherstellers in Deutschland seit Jahrzehnten auf: Im Oktober 2026 arbeiteten dort 12'600 Menschen, und im November 2026 kündigte Tesla weitere Ausbaupläne von rund 3 Milliarden Euro an. Weltweit beschäftigen Musks Unternehmen über 150'000 Menschen (allein Tesla 134'785 gemäss SEC Form 10-K Ende 2025, SpaceX rund 17'000+).",
+        "keyMetrics": [
+          {
+            "value": "12'600",
+            "label": "Beschäftigte in der Gigafactory Berlin-Brandenburg (Okt. 2026, grösster privater Arbeitgeber Brandenburgs)",
+            "source": "Tesla / dpa via ZDFheute (Nov. 2026)"
+          },
+          {
+            "value": "−35'000 (DE)",
+            "label": "Stellenabbau bei der VW AG bis 2030 (zzgl. 50'000 weltweit laut Zukunftsplan 2030 vom Sept. 2026)",
+            "source": "Volkswagen / ZDFheute (Dez. 2024) & FAZ (Sept. 2026)"
+          },
+          {
+            "value": "−22'000 / −14'000",
+            "label": "Geplanter Abbau in Deutschland bei Bosch (bis 2030) und ZF Friedrichshafen (bis Ende 2028)",
+            "source": "FAZ (Sept. 2025) & Staatsanzeiger / dpa (2024–2026)"
+          },
+          {
+            "value": "134'785",
+            "label": "Tesla-Mitarbeitende weltweit Ende 2025 (+9'120 gegenüber 2024; 2019: 48'016)",
+            "source": "Tesla Inc. SEC Form 10-K FY2025 (Jan. 2026)"
+          }
+        ],
+        "visualSpec": {
+          "type": "de_jobs_contrast",
+          "title": "Stellenabbau in der deutschen Autoindustrie vs. Aufbau bei Tesla Grünheide",
+          "subtitle": "Offiziell vereinbarte bzw. angekündigte Jobveränderungen in Deutschland (Stand Dezember 2026, ohne Doppelzählungen)",
+          "data": {
+            "unit": "Arbeitsplätze (Deutschland)",
+            "entries": [
+              {
+                "company": "Tesla Gigafactory Grünheide",
+                "deltaJobs": 12600,
+                "direction": "gain",
+                "horizon": "Aufbau 2020–Okt. 2026",
+                "note": "Neu errichtet (~5 Mrd. € Anfangsinvestition; Nov. 2026 zusätzlich ~3 Mrd. € Ausbau angekündigt)"
+              },
+              {
+                "company": "Volkswagen AG (Kernmarke DE)",
+                "deltaJobs": -35000,
+                "direction": "loss",
+                "horizon": "bis 2030",
+                "note": "Tarifeinigung Dez. 2024; zzgl. Zukunftsplan 2030 (Sept. 2026) über 50'000 weitere Stellen weltweit"
+              },
+              {
+                "company": "Bosch (Mobility DE)",
+                "deltaJobs": -22000,
+                "direction": "loss",
+                "horizon": "bis 2030",
+                "note": "Inkl. 13'000 im Sept. 2025 angekündigter Zusatzstreichungen; Betriebsratseinigung März 2026"
+              },
+              {
+                "company": "ZF Friedrichshafen (DE)",
+                "deltaJobs": -14000,
+                "direction": "loss",
+                "horizon": "bis Ende 2028",
+                "note": "Angekündigte Spanne: 11'000 bis 14'000 Stellen in Deutschland"
+              },
+              {
+                "company": "Porsche AG (Region Stuttgart)",
+                "deltaJobs": -8900,
+                "direction": "loss",
+                "horizon": "2025–2035",
+                "note": "Rund 8'900 Stellen in der Region Stuttgart (~3'900 aus 2025 + 5'000 Zukunftspaket Juli 2026), zzgl. ~500 bei Töchtern"
+              },
+              {
+                "company": "Audi AG (DE)",
+                "deltaJobs": -7500,
+                "direction": "loss",
+                "horizon": "bis 2029",
+                "note": "Zukunftsvereinbarung März 2025 (zzgl. ~3'000 im geschlossenen Werk Brüssel Feb. 2025; weitere Forderungen Dez. 2026 strittig)"
+              },
+              {
+                "company": "Continental Automotive (DE-Anteil)",
+                "deltaJobs": -5050,
+                "direction": "loss",
+                "horizon": "2024–2026",
+                "note": "DE-Anteil der 10'150 weltweit gestrichenen Stellen (7'150 ab Feb. 2024 + 3'000 F&E ab Feb. 2025)"
+              },
+              {
+                "company": "Ford Deutschland (Köln)",
+                "deltaJobs": -2900,
+                "direction": "loss",
+                "horizon": "2024–2028",
+                "note": "Bewusst nur das 2024er-Programm (−2'900 bis 2027) gezählt, um Doppelzählungen mit dem am 1. Dez. 2026 verkündeten Pkw-Produktionsende in Köln Mitte 2028 (2'300 Jobs) zu vermeiden; Werk Saarlouis Ende 2025 geschlossen"
+              }
+            ],
+            "sectorContext": {
+              "peakEmployment2018": 834000,
+              "employmentH1_2026": 691500,
+              "netLossSince2018": -142500
+            }
+          }
+        }
+      },
+      "missingContext": {
+        "points": [
+          {
+            "title": "Strukturkrise ist hausgemacht – nicht primär «wegen Musk»",
+            "detail": "In der deutschen Kraftfahrzeugindustrie (WZ 29) sank die Beschäftigung bereits zwischen 2018 (834'000) und dem ersten Halbjahr 2026 (691'500) um über 142'000 Stellen. Treiber sind hohe Energie- und Arbeitskosten, der Einbruch im China-Geschäft, Software-Rückstände und der strukturelle Wegfall komplexer Verbrenner-Komponenten – weshalb ausgerechnet Getriebe- und Einspritzspezialisten wie ZF und Bosch am stärksten abbauen."
+          },
+          {
+            "title": "Seltenes industrielles Grossinvestment in Ostdeutschland",
+            "detail": "Während Grossprojekte wie Northvolt (Insolvenz) oder ACC-Batteriewerke in Kaiserslautern scheiterten oder gestoppt wurden, errichtete Tesla in Brandenburg auf eigenes Risiko ein Werk mit hoher Fertigungstiefe und über 1'600 eingestellten ehemals Arbeitslosen (darunter rund die Hälfte Langzeitarbeitslose laut Arbeitsagentur/Werksangaben). Das Einstiegsgehalt in der Produktion (~43'000 €) liegt über dem Brandenburger Durchschnittsverdienst (41'694 € im Jahr 2025), wenngleich unter den Haustarifen westdeutscher OEMs."
+          },
+          {
+            "title": "Ankündigungen vs. bereits geschaffene Realität sauber trennen",
+            "detail": "Die im November 2026 verkündeten 3 Milliarden Euro für eine Ausbaustufe (u. a. für künftige «Cybercab»-Produktion ab 2029) stehen noch unter dem Vorbehalt von Genehmigungen und Marktnachfrage – Skepsis ist angesichts schwankender europäischer Absatzzahlen angebracht. Unstrittig real sind hingegen die bereits investierten rund 5 Milliarden Euro und 12'600 bestehenden Arbeitsplätze."
+          }
+        ],
+        "counterfactual": {
+          "question": "Wie stünde der Industriestandort Deutschland ohne Teslas Werk in Grünheide da?",
+          "answer": "Die deutschen Traditionskonzerne hätten den globalen E-Auto-Wandel und den chinesischen Wettbewerb (BYD überholte Tesla 2025 weltweit bei reinen E-Autos) trotzdem verkraften müssen – der Stellenabbau bei VW, Bosch, ZF und Ford wäre kaum geringer ausgefallen. Ostdeutschland hätte jedoch seinen grössten privaten Industrie-Arbeitgeber und ein Vorzeigeprojekt für industrielle Genehmigungsgeschwindigkeit verloren."
+        }
+      },
+      "soberVerdict": {
+        "whatIsFalseOrDistorted": "Das Narrativ, Musk sei vor allem ein Jobvernichter zu Lasten Deutschlands, blendet die Grössenverhältnisse aus: Während etablierte Konzerne in Deutschland über 92'000 Stellen abbauen, schuf Tesla in Brandenburg netto 12'600 Industriearbeitsplätze und zählt weltweit über 134'000 Beschäftigte.",
+        "legitimateCriticism": "Die Kritik an Musks Arbeitskultur und Sozialpartnerschaft hat einen harten Kern: Tesla lehnt Tarifverträge und Verhandlungen mit der IG Metall kategorisch ab; rund um die Betriebsratswahlen 2024 und Frühjahr 2026 kam es zu scharfen Konflikten bis hin zu Wahlanfechtungen. Zudem sorgten überdurchschnittliche Krankenstände, umstrittene Hausbesuche bei krankgemeldeten Mitarbeitenden (2024), Klagen über hohen Produktionsdruck sowie die globale Entlassungswelle von über 10 Prozent im April 2024 (inkl. Abbau von Leiharbeit und zeitweisem Rückgang der Auslastung auf 54 % im Jahr 2025) für berechtigte arbeitsrechtliche Kritik."
+      },
+      "sources": [
+        {
+          "name": "ZDFheute / dpa – Tesla-Werk Grünheide (Nov. 2026)",
+          "detail": "Belegt 12'600 Beschäftigte im Okt. 2026, jüngsten Personalaufbau von 2'000 Stellen sowie die 3-Mrd.-Euro-Ausbauankündigung.",
+          "url": "https://www.zdfheute.de/wirtschaft/unternehmen/tesla-gruenheide-werk-ausbau-milliarden-100.html"
+        },
+        {
+          "name": "NZZ – Eröffnung Gigafactory Grünheide (März 2022)",
+          "detail": "Belegt die ursprüngliche Investitionssumme von rund 5 Milliarden Euro und das 300-Hektar-Industriegelände.",
+          "url": "https://www.nzz.ch/wirtschaft/tesla-eroeffnung-der-fabrik-in-gruenheide-musk-und-scholz-dabei-ld.1675780"
+        },
+        {
+          "name": "ZDFheute & FAZ – Volkswagen Stellenabbau (Dez. 2024 / Sept. 2026)",
+          "detail": "Belegt 35'000 Stellen in DE bis 2030 («Zukunft Volkswagen») und weitere 50'000 weltweit («Zukunftsplan 2030»).",
+          "url": "https://www.faz.net/aktuell/wirtschaft/mehr-wirtschaft/volkswagen-zukunftsplan-2030-was-der-sanierungsplan-bedeutet-accg-201195057.html"
+        },
+        {
+          "name": "Audi AG Medieninformationen (Jan. & März 2025)",
+          "detail": "Belegt Zukunftsvereinbarung über bis zu 7'500 Stellen in DE bis 2029 sowie Werksschliessung Brüssel zum 28. Feb. 2025 (~3'000 Jobs).",
+          "url": "https://www.audi.com/de/medieninformationen/unternehmensleitung-und-betriebsrat-schliessen-zukunftsvereinbarung-16579"
+        },
+        {
+          "name": "FAZ – Bosch verschärft Sparkurs (Sept. 2025)",
+          "detail": "Belegt weitere 13'000 Streichungen in der Mobility-Sparte bzw. insgesamt rund 22'000 Stellen bis 2030.",
+          "url": "https://www.faz.net/aktuell/wirtschaft/weltgroesster-autozulieferer-bosch-verschaerft-sparkurs-und-baut-insgesamt-22-000-stellen-ab-accg-110702515.html"
+        },
+        {
+          "name": "ZDFheute – Porsche & Continental Stellenabbau (Feb. 2025 / Juli 2026)",
+          "detail": "Belegt Porsches zusätzliche 5'000 Stellen bis 2035 (zusammen mit ~3'900 aus 2025 rund 8'900 in Stuttgart, zzgl. ~500 bei Töchtern) sowie Continentals 7'150 + 3'000 Automotive-Stellen.",
+          "url": "https://www.zdfheute.de/wirtschaft/porsche-stellenabbau-100.html"
+        },
+        {
+          "name": "Deutschlandfunk – Ford beendet Fahrzeugproduktion in Deutschland (Dez. 2026)",
+          "detail": "Belegt das Aus der Pkw-Fertigung in Köln 2028 (2'300 Jobs) nach früheren 2'900-Abbauplänen und Schliessung Saarlouis.",
+          "url": "https://www.deutschlandfunk.de/ford-beendet-fahrzeugproduktion-in-deutschland-2-300-jobs-fallen-weg-widerstand-bei-ig-metall-100.html"
+        },
+        {
+          "name": "Tesla Inc. SEC Form 10-K FY2025 (Jan. 2026) & Faire Mobilität (Jan. 2026)",
+          "detail": "Belegt 134'785 Tesla-Beschäftigte weltweit (Ende 2025) sowie die fundierte Kritik an Arbeitsbedingungen, Krankenstand und IG-Metall-Konflikten in Grünheide.",
+          "url": "https://www.sec.gov/Archives/edgar/data/1318605/000162828026003952/tsla-20251231.htm"
+        }
+      ]
+    },
+    {
+      "id": "giga-berlin-wasser",
+      "number": 7,
+      "category": "Auto, Arbeit & DE",
+      "isAroundTheCorner": true,
+      "headlineClaim": "«Die Gigafactory saugt Brandenburg das Grundwasser weg und rodet gesunden Wald»",
+      "teaserStat": {
+        "value": "0,30 Mio. m³",
+        "label": "realer Frischwasserverbrauch 2025 – rund 525× weniger als Brandenburgs Braunkohletagebaue"
+      },
+      "verdict": {
+        "tag": "Stark verzerrt",
+        "severity": "distorted",
+        "oneLiner": "Teslas tatsächlicher Wasserverbrauch ist auf einen Bruchteil des vertraglichen Limits gesunken und im Landesvergleich winzig – die regionale Wasserknappheit im Einzugsgebiet bleibt jedoch real."
+      },
+      "narrative": {
+        "whatPeopleSay": "Die Gigafactory in Grünheide gilt in der Umweltdebatte als Inbegriff rücksichtslosen Ressourcenverbrauchs: Das Werk grabe einer ohnehin trockenen Region das Trinkwasser ab und habe dafür ein grosses Stück intakten Brandenburger Wald vernichtet.",
+        "exampleHeadline": "«Dürre-Alarm um Tesla-Fabrik: Wie Musk Brandenburgs Grundwasser und Wald opfert»"
+      },
+      "realityCheck": {
+        "summary": "Gemäss der unabhängig geprüften EMAS-Umwelterklärung (September 2026) und Angaben der Brandenburger Landesregierung sank Teslas Frischwasserverbrauch in Grünheide von 456'953 Kubikmetern (2024) um rund ein Drittel auf 304'734 Kubikmeter im Jahr 2025. Damit schöpfte das Werk weniger als 22 Prozent seiner im Juni 2025 freiwillig von 1,8 auf 1,4 Millionen Kubikmeter reduzierten Vertragsmenge beim Wasserverband Strausberg-Erkner (WSE) aus. Durch eine eigene Aufbereitungsanlage recycelt Tesla seit 2025 sämtliches Prozessabwasser aus der Produktion vor Ort; der Frischwasserbedarf pro Model Y fiel von 2,16 auf 1,51 Kubikmeter – nahezu die Hälfte des europäischen Branchendurchschnitts von 2,84 Kubikmetern (ACEA 2023), wobei 58 Prozent des Frischwassers schlicht auf Sanitärbereiche entfielen. Zum Vergleich: Allein die drei Brandenburger Braunkohletagebaue der LEAG förderten laut BUND/Landesregierung rund 160 Millionen Kubikmeter Grundwasser pro Jahr (über 500-mal mehr), das Kraftwerk Jänschwalde nutzte 45 Millionen, die Müllverbrennung EEW Premnitz 23 Millionen und die Ölraffinerie PCK Schwedt rund 14 Millionen Kubikmeter Oberflächenwasser. Auch beim Wald stimmt das Bild vom zerstörten Urwald nicht: Das seit den 2000er-Jahren als Industriegebiet ausgewiesene Gelände war eine bewirtschaftete Kiefern-Monokultur (Kartonholz-Plantage); als Ausgleich liess Tesla laut Umweltministerium 318 Hektar neuen Mischwald aufforsten und weitere 319 Hektar Kiefernforst zu Mischwald umbauen.",
+        "keyMetrics": [
+          {
+            "value": "304'734 m³",
+            "label": "Realer Frischwasserverbrauch 2025 (−33 % gegenüber 2024; nur 21,8 % des 1,4-Mio.-m³-Limits)",
+            "source": "Tesla EMAS-Umwelterklärung 2026 / dpa-AFX (Sept. 2026)"
+          },
+          {
+            "value": "1,51 m³ / Auto",
+            "label": "Frischwasser pro Model Y 2025 (2024: 2,16 m³; EU-Branchenschnitt ACEA: 2,84 m³)",
+            "source": "Tesla EMAS-Umwelterklärung 2026 / Tagesspiegel (Sept. 2026)"
+          },
+          {
+            "value": "160 Mio. m³",
+            "label": "Jährliche Grundwasserförderung der drei Brandenburger LEAG-Braunkohletagebaue (Jänschwalde, Welzow-Süd, Cottbus-Nord)",
+            "source": "BUND Brandenburg / Landesregierung Brandenburg (2024)"
+          },
+          {
+            "value": "637 ha Mischwald",
+            "label": "Forstrechtliche Kompensation (318 ha Neuaufforstung + 319 ha Waldumbau) für gerodeten Kiefern-Nutzforst",
+            "source": "Brandenburger Umweltministerium / Elektroauto-News (2024)"
+          }
+        ],
+        "visualSpec": {
+          "type": "water_scale_brandenburg",
+          "title": "Wasserverbrauch in Brandenburg: Grössenordnungen im Vergleich",
+          "subtitle": "Jährliche Wassermengen in Millionen Kubikmetern (m³) sowie spezifischer Bedarf pro Fahrzeug",
+          "data": {
+            "unit": "Mio. m³ pro Jahr",
+            "brandenburgComparison": [
+              {
+                "entity": "LEAG Braunkohletagebaue Brandenburg (Grundwasser)",
+                "mioM3": 160.0,
+                "waterType": "Grundwasser (Sümpfung)",
+                "year": "2022"
+              },
+              {
+                "entity": "LEAG Kraftwerk Jänschwalde",
+                "mioM3": 44.9,
+                "waterType": "Oberflächenwasser",
+                "year": "2021"
+              },
+              {
+                "entity": "EEW Premnitz (Müllverbrennung)",
+                "mioM3": 23.0,
+                "waterType": "Oberflächenwasser",
+                "year": "2021"
+              },
+              {
+                "entity": "PCK-Raffinerie Schwedt",
+                "mioM3": 13.6,
+                "waterType": "Oberflächenwasser",
+                "year": "2021"
+              },
+              {
+                "entity": "LEIPA Papierwerke Schwedt",
+                "mioM3": 10.6,
+                "waterType": "Oberflächenwasser",
+                "year": "2021"
+              },
+              {
+                "entity": "Tesla Grünheide (WSE-Vertragslimit ab 2025)",
+                "mioM3": 1.4,
+                "waterType": "Trinkwasser (Vertragsmaximum)",
+                "year": "2025"
+              },
+              {
+                "entity": "Tesla Grünheide (Realverbrauch 2024)",
+                "mioM3": 0.457,
+                "waterType": "Trinkwasser (WSE)",
+                "year": "2024"
+              },
+              {
+                "entity": "Tesla Grünheide (Realverbrauch 2025)",
+                "mioM3": 0.305,
+                "waterType": "Trinkwasser (WSE)",
+                "year": "2025"
+              }
+            ],
+            "waterPerVehicleM3": {
+              "aceaIndustryAvg2023": 2.84,
+              "teslaGruenheide2024": 2.16,
+              "teslaGruenheide2025": 1.51
+            },
+            "forestBalanceHectares": {
+              "clearedPineMonocultureStage1": 173,
+              "reforestedMixedForest": 318,
+              "upgradedToMixedForest": 319
+            }
+          }
+        }
+      },
+      "missingContext": {
+        "points": [
+          {
+            "title": "Unterschiedliche Wasserquellen fair auseinanderhalten",
+            "detail": "Für einen redlichen Vergleich gehört zur Wahrheit, dass PCK Schwedt und das Kraftwerk Jänschwalde Oberflächenwasser (Oder bzw. Spree) entnehmen und die LEAG in der Lausitz bergbauliches Sümpfungswasser fördert, während Tesla aufbereitetes Trinkwasser aus dem regional knappen Netz des WSE bezieht. Dennoch zeigt der Vergleich die gewaltige mediale Asymmetrie: Über 0,3 Mio. m³ bei Tesla wird ungleich intensiver gestritten als über mehr als 150 Mio. m³ im Braunkohlerevier derselben trockenen Region."
+          },
+          {
+            "title": "Prozesswasser-Kreislauf und EMAS-Prüfung",
+            "detail": "Weil Tesla die gesamte Produktionsabwassermenge vor Ort aufbereitet, ging die eingeleitete Abwassermenge von 352'808 m³ (2024) auf 204'880 m³ (2025) zurück; ins öffentliche Netz gelangen im Wesentlichen noch Sanitär- und Kantinenabwässer. Das Werk ist seit 2025 nach dem strengen EU-Umweltmanagementsystem EMAS zertifiziert, dessen Kennzahlen von unabhängigen Gutachtern geprüft werden."
+          },
+          {
+            "title": "Industriegebiet seit den 2000er-Jahren – kein gewachsener Naturwald",
+            "detail": "Auf exakt demselben 300-Hektar-Areal wollte bereits BMW Anfang der 2000er-Jahre ein Autowerk errichten, entschied sich dann aber für Leipzig – weshalb ein gültiger Bebauungsplan existierte. Die dort gepflanzte Nachkriegs-Kiefernmonokultur diente der Papier- und Kartonholzgewinnung und wies laut Umweltbericht nur mittlere ökologische Vielfalt auf; die im Gegenzug gepflanzten rund drei Millionen Bäume schaffen langfristig deutlich artenreichere Mischwälder."
+          }
+        ],
+        "counterfactual": {
+          "question": "Wäre Brandenburgs Grundwasserproblem ohne die Gigafactory gelöst?",
+          "answer": "Nein. Brandenburgs struktureller Wasserstress entsteht durch geringe Niederschläge (~500 Liter/m² jährlich), sandige Böden, den Klimawandel, den jahrzehntelangen Braunkohletagebau (über 58 Mrd. m³ Grundwasser seit dem 19. Jahrhundert) sowie das Bevölkerungswachstum im Berliner Umland. Ein Wegfall von 0,3 Mio. m³ Jahresverbrauch würde die landesweite Wasserbilanz kaum messbar verändern."
+        }
+      },
+      "soberVerdict": {
+        "whatIsFalseOrDistorted": "Die Vorstellung, Tesla lege Brandenburg trocken und habe gesunden Naturwald vernichtet, hält den Messdaten nicht stand: Der reale Frischwasserverbrauch lag 2025 bei 0,305 Mio. m³ (1,51 m³ pro Auto, deutlich unter dem EU-Branchenschnitt), und die Rodung betraf eine als Industriegebiet ausgewiesene Kiefern-Nutzplantage mit mehrfacher Mischwald-Kompensation.",
+        "legitimateCriticism": "Die Standortwahl bleibt aus hydrologischer Sicht sensibel: Brandenburg verzeichnet real sinkende Grundwasserpegel, der lokale Versorger WSE stand zeitweise an Kapazitätsgrenzen (samt Diskussionen über 105-Liter-Tageskontingente für Neukunden), und Teile der Fabrik liegen in einer Trinkwasserschutzgebietszone III. Zudem kam es 2024 zu Konflikten über erhöhte Phosphor- und Stickstoffkonzentrationen im Abwasser (2025 vertraglich gelöst) sowie laut Prüfbericht 2026 zu acht kleineren Betriebsstörungen binnen anderthalb Jahren – auch wenn keine davon das Grundwasser belastete. Neu gepflanzte Mischwälder benötigen zudem 15 bis 20 Jahre, bis sie ökologisch ausgereift sind."
+      },
+      "sources": [
+        {
+          "name": "Deutsche Börse / dpa-AFX – Tesla EMAS-Umweltbericht (Sept. 2026)",
+          "detail": "Belegt den Rückgang des Frischwasserverbrauchs von 456'953 m³ (2024) auf 304'734 m³ (2025), 1,51 m³ pro Model Y vs. 2,84 m³ ACEA-Schnitt und 100 % Prozesswasser-Recycling.",
+          "url": "https://live.deutsche-boerse.com/nachrichten/Tesla-senkt-Wasserverbrauch-in-Gruenheide-erneut-f78ff95c-1c87-42c3-9fa3-d451fa8f17e9"
+        },
+        {
+          "name": "Tagesspiegel – EU-Umweltzertifikat EMAS Grünheide (Sept. 2026)",
+          "detail": "Bestätigt EMAS-Rezertifizierung, Wasserkennzahlen und Produktionspläne am Standort.",
+          "url": "https://www.tagesspiegel.de/potsdam/brandenburg/weniger-wasser-mehr-solarstrom-vier-bienenvolker-tesla-fabrik-grunheide-erhalt-erneut-euumweltzertifikat-16002822.html"
+        },
+        {
+          "name": "BUND Brandenburg – Wasser und Wasserverbrauch in Zahlen (Aug. 2024)",
+          "detail": "Belegt behördliche Vergleichszahlen: 160 Mio. m³ Grundwasser in drei Brandenburger LEAG-Tagebauen, 45 Mio. m³ Kraftwerk Jänschwalde, 23 Mio. m³ EEW Premnitz, 14 Mio. m³ PCK Schwedt.",
+          "url": "https://www.bund-brandenburg.de/service/meldungen/detail/news/wasser-und-wasserverbrauch-in-zahlen/"
+        },
+        {
+          "name": "MWAE Brandenburg / LBST – H2O-Studie Brandenburg (Mai 2024)",
+          "detail": "Belegt durchschnittlich rund 158 Mio. m³/Jahr Sümpfungswasser der LEAG in der Lausitz.",
+          "url": "https://lbst.de/wp-content/uploads/2024/05/Bericht_H2O-Studie_Brandenburg_2024-05-10.pdf"
+        },
+        {
+          "name": "taz – Neuer Tesla-Wald in Brandenburg (2022) & Elektroauto-News (Aug. 2024)",
+          "detail": "Belegt Rodungsfläche (173 ha Kiefernforst), Aufforstung (318 ha Neuwald + 319 ha Mischwald-Umbau laut Umweltministerium) sowie Trockenstress-Herausforderungen.",
+          "url": "https://www.elektroauto-news.net/news/forst-wald-gruenheide-tesla-protest"
+        },
+        {
+          "name": "Tagesspiegel – Prüfbericht Grundwasser & Betriebsstörungen (Juli 2026)",
+          "detail": "Belegt die kritische Einordnung zu acht dokumentierten Betriebsstörungen 2025/2026 ohne Grundwasserverunreinigung im Wasserschutzgebiet.",
+          "url": "https://www.tagesspiegel.de/potsdam/brandenburg/neuer-prufbericht-zum-grundwasser-acht-betriebsstorungen-in-brandenburger-tesla-fabrik-in-eineinhalb-jahren-15836003.html"
+        }
+      ]
+    },
+    {
+      "id": "batterien-kobalt",
+      "number": 8,
+      "category": "Auto, Arbeit & DE",
+      "isAroundTheCorner": true,
+      "headlineClaim": "«E-Auto-Batterien sind noch schlimmer fürs Klima als Verbrenner – und voller Kinderarbeit-Kobalt»",
+      "teaserStat": {
+        "value": "−73 % CO₂",
+        "label": "weniger Lebenszyklus-Emissionen von E-Autos im EU-Mix vs. Benziner (ICCT 2025)"
+      },
+      "verdict": {
+        "tag": "Faktenwidrig",
+        "severity": "myth",
+        "oneLiner": "Über den gesamten Lebenszyklus stossen E-Autos in Europa 40 bis 73 Prozent weniger CO₂ aus als Verbrenner, und mehr als die Hälfte aller neuen E-Auto-Akkus kommt inzwischen ganz ohne Kobalt aus."
+      },
+      "narrative": {
+        "whatPeopleSay": "Elektroautos hätten wegen der energieintensiven Batterieproduktion einen so riesigen «CO₂-Rucksack», dass sie erst nach hunderttausenden Kilometern oder gar nie sauberer seien als moderne Diesel und Benziner. Zudem würden ihre Akkus massenhaft unter Kinderarbeit abgebautes Kobalt verschlingen und nach wenigen Jahren als Sondermüll enden.",
+        "exampleHeadline": "«Die dreckige Wahrheit über E-Auto-Akkus: Kinderarbeit für Kobalt und Klimaschwindel ab Werk»"
+      },
+      "realityCheck": {
+        "summary": "Die umfassende EU-Lebenszyklusanalyse des International Council on Clean Transportation (ICCT, Juli 2025) kommt zu einem eindeutigen Befund: Ein heute in Europa verkauftes Elektroauto verursacht über Herstellung, Betrieb und Recycling hinweg rund 63 Gramm CO₂-Äquivalente pro Kilometer – 73 Prozent weniger als ein vergleichbarer Benziner (235 g/km) oder Diesel (234 g/km); mit reinem Ökostrom steigt der Vorteil auf 78 Prozent (52 g/km). Der rund 40 Prozent höhere Herstellungs-«Rucksack» ist im EU-Strommix bereits nach etwa 17'000 Kilometern ausgeglichen; selbst im kohlelastigeren deutschen Mix (2025: ~55 % Erneuerbare) amortisiert er sich typischerweise nach 25'000 bis 40'000 Kilometern, und das Fraunhofer ISI (Policy Brief Mai 2025, Auswertung von über 70 Studien) bestätigt eine Lebenszyklus-Einsparung von 40 bis 50 Prozent für Deutschland. Auch der Kobalt-Vorwurf ist technologisch überholt: Laut IEA Global EV Outlook 2026 machten kobalt- und nickelfreie LFP-Batterien (0 % Kobalt, 0 % Nickel) im Jahr 2025 bereits über 55 Prozent aller weltweit verbauten E-Auto-Batterien aus – Tesla rüstete schon früh rund die Hälfte seiner Fahrzeuge (Standard-Range-Modelle sowie Megapack-Speicher) auf LFP um. Gleichzeitig zeigen Flottendaten (Tesla Impact Reports & Aviloo), dass Akkus nach 320'000 Kilometern noch rund 80 bis 88 Prozent Kapazität besitzen und Unternehmen wie Redwood Materials über 95 Prozent der kritischen Metalle recyceln.",
+        "keyMetrics": [
+          {
+            "value": "63 vs. 235 g/km",
+            "label": "Lebenszyklus-CO₂e in der EU: E-Auto (−73 %) vs. Benziner (Break-even nach ~17'000 km im EU-Mix)",
+            "source": "ICCT EU Life-Cycle Assessment Update (Juli 2025)"
+          },
+          {
+            "value": ">55 % LFP",
+            "label": "Weltweiter Anteil kobalt- und nickelfreier LFP-Batterien an allen 2025 verbauten E-Auto-Akkus (0 % Kobalt)",
+            "source": "IEA Global EV Outlook (2026)"
+          },
+          {
+            "value": "80–88 %",
+            "label": "Verbleibende Batteriekapazität bei Tesla nach 200'000 Meilen (~320'000 km; Aviloo 150'000 km: ~89–90 %)",
+            "source": "Tesla Impact Reports (2023–2025) & Aviloo (2026)"
+          },
+          {
+            "value": ">95 %",
+            "label": "Rückgewinnungsquote von Lithium, Nickel, Kobalt & Kupfer bei Redwood Materials (EU-Ziel ab 2031: 95 % Co/Ni/Cu)",
+            "source": "Redwood Materials (2025) & EU-Batterieverordnung 2023/1542"
+          }
+        ],
+        "visualSpec": {
+          "type": "ev_lifecycle_breakeven",
+          "title": "Lebenszyklus-CO₂ nach Antrieb & Amortisation des Batterie-Rucksacks",
+          "subtitle": "ICCT-Daten 2025 (g CO₂e/km über 240'000 km) und Rohstoff-Realität",
+          "data": {
+            "unit": "g CO₂e pro km (Lebenszyklus EU)",
+            "powertrains": [
+              {
+                "label": "Benziner (E10-Mix)",
+                "gCo2ePerKm": 235,
+                "lifetimeTonnes240k": 56.4
+              },
+              {
+                "label": "Diesel",
+                "gCo2ePerKm": 234,
+                "lifetimeTonnes240k": 56.2
+              },
+              {
+                "label": "Vollhybrid (HEV)",
+                "gCo2ePerKm": 188,
+                "lifetimeTonnes240k": 45.1
+              },
+              {
+                "label": "Plug-in-Hybrid (PHEV)",
+                "gCo2ePerKm": 163,
+                "lifetimeTonnes240k": 39.1
+              },
+              {
+                "label": "E-Auto (EU-Strommix 2025–2044)",
+                "gCo2ePerKm": 63,
+                "lifetimeTonnes240k": 15.1
+              },
+              {
+                "label": "E-Auto (100 % Ökostrom)",
+                "gCo2ePerKm": 52,
+                "lifetimeTonnes240k": 12.5
+              }
+            ],
+            "breakevenKm": {
+              "euAverageMix": 17000,
+              "germanyCurrentMixApprox": 28000,
+              "germanyRangeKm": [25000, 40000],
+              "germanyLabel": "Richtwert ~28'000 km (Spanne ~25'000–40'000 km im deutschen Strommix)",
+              "fraunhoferDeSavingsPctRange": [40, 50]
+            },
+            "batteryAndCobaltMetrics": {
+              "globalEvLfpShare2025Pct": 55,
+              "lfpCobaltPct": 0,
+              "lfpNickelPct": 0,
+              "redwoodRecoveryPct": 95,
+              "euTargetCobaltNickel2031Pct": 95,
+              "euTargetLithium2031Pct": 80
+            }
+          }
+        }
+      },
+      "missingContext": {
+        "points": [
+          {
+            "title": "Kobalt in Ölraffinerien, Smartphones und Verbrenner-Teilen",
+            "detail": "In der selektiven Empörung über E-Auto-Akkus wird fast immer ausgeblendet, dass Kobalt seit Jahrzehnten unverzichtbar für Verbrenner ist: Kobalt-Molybdän-Katalysatoren (über 38–41 % Marktanteil bei Hydrodesulfurierungs-Katalysatoren) dienen in Erdölraffinerien zur Entschwefelung von Benzin und Diesel. Ausserdem stecken kobalthaltige Kathoden in praktisch jedem Smartphone und Laptop sowie Kobaltlegierungen in Flugzeugturbinen – mit dem Unterschied, dass ein E-Auto-Akku am Lebensende recycelt wird, während fossiler Kraftstoff einmalig verbrannt ist."
+          },
+          {
+            "title": "Warum das Märchen von «160'000 km Break-even» nicht stirbt",
+            "detail": "Der weit verbreitete Mythos stützt sich noch immer auf eine vielfach verzerrt zitierte schwedische Literaturstudie von 2017, die bis zu 150–200 kg CO₂ pro Kilowattstunde Zellkapazität ansetzte (und 2019 von denselben Autoren deutlich nach unten korrigiert wurde). Moderne Grossserien-Fabriken und grünere Stromnetze haben diesen Wert massiv gesenkt: Das ICCT rechnet 2025 mit 60 kg CO₂e/kWh in Europa bis 80 kg in China (EU-gewichtet 72,8 kg/kWh)."
+          },
+          {
+            "title": "Vom «Sondermüll» zur verpflichtenden Kreislaufwirtschaft",
+            "detail": "E-Auto-Batterien landen nicht auf Deponien, sondern sind hochkonzentrierte Rohstofflager. Neben Pionieren wie Redwood Materials (über 20 GWh recycelte Batterien pro Jahr) schafft die EU-Batterieverordnung (EU 2023/1542) harte Fakten: Bis Ende 2027 müssen 90 Prozent (bis 2031: 95 Prozent) von Kobalt, Nickel und Kupfer sowie 50 Prozent (2031: 80 Prozent) des Lithiums zurückgewonnen werden. Laut Fraunhofer ISI (2025) könnte Recycling bis 2035 bis zu 30 Prozent des globalen Rohstoffbedarfs für neue Zellen decken."
+          }
+        ],
+        "counterfactual": {
+          "question": "Was geschähe klimapolitisch und rohstoffseitig, wenn man beim Verbrenner bliebe?",
+          "answer": "Ein durchschnittlicher Mittelklasse-Verbrenner verbrennt über sein Leben rund 17'000 Liter Kraftstoff und emittiert laut ICCT rund 56 Tonnen CO₂e – ein Verlustgeschäft für Klima und Ressourcen, das sich nie recyceln lässt. Zugleich bleibt der Rohöl- und Raffineriebedarf samt Entschwefelungs-Katalysatoren und Ölförderschäden dauerhaft bestehen, statt durch einmalig geförderte, zirkulär wiederverwertbare Batteriemetalle abgelöst zu werden."
+        }
+      },
+      "soberVerdict": {
+        "whatIsFalseOrDistorted": "Die Behauptung, E-Autos seien über ihren Lebenszyklus klimaschädlicher als Verbrenner oder zwangsläufig auf Kinderarbeit-Kobalt angewiesen, ist faktisch widerlegt. Alle grossen unabhängigen Ökobilanzen (ICCT 2025, Fraunhofer ISI 2025, UBA) belegen klare CO₂-Vorteile von 40 bis 73 Prozent, während kobaltfreie LFP-Zellen bereits den Weltmarkt anführen.",
+        "legitimateCriticism": "Die Rohstoff-Lieferketten für Batterien bleiben dennoch eine ernstzunehmende ökologische und menschenrechtliche Baustelle: In der Demokratischen Republik Kongo existieren im unregulierten Kleinbergbau weiterhin prekäre Bedingungen und Kinderarbeit; in Indonesien führt der rapide Nickelabbau mit kohlebetriebener Verhüttung zu Entwaldung und hohen Emissionen; im südamerikanischen Lithium-Dreieck verschärft die Sole-Förderung lokale Wasserkonflikte. Zudem dominiert China über 80 Prozent der globalen Raffinierungs- und Zellkapazitäten – weshalb verbindliche Lieferketten-Prüfungen wie der ab 2027 vorgeschriebene EU-Batteriepass und der rasche Ausbau europäischer Recycling-Infrastruktur zentral bleiben."
+      },
+      "sources": [
+        {
+          "name": "ICCT – Life-Cycle GHG Emissions from Passenger Cars in the EU (Juli 2025)",
+          "detail": "Belegt 73 % geringere Lebenszyklus-Emissionen von BEVs im EU-Mix (63 vs. 235 g CO₂e/km), 78 % mit Ökostrom und Break-even nach ~17'000 km.",
+          "url": "https://theicct.org/publication/electric-cars-life-cycle-analysis-emissions-europe-jul25/"
+        },
+        {
+          "name": "Fraunhofer ISI – Policy Brief Batterien für Elektroautos Update (Mai 2025)",
+          "detail": "Belegt 40–50 % CO₂-Einsparung im deutschen Strommix (Meta-Auswertung von >70 Studien) sowie bis zu 30 % Recycling-Deckung bis 2035.",
+          "url": "https://www.isi.fraunhofer.de/de/presse/2025/presseinfo-07-policy_brief_batterien_elektroautos_update_faktencheck_handlungsbedarf.html"
+        },
+        {
+          "name": "IEA – Global EV Outlook 2026: Electric vehicle batteries (Mai 2026)",
+          "detail": "Belegt über 55 % weltweiten LFP-Anteil (0 % Kobalt, 0 % Nickel) an allen 2025 verbauten E-Auto-Batterien sowie Chinas Anteil von über 80 % an der globalen Zellproduktion.",
+          "url": "https://www.iea.org/reports/global-ev-outlook-2026/electric-vehicle-batteries"
+        },
+        {
+          "name": "Tesla Impact Reports (2023–2025)",
+          "detail": "Belegt Flottendaten zur Batteriedegradation nach 200'000 Meilen (~320'000 km: 80–88 % Kapazitätserhalt je nach Modell/Jahrgang) und LFP-Umstellung.",
+          "url": "https://www.tesla.com/ns_videos/2023-tesla-impact-report-highlights.pdf"
+        },
+        {
+          "name": "Redwood Materials – Critical Materials Recycling (2025)",
+          "detail": "Belegt >95 % Rückgewinnung von Lithium, Nickel, Kobalt und Kupfer bei über 20 GWh Recyclingvolumen jährlich.",
+          "url": "https://www.redwoodmaterials.com/materials/"
+        },
+        {
+          "name": "Cobalt Institute – Cobalt Market Report 2024 (Mai 2025)",
+          "detail": "Belegt LFP-Marktwachstum, verantwortungsvolle Lieferketten-Audits (82 % RMI-geprüft) und industrielle Kobalt-Anwendungen.",
+          "url": "https://www.cobaltinstitute.org/wp-content/uploads/2025/05/Cobalt-Market-Report-2024.pdf"
+        },
+        {
+          "name": "EU-Batterieverordnung (EU 2023/1542) – Überblick Recyclingziele (2026)",
+          "detail": "Belegt verbindliche Rückgewinnungsquoten (90 % Co/Ni/Cu bis 2027, 95 % bis 2031; 50 % bzw. 80 % Lithium) und den EU-Batteriepass ab 2027.",
+          "url": "https://www.provenant.com/insights/articles/guide-to-the-eu-battery-regulation-and-the-battery-passport"
+        }
+      ]
+    }
+  ]
+}
