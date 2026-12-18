@@ -1,0 +1,203 @@
+/* Musk: Mythos & Fakten — Redaktionelles Design System
+ * Eigenständige Dark- & Light-Theme-Tokens (standardmässig Dark oder Systempräferenz, umschaltbar via html.light / html.dark).
+ */
+
+:root,
+html.dark {
+  color-scheme: dark;
+  --background: #0b0d12;
+  --content: #141720;
+  --card: #12151d;
+  --sidebar: #0f1219;
+  --border: #252a36;
+  --card-border: #282e3c;
+  --foreground: #f3f5f9;
+  --muted-foreground: #9ca4b4;
+  --placeholder: #6b7280;
+  --primary: #3b82f6;
+  --primary-foreground: #ffffff;
+  --secondary: #1e2330;
+  --secondary-foreground: #e5e7eb;
+  --accent: #2563eb;
+  --link: #60a5fa;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --error: #ef4444;
+  --chart-1: #3b82f6;
+  --chart-2: #22c55e;
+  --chart-3: #f59e0b;
+  --chart-4: #a855f7;
+  --chart-5: #ec4899;
+  --chart-6: #06b6d4;
+}
+
+html.light {
+  color-scheme: light;
+  --background: #f8fafc;
+  --content: #f1f5f9;
+  --card: #ffffff;
+  --sidebar: #f1f5f9;
+  --border: #e2e8f0;
+  --card-border: #dbe3ee;
+  --foreground: #0f172a;
+  --muted-foreground: #475569;
+  --placeholder: #94a3b8;
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+  --secondary: #e2e8f0;
+  --secondary-foreground: #1e293b;
+  --accent: #1d4ed8;
+  --link: #1d4ed8;
+  --success: #16a34a;
+  --warning: #d97706;
+  --error: #dc2626;
+  --chart-1: #2563eb;
+  --chart-2: #16a34a;
+  --chart-3: #d97706;
+  --chart-4: #9333ea;
+  --chart-5: #db2777;
+  --chart-6: #0891b2;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background-color: var(--background);
+  color: var(--foreground);
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 0;
+  padding: 0;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.pill-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.pill-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* Ruhige semantische Einstufungs-Badges (Dark & Light) */
+.badge-myth {
+  color: var(--error);
+  background-color: color-mix(in srgb, var(--error) 12%, transparent);
+  border-color: color-mix(in srgb, var(--error) 30%, var(--border));
+}
+.badge-distorted {
+  color: var(--warning);
+  background-color: color-mix(in srgb, var(--warning) 12%, transparent);
+  border-color: color-mix(in srgb, var(--warning) 30%, var(--border));
+}
+.badge-context {
+  color: var(--primary);
+  background-color: color-mix(in srgb, var(--primary) 12%, transparent);
+  border-color: color-mix(in srgb, var(--primary) 30%, var(--border));
+}
+.badge-debate {
+  color: var(--chart-6);
+  background-color: color-mix(in srgb, var(--chart-6) 13%, transparent);
+  border-color: color-mix(in srgb, var(--chart-6) 32%, var(--border));
+}
+
+.dot-myth { background-color: var(--error); }
+.dot-distorted { background-color: var(--warning); }
+.dot-context { background-color: var(--primary); }
+.dot-debate { background-color: var(--chart-6); }
+
+.filter-pill {
+  background-color: transparent;
+  color: var(--muted-foreground);
+  border: 1px solid var(--border);
+  transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+.filter-pill:hover {
+  color: var(--foreground);
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+}
+.filter-pill.is-active {
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  border-color: var(--primary);
+}
+
+.verdict-chip {
+  transition: background-color 140ms ease, border-color 140ms ease, opacity 140ms ease;
+}
+.verdict-chip.is-dimmed {
+  opacity: 0.48;
+}
+.verdict-chip.is-selected {
+  box-shadow: 0 0 0 1px currentColor;
+}
+
+.entry-card {
+  background-color: var(--card);
+  border: 1px solid var(--card-border);
+  transition: border-color 160ms ease;
+}
+.entry-card:hover {
+  border-color: color-mix(in srgb, var(--primary) 32%, var(--card-border));
+}
+
+.facts-rail {
+  border-left: 2px solid color-mix(in srgb, var(--primary) 42%, var(--border));
+}
+
+.source-chip {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  color: var(--foreground);
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+.source-chip:hover {
+  border-color: var(--link);
+  background-color: color-mix(in srgb, var(--link) 7%, var(--card));
+}
+
+.inline-source {
+  color: var(--link);
+  background-color: color-mix(in srgb, var(--link) 9%, transparent);
+  border: 1px solid color-mix(in srgb, var(--link) 22%, transparent);
+  transition: background-color 140ms ease, border-color 140ms ease;
+}
+.inline-source:hover {
+  background-color: color-mix(in srgb, var(--link) 16%, transparent);
+  border-color: color-mix(in srgb, var(--link) 45%, transparent);
+}
+
+.sticky-bar {
+  background-color: color-mix(in srgb, var(--background) 92%, transparent);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.critique-box {
+  background-color: color-mix(in srgb, var(--content) 65%, var(--card));
+  border: 1px solid var(--border);
+}
+
+.sources-footer {
+  background-color: color-mix(in srgb, var(--content) 42%, var(--card));
+  border-top: 1px solid var(--border);
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
