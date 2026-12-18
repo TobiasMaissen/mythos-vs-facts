@@ -78,7 +78,11 @@ def build() -> None:
   <header class="border-b border-[var(--border)] bg-[var(--background)]">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 pt-7 pb-6">
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-medium tracking-wide uppercase text-[var(--muted-foreground)] mb-2.5">
-        <span>Faktencheck · Stand {as_of}</span>
+        <div class="flex items-center gap-3">
+          <a href="./kosmos/" class="inline-flex items-center gap-1 text-[var(--link)] hover:underline normal-case tracking-normal font-semibold">← Kosmos</a>
+          <span aria-hidden="true">·</span>
+          <span>Faktencheck · Stand {as_of}</span>
+        </div>
         <div class="flex items-center gap-3">
           <span class="tabular-nums">{len(items)} Alltagsbehauptungen · {total_sources} geprüfte Quellen</span>
           <button
