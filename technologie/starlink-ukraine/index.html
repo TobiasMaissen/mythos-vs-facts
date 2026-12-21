@@ -1,0 +1,1932 @@
+<!DOCTYPE html>
+<html lang="de-CH">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>#09 Starlink &amp; Ukraine — 5 Fakten im 3D-Orbitalblick</title>
+  <meta name="description" content="Hat Elon Musk der Ukraine Starlink gegeben und wieder weggenommen? Die 5 wichtigsten Fakten von 2022 bis Dezember 2026 im interaktiven 3D-Orbitalblick mit Primärquellen." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23020408'/%3E%3Ccircle cx='16' cy='16' r='5' fill='none' stroke='%2356c8ff' stroke-width='2'/%3E%3Cellipse cx='16' cy='16' rx='12' ry='4.5' transform='rotate(-24 16 16)' fill='none' stroke='%23f2bf5e' stroke-opacity='0.8' stroke-width='1.5'/%3E%3C/svg%3E" />
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #020408;
+      color: #f4f7fb;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    #webgl-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      cursor: grab;
+    }
+    #webgl-container.is-dragging { cursor: grabbing; }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .cinema-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background:
+        radial-gradient(110% 100% at 66% 52%, transparent 42%, rgba(2, 4, 8, 0.72) 100%),
+        linear-gradient(90deg, rgba(2, 4, 8, 0.86) 0%, rgba(2, 4, 8, 0.44) 33%, transparent 54%),
+        linear-gradient(180deg, rgba(2, 4, 8, 0.52) 0%, transparent 14%, transparent 85%, rgba(2, 4, 8, 0.76) 100%);
+    }
+
+    /* 3D-projizierte Karten- & Orbit-Labels */
+    #space-labels {
+      position: fixed;
+      inset: 0;
+      z-index: 9;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .map-tag {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform: translate3d(-999px, -999px, 0);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      text-shadow: 0 2px 12px rgba(2, 4, 8, 0.96), 0 0 6px rgba(2, 4, 8, 0.85);
+      transition: opacity 360ms ease;
+      opacity: 0;
+    }
+    .map-tag.is-visible { opacity: 1; }
+    .map-tag.is-region { color: rgba(224, 240, 255, 0.88); font-size: 11px; }
+    .map-tag.is-muted { color: rgba(154, 178, 206, 0.62); font-size: 10px; }
+    .map-tag.is-sea { color: rgba(126, 158, 196, 0.55); font-size: 10px; font-style: italic; letter-spacing: 0.18em; }
+    .map-tag.is-city {
+      color: rgba(240, 248, 255, 0.92);
+      font-size: 10px;
+      letter-spacing: 0.09em;
+      padding-left: 9px;
+    }
+    .map-tag.is-city::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 50%;
+      width: 4px;
+      height: 4px;
+      margin-top: -2px;
+      border-radius: 50%;
+      background: #8ad8ff;
+      box-shadow: 0 0 8px rgba(94, 203, 255, 0.85);
+    }
+
+    .orbit-pill {
+      position: absolute;
+      left: 0;
+      top: 0;
+      transform: translate3d(-999px, -999px, 0);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      transition: opacity 380ms ease;
+      opacity: 0;
+    }
+    .orbit-pill.is-visible { opacity: 1; }
+    .orbit-pill.is-cyan {
+      color: #c2eeff;
+      border: 1px solid rgba(94, 203, 255, 0.45);
+      background: rgba(6, 20, 34, 0.76);
+      box-shadow: 0 0 18px rgba(94, 203, 255, 0.18);
+    }
+    .orbit-pill.is-gold {
+      color: #fde3a8;
+      border: 1px solid rgba(242, 191, 94, 0.55);
+      background: rgba(34, 24, 8, 0.8);
+      box-shadow: 0 0 18px rgba(242, 191, 94, 0.2);
+    }
+    .orbit-pill.is-crimson {
+      color: #ffc2b0;
+      border: 1px solid rgba(255, 108, 82, 0.56);
+      background: rgba(40, 11, 10, 0.82);
+      box-shadow: 0 0 18px rgba(255, 100, 74, 0.22);
+    }
+    .orbit-pill.is-amber {
+      color: #ffdc9c;
+      border: 1px solid rgba(255, 178, 72, 0.58);
+      background: rgba(40, 22, 6, 0.84);
+      box-shadow: 0 0 18px rgba(255, 168, 60, 0.24);
+    }
+
+    /* Ruhige Top-Navigation */
+    .top-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 26px;
+      pointer-events: none;
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      pointer-events: auto;
+      font-size: 13px;
+      color: rgba(214, 226, 242, 0.78);
+    }
+
+    .nav-link {
+      color: rgba(226, 236, 248, 0.86);
+      text-decoration: none;
+      font-weight: 500;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(6, 12, 22, 0.58);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: border-color 180ms ease, color 180ms ease, background-color 180ms ease;
+    }
+    .nav-link:hover {
+      border-color: rgba(124, 198, 255, 0.5);
+      color: #ffffff;
+      background: rgba(12, 24, 42, 0.78);
+    }
+    .nav-sep { color: rgba(160, 180, 206, 0.42); }
+    .nav-current {
+      color: rgba(176, 198, 224, 0.74);
+      font-weight: 500;
+    }
+
+    .top-status {
+      pointer-events: auto;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      background: rgba(6, 12, 22, 0.6);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      font-size: 11.5px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: rgba(196, 214, 236, 0.84);
+      font-variant-numeric: tabular-nums;
+    }
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #5ecbff;
+      box-shadow: 0 0 10px #5ecbff;
+    }
+
+    /* Linker Editorial-Bereich: Vertikale 01–05-Leiste + Ruhige Fakten-Karte (Hybrid B + A) */
+    .story-shell {
+      position: fixed;
+      left: 24px;
+      top: 62px;
+      bottom: 18px;
+      z-index: 16;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      pointer-events: none;
+    }
+
+    .step-rail {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+      padding: 10px 4px;
+    }
+
+    .rail-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: rgba(164, 184, 208, 0.52);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      font-variant-numeric: tabular-nums;
+      padding: 4px 6px;
+      transition: color 200ms ease, transform 200ms ease;
+    }
+    .rail-btn:hover { color: rgba(232, 244, 255, 0.92); }
+    .rail-btn.is-active { color: #7cd4ff; }
+    .rail-btn.is-active[data-accent="crimson"] { color: #ff9c82; }
+    .rail-btn.is-active[data-accent="gold"] { color: #f6cf7c; }
+    .rail-btn.is-active[data-accent="amber"] { color: #ffc56b; }
+
+    .rail-line {
+      width: 1.5px;
+      height: 22px;
+      border-radius: 2px;
+      background: rgba(160, 184, 212, 0.18);
+      transition: background-color 240ms ease, box-shadow 240ms ease;
+    }
+    .rail-btn.is-active + .rail-line,
+    .rail-line.is-lit {
+      background: rgba(94, 203, 255, 0.62);
+      box-shadow: 0 0 8px rgba(94, 203, 255, 0.35);
+    }
+
+    /* Hauptkarte im Schweizer Editorial Dark-Glass Stil */
+    .story-card {
+      pointer-events: auto;
+      width: 438px;
+      max-height: calc(100vh - 82px);
+      overflow-y: auto;
+      padding: 17px 20px 16px;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(5, 10, 18, 0.8);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.64), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      scrollbar-width: thin;
+      scrollbar-color: rgba(140, 175, 210, 0.25) transparent;
+    }
+
+    .claim-box {
+      padding-bottom: 11px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .claim-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .verdict-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #ffd3a8;
+      border: 1px solid rgba(245, 158, 86, 0.42);
+      background: rgba(245, 140, 60, 0.14);
+    }
+
+    .kicker-meta {
+      font-size: 10.5px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(154, 180, 210, 0.64);
+    }
+
+    .claim-title {
+      font-size: 15.5px;
+      font-weight: 600;
+      line-height: 1.28;
+      letter-spacing: -0.015em;
+      color: #f6f9fd;
+    }
+
+    .claim-answer {
+      margin-top: 5px;
+      font-size: 12.4px;
+      line-height: 1.44;
+      color: rgba(196, 218, 240, 0.86);
+    }
+    .claim-answer strong { color: #84daff; font-weight: 600; }
+
+    .chapter-stage {
+      padding: 12px 0 11px;
+      min-height: 0;
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+    .chapter-stage.is-switching {
+      opacity: 0.25;
+      transform: translateY(4px);
+    }
+
+    .chapter-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .chapter-kicker.is-cyan { color: #7cd4ff; }
+    .chapter-kicker.is-crimson { color: #ff9c82; }
+    .chapter-kicker.is-gold { color: #f6cf7c; }
+    .chapter-kicker.is-amber { color: #ffc56b; }
+
+    .chapter-title {
+      font-size: 19.5px;
+      font-weight: 650;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      margin-bottom: 8px;
+    }
+
+    .chapter-body {
+      font-size: 13.2px;
+      line-height: 1.5;
+      color: rgba(214, 226, 240, 0.88);
+    }
+    .chapter-body p + p { margin-top: 6px; }
+    .chapter-body strong { color: #ffffff; font-weight: 600; }
+
+    .myth-callout {
+      margin-top: 8px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border-left: 2px solid rgba(255, 128, 98, 0.72);
+      background: rgba(255, 108, 80, 0.08);
+      font-size: 12px;
+      line-height: 1.42;
+      color: rgba(255, 222, 212, 0.9);
+    }
+    .myth-callout strong { color: #ffb39c; }
+
+    .metrics-row {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .metric-box {
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .metric-val {
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      font-variant-numeric: tabular-nums;
+      color: #84daff;
+    }
+    .metric-val.is-crimson { color: #ff9c82; }
+    .metric-val.is-gold { color: #f6cf7c; }
+    .metric-val.is-amber { color: #ffc56b; }
+    .metric-lbl {
+      margin-top: 2px;
+      font-size: 10.8px;
+      line-height: 1.3;
+      color: rgba(176, 196, 220, 0.78);
+    }
+
+    .legend-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px 12px;
+      padding: 9px 0;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 10.8px;
+      color: rgba(190, 208, 228, 0.8);
+    }
+    .legend-item { display: inline-flex; align-items: center; gap: 6px; }
+    .legend-dot { width: 7px; height: 7px; border-radius: 50%; }
+    .legend-dot.is-cyan { background: #5ecbff; box-shadow: 0 0 8px rgba(94, 203, 255, 0.7); }
+    .legend-dot.is-gold { background: #f2bf5e; box-shadow: 0 0 8px rgba(242, 191, 94, 0.7); }
+    .legend-dot.is-crimson { background: #ff7357; box-shadow: 0 0 8px rgba(255, 115, 87, 0.7); }
+    .legend-dot.is-dead { background: rgba(145, 155, 168, 0.55); border: 1px solid rgba(255, 115, 87, 0.55); }
+
+    .chapter-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .ctrl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(12, 22, 38, 0.66);
+      color: #eaf2fb;
+      font-family: inherit;
+      font-size: 11.8px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 180ms ease, background-color 180ms ease, opacity 180ms ease;
+    }
+    .ctrl-btn:hover:not(:disabled) {
+      border-color: rgba(94, 203, 255, 0.58);
+      background: rgba(18, 36, 58, 0.85);
+    }
+    .ctrl-btn.is-primary {
+      border-color: rgba(94, 203, 255, 0.45);
+      background: rgba(14, 42, 68, 0.78);
+      color: #dff4ff;
+    }
+    .ctrl-btn:disabled { opacity: 0.34; cursor: default; }
+
+    .ctrl-counter {
+      font-size: 11.5px;
+      color: rgba(164, 186, 212, 0.72);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.08em;
+    }
+
+    .critique-strip {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 198, 115, 0.18);
+      background: rgba(255, 186, 92, 0.055);
+      font-size: 11.3px;
+      line-height: 1.42;
+      color: rgba(226, 216, 198, 0.88);
+    }
+    .critique-strip strong { color: #ffd79e; font-weight: 600; }
+
+    .sources-row {
+      margin-top: 9px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .src-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.035);
+      color: rgba(182, 208, 236, 0.86);
+      text-decoration: none;
+      font-size: 11px;
+      transition: border-color 160ms ease, color 160ms ease, background-color 160ms ease;
+    }
+    .src-chip:hover {
+      border-color: rgba(94, 203, 255, 0.5);
+      color: #ffffff;
+      background: rgba(94, 203, 255, 0.12);
+    }
+
+    /* Untere horizontale 5-Stationen-Zeitleiste rechts */
+    .timeline-dock {
+      position: fixed;
+      right: 26px;
+      bottom: 20px;
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(5, 10, 18, 0.74);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.52);
+    }
+
+    .tl-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: rgba(176, 196, 220, 0.72);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease;
+    }
+    .tl-btn:hover { color: #ffffff; background: rgba(255, 255, 255, 0.06); }
+    .tl-btn.is-active {
+      color: #dff4ff;
+      border-color: rgba(94, 203, 255, 0.48);
+      background: rgba(14, 42, 68, 0.74);
+    }
+    .tl-btn.is-active[data-accent="crimson"] {
+      color: #ffd0c2;
+      border-color: rgba(255, 115, 87, 0.5);
+      background: rgba(56, 16, 14, 0.74);
+    }
+    .tl-btn.is-active[data-accent="gold"] {
+      color: #ffe8b8;
+      border-color: rgba(242, 191, 94, 0.52);
+      background: rgba(52, 38, 12, 0.76);
+    }
+    .tl-btn.is-active[data-accent="amber"] {
+      color: #ffe2b0;
+      border-color: rgba(255, 178, 72, 0.52);
+      background: rgba(54, 32, 10, 0.76);
+    }
+
+    .tl-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      opacity: 0.72;
+    }
+    .tl-btn.is-active .tl-dot {
+      opacity: 1;
+      box-shadow: 0 0 8px currentColor;
+    }
+
+    .kbd-hint {
+      position: fixed;
+      right: 32px;
+      bottom: 66px;
+      z-index: 12;
+      font-size: 10.5px;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: rgba(164, 188, 214, 0.52);
+      pointer-events: none;
+    }
+
+    #webgl-fallback {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: #020408;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      text-align: center;
+    }
+
+    @media (max-width: 1060px) {
+      .story-shell { left: 16px; top: 60px; bottom: 72px; gap: 10px; }
+      .story-card { width: 376px; padding: 16px 18px 14px; }
+      .timeline-dock { left: 16px; right: 16px; bottom: 14px; justify-content: space-between; overflow-x: auto; }
+      .kbd-hint { display: none; }
+    }
+
+    @media (max-width: 780px) {
+      .top-bar { padding: 12px 14px; }
+      .top-status { display: none; }
+      .story-shell { left: 12px; right: 12px; top: auto; bottom: 64px; align-items: flex-end; }
+      .step-rail { display: none; }
+      .story-card { width: 100%; max-height: 52vh; padding: 14px 16px; }
+      .chapter-title { font-size: 17.5px; }
+      .claim-title { font-size: 14.5px; }
+      .tl-btn { padding: 5px 8px; font-size: 10.5px; }
+    }
+
+    button:focus-visible,
+    a:focus-visible {
+      outline: 2px solid #7cc0ff;
+      outline-offset: 2px;
+    }
+  </style>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+
+  <div id="webgl-container" aria-label="Interaktiver 3D-Orbitalblick auf Ukraine, Krim, Starlink und Starshield"></div>
+  <div class="cinema-vignette"></div>
+
+  <!-- 3D-projizierte Karten- & Orbit-Labels -->
+  <div id="space-labels">
+    <div id="lblUkraine" class="map-tag is-region">UKRAINE</div>
+    <div id="lblPoland" class="map-tag is-muted">POLEN</div>
+    <div id="lblRussia" class="map-tag is-muted">RUSSLAND</div>
+    <div id="lblBlackSea" class="map-tag is-sea">SCHWARZES MEER</div>
+
+    <div id="lblKyiv" class="map-tag is-city">KYJIW</div>
+    <div id="lblOdesa" class="map-tag is-city">ODESA</div>
+    <div id="lblSevastopol" class="map-tag is-city">SEWASTOPOL</div>
+
+    <div id="pillStarlink" class="orbit-pill is-cyan">STARLINK · ZIVIL (550 KM)</div>
+    <div id="pillStarshield" class="orbit-pill is-gold">STARSHIELD · US-MILITÄR</div>
+    <div id="pillCrimea" class="orbit-pill is-crimson">KRIM · GEOFENCE SEIT BEGINN</div>
+    <div id="pillWhitelist" class="orbit-pill is-crimson">RUSSISCHE TERMINALS GESPERRT</div>
+    <div id="pillSpeed" class="orbit-pill is-amber">~160 KM/H DROHNEN-LIMIT</div>
+  </div>
+
+  <!-- Ruhige Top-Navigation -->
+  <header class="top-bar">
+    <nav class="nav-group" aria-label="Navigation">
+      <a href="../../kosmos/" class="nav-link">← Kosmos</a>
+      <span class="nav-sep">/</span>
+      <a href="../../index.html" class="nav-link">Alle 16 Fakten</a>
+      <span class="nav-sep">/</span>
+      <span class="nav-current">#09 Starlink &amp; Ukraine</span>
+    </nav>
+
+    <div class="top-status" aria-live="polite">
+      <span class="status-dot" id="topStatusDot"></span>
+      <span id="topStatusText">KAPITEL 01 / 05 · FEB. 2022</span>
+    </div>
+  </header>
+
+  <!-- Linker Editorial-Story-Bereich (Hybrid B + A) -->
+  <main class="story-shell">
+    <nav class="step-rail" id="stepRail" aria-label="Kapitel 1 bis 5"></nav>
+
+    <article class="story-card" aria-live="polite">
+      <div class="claim-box">
+        <div class="claim-top">
+          <span class="verdict-pill">Stark verzerrt</span>
+          <span class="kicker-meta">Stand Dez. 2026</span>
+        </div>
+        <h1 class="claim-title">«Elon hat der Ukraine Starlink gegeben und dann wieder weggenommen.»</h1>
+        <p class="claim-answer">
+          <strong>Nein</strong> — Starlink läuft seit Februar 2022 ununterbrochen (heute 50'000+ Terminals). Die 5 Stationen zeigen, was wirklich geschah:
+        </p>
+      </div>
+
+      <section id="chapterStage" class="chapter-stage"></section>
+
+      <div class="legend-row" aria-label="Karten-Legende">
+        <span class="legend-item"><span class="legend-dot is-cyan"></span>Starlink (aktiv)</span>
+        <span class="legend-item"><span class="legend-dot is-gold"></span>Starshield (US-Militär)</span>
+        <span class="legend-item"><span class="legend-dot is-crimson"></span>Krim-Geofence</span>
+        <span class="legend-item"><span class="legend-dot is-dead"></span>Russland gesperrt</span>
+      </div>
+
+      <div class="chapter-controls">
+        <button type="button" id="btnPrev" class="ctrl-btn">← Zurück</button>
+        <span id="ctrlCounter" class="ctrl-counter">01 / 05</span>
+        <button type="button" id="btnNext" class="ctrl-btn is-primary">Nächster Fakt →</button>
+      </div>
+
+      <div class="critique-strip">
+        <strong>Wo Kritik berechtigt bleibt:</strong> Ein ganzes Land hängt im Krieg von der Infrastruktur einer privaten US-Firma und der Politik in Washington ab — genau das zeigen der Krim-Streit 2022 und die Drosselung Ende 2026.
+      </div>
+
+      <div id="sourcesRow" class="sources-row" aria-label="Geprüfte Quellen"></div>
+    </article>
+  </main>
+
+  <div class="kbd-hint">SCROLLEN, KLICKEN ODER PFEILTASTEN · KARTE LEICHT SCHWENKBAR</div>
+
+  <!-- Horizontale 5-Stationen-Zeitleiste rechts unten -->
+  <nav class="timeline-dock" id="timelineDock" aria-label="Zeitleiste 2022 bis 2026"></nav>
+
+  <div id="webgl-fallback">
+    <div>
+      <h1 style="font-size: 22px; margin-bottom: 10px;">#09 Starlink &amp; Ukraine</h1>
+      <p style="color: #94a3b8; margin-bottom: 18px;">WebGL wird in diesem Browser nicht unterstützt — alle geprüften Fakten findest du in der Übersicht:</p>
+      <a href="../../index.html" class="src-chip">Zur Fakten-Übersicht →</a>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+    /* ========================================================================
+     * 1. DIE 5 FAKTEN-KAPITEL (100 % geprüfte Daten, Schweizer Hochdeutsch)
+     * ====================================================================== */
+    const CHAPTERS = [
+      {
+        num: '01',
+        shortDate: 'Feb. 2022',
+        kicker: '01 · FEBRUAR 2022 · NOTFALL-HILFE',
+        accent: 'cyan',
+        title: 'Sofortige Hilfe innert 48 Stunden',
+        paragraphs: [
+          'Unmittelbar vor der russischen Invasion legte ein Cyberangriff das bisherige Satellitennetz der Ukraine (Viasat) lahm.',
+          'Auf Hilferuf von Vizepremier Mychajlo Fedorow schaltete SpaceX Starlink innert <strong>48 Stunden</strong> landesweit frei und lieferte Tausende Terminals — anfangs mit über <strong>80–100 Mio. USD</strong> Eigenkosten.'
+        ],
+        metrics: [
+          { val: '48 Std.', lbl: 'Freischaltung nach russischem Viasat-Cyberangriff', accent: 'cyan' },
+          { val: '> 80–100 Mio. $', lbl: 'Anfängliche Eigenleistung von SpaceX (2022/23)', accent: 'cyan' }
+        ],
+        sources: [
+          { name: 'The Kyiv Independent (2023)', url: 'https://kyivindependent.com/musk-says-he-didnt-turn-on-starlink-due-to-us-sanctions-on-russia/' },
+          { name: 'C4ISRNET (Juni 2023)', url: 'https://www.c4isrnet.com/battlefield-tech/space/2023/06/01/pentagon-confirms-spacex-deal-for-ukraine-starlink-services/' }
+        ],
+        // Schräger Orbitalblick mit sichtbarem gekrümmtem Eclipse-Horizont oben rechts
+        camera: { pos: [-1.1, -5.6, 8.6], look: [-0.35, 1.15, -0.3] }
+      },
+      {
+        num: '02',
+        shortDate: 'Sept. 2022',
+        kicker: '02 · SEPTEMBER 2022 · DER KRIM-MYTHOS',
+        accent: 'crimson',
+        title: 'Nie abgeschaltet — sondern nie aktiviert',
+        paragraphs: [
+          'Viele Medien schrieben, Musk habe Starlink mitten in einem ukrainischen Drohnenangriff auf die Krim heimlich abgestellt.',
+          '<strong>Der Fakt:</strong> Über der russisch besetzten Krim war Starlink wegen <strong>US-Sanktionen (OFAC)</strong> von Anfang an per Geofencing gesperrt. Musk lehnte lediglich eine nächtliche Notfall-Freischaltung bis Sewastopol ab.'
+        ],
+        callout: '<strong>Korrektur des Urhebers:</strong> Musks Biograf Walter Isaacson, durch dessen Buch das Gerücht viral ging, räumte den Fehler im September 2023 öffentlich ein — die Washington Post korrigierte den Vorabdruck.',
+        metrics: [
+          { val: '0 abgeschaltet', lbl: 'Ukraine-Festland blieb durchgehend aktiv', accent: 'cyan' },
+          { val: 'OFAC-Geofence', lbl: 'Krim war wegen US-Sanktionen seit Beginn gesperrt', accent: 'crimson' }
+        ],
+        sources: [
+          { name: 'The Guardian (Isaacsons Korrektur)', url: 'https://www.theguardian.com/books/2023/sep/12/elon-musk-biographer-admits-suggestion-spacex-head-blocked-ukraine-drone-attack-was-wrong' },
+          { name: 'Kyiv Independent (Sanktionen)', url: 'https://kyivindependent.com/musk-says-he-didnt-turn-on-starlink-due-to-us-sanctions-on-russia/' }
+        ],
+        camera: { pos: [-0.25, -4.45, 6.2], look: [0.45, -0.45, 0.05] }
+      },
+      {
+        num: '03',
+        shortDate: '2023–25',
+        kicker: '03 · 2023 BIS 2025 · AUSBAU & STARSHIELD',
+        accent: 'gold',
+        title: '50\'000+ Terminals & militärisches Starshield',
+        paragraphs: [
+          'Statt Starlink wegzunehmen, wurde das Netz massiv ausgebaut: Ab Juni 2023 übernahm das <strong>US-Pentagon</strong> offizielle Verträge, und <strong>Polen</strong> finanzierte fast 30\'000 der über 50\'000 ukrainischen Terminals.',
+          'Für reine Militärzwecke trennte das Pentagon die Ebenen und baute das stärker verschlüsselte <strong>Starshield</strong>-Netz (goldene Umlaufbahn) Ende 2024 auf <strong>3\'000 Terminals</strong> aus.'
+        ],
+        metrics: [
+          { val: '50\'000+ Starlink', lbl: 'Laufendes Rückgrat (~29\'500 finanziert durch Polen)', accent: 'cyan' },
+          { val: '3\'000 Starshield', lbl: 'Militärisch verschlüsselt über US-Pentagon (Dez. 2024)', accent: 'gold' }
+        ],
+        sources: [
+          { name: 'Kyiv Independent (April 2025)', url: 'https://kyivindependent.com/ukraine-receives-5-000-more-starlink-terminals-from-poland-minister-says/' },
+          { name: 'Bloomberg / Pravda (Dez. 2024)', url: 'https://www.pravda.com.ua/eng/news/2024/12/07/7488165/' },
+          { name: 'C4ISRNET (Pentagon-Deal)', url: 'https://www.c4isrnet.com/battlefield-tech/space/2023/06/01/pentagon-confirms-spacex-deal-for-ukraine-starlink-services/' }
+        ],
+        camera: { pos: [-1.45, -6.1, 9.25], look: [-0.45, 1.45, -0.35] }
+      },
+      {
+        num: '04',
+        shortDate: 'Feb. 2026',
+        kicker: '04 · FEBRUAR 2026 · WHITELIST GEGEN RUSSLAND',
+        accent: 'cyan',
+        title: 'Weggenommen wurde es Russland, nicht der Ukraine',
+        paragraphs: [
+          'Ab 2024 beschafften sich russische Einheiten Tausende Starlink-Geräte illegal über Drittstaaten und nutzten sie in besetzten Gebieten sowie auf Angriffsdrohnen.',
+          'Im <strong>Februar 2026</strong> führten SpaceX und das ukrainische Verteidigungsministerium gemeinsam eine verbindliche <strong>Whitelist</strong> ein: Nur noch registrierte ukrainische Geräte funktionieren — die russischen Schwarzmarkt-Terminals erloschen.'
+        ],
+        metrics: [
+          { val: 'Whitelist aktiv', lbl: 'Nur verifizierte ukrainische Geräte online (ab Feb. 2026)', accent: 'cyan' },
+          { val: 'Front getroffen', lbl: 'Russische Schwarzmarkt-Terminals im Osten gekappt', accent: 'crimson' }
+        ],
+        sources: [
+          { name: 'CNN (Feb. 2026)', url: 'https://edition.cnn.com/2026/02/05/europe/starlink-ukraine-russia-blocked-intl' },
+          { name: 'Kyiv Independent (Feb. 2026)', url: 'https://kyivindependent.com/ukraine-launches-verification-system-for-starlink-in-ukraine/' }
+        ],
+        camera: { pos: [0.35, -4.6, 7.1], look: [0.92, 0.55, -0.1] }
+      },
+      {
+        num: '05',
+        shortDate: 'Ende 2026',
+        kicker: '05 · OKT. BIS DEZ. 2026 · DER ECHTE STREITPUNKT',
+        accent: 'amber',
+        title: 'Tempolimit (~160 km/h) trifft Abfangdrohnen',
+        paragraphs: [
+          'Ganz ohne Einschränkungen blieb es Ende 2026 nicht: Die Ukraine meldete eine Geschwindigkeitsgrenze (<strong>~160 km/h</strong>) bei Starshield/Starlink, wodurch schnelle Abfangdrohnen gegen russische Shahed-Drohnen ausfielen.',
+          'Das Bodennetz blieb aktiv, aber wer die Drosselung befahl, ist bis heute umstritten: Musk verweist auf US-Militär und Präsident, das Weisse Haus bestreitet eine Anordnung. Seit <strong>Dezember 2026</strong> ermittelt der US-Kongress.'
+        ],
+        metrics: [
+          { val: '~160 km/h Limit', lbl: 'Verbindungsabbruch bei schnellen Abfangdrohnen', accent: 'amber' },
+          { val: 'Kongress-Vorstoss', lbl: 'Untersuchung & Gesetzesentwurf im US-Repräsentantenhaus', accent: 'gold' }
+        ],
+        sources: [
+          { name: 'CSIS Analyse (Nov. 2026)', url: 'https://www.csis.org/analysis/who-controls-ukraines-starlink-access' },
+          { name: 'RFE/RL (Dez. 2026)', url: 'https://www.rferl.org/a/bill-targets-spacex-over-ukraine-satellite-disruptions/33923962.html' }
+        ],
+        camera: { pos: [-0.8, -5.4, 8.15], look: [0.0, 1.05, -0.2] }
+      }
+    ];
+
+    /* ========================================================================
+     * 2. GEOGRAFISCHE KOORDINATEN (Lat/Lon -> 3D gekrümmte Erdkugel)
+     * ====================================================================== */
+    const CENTER_LAT = 48.25;
+    const CENTER_LON = 31.6;
+    const EARTH_R = 11.4;
+
+    function latLonToVec3(lat, lon, altitude = 0) {
+      const r = EARTH_R + altitude;
+      const dLat = THREE.MathUtils.degToRad(lat - CENTER_LAT);
+      const dLon = THREE.MathUtils.degToRad(lon - CENTER_LON);
+      const cosLat = Math.cos(THREE.MathUtils.degToRad(lat));
+      const scale = 1.95;
+
+      const ax = dLon * cosLat * scale;
+      const ay = dLat * scale;
+      const x = r * Math.sin(ax) * Math.cos(ay);
+      const y = r * Math.sin(ay);
+      const z = r * Math.cos(ax) * Math.cos(ay) - EARTH_R;
+      return new THREE.Vector3(x, y, z);
+    }
+
+    function surfaceNormalAt(vec) {
+      return vec.clone().sub(new THREE.Vector3(0, 0, -EARTH_R)).normalize();
+    }
+
+    // Klar erkennbare Umrisse: Ukraine (Festland), Krim, besetzter Ost-/Südgürtel & Nachbarn
+    const UKRAINE_MAINLAND = [
+      [51.52, 23.62], [51.90, 24.45], [51.85, 25.85], [51.55, 27.40],
+      [51.35, 29.20], [51.32, 30.55], [52.12, 31.78], [52.34, 33.18],
+      [51.72, 34.15], [51.15, 35.10], [50.32, 36.18], [50.28, 37.90],
+      [49.68, 39.25], [49.25, 40.15], [48.42, 39.95], [47.82, 39.42],
+      [47.12, 38.22], [46.98, 37.45], [46.72, 36.78], [46.32, 35.42],
+      [46.15, 34.72], [46.12, 33.68], [46.18, 32.95], [46.58, 32.30],
+      [46.62, 31.48], [46.48, 30.73], [45.95, 30.22], [45.32, 29.68],
+      [45.45, 28.22], [46.28, 28.95], [46.62, 29.95], [47.42, 29.30],
+      [48.18, 28.35], [48.46, 27.60], [48.20, 26.55], [47.92, 25.15],
+      [47.95, 23.95], [48.15, 22.72], [48.44, 22.15], [49.05, 22.58],
+      [49.82, 23.08], [50.48, 23.92], [51.52, 23.62]
+    ];
+
+    const CRIMEA_POLY = [
+      [46.12, 33.68], [45.95, 34.70], [45.32, 35.58], [45.36, 36.58],
+      [45.05, 36.42], [45.00, 35.38], [44.70, 34.42], [44.40, 33.78],
+      [44.62, 33.50], [45.20, 33.34], [45.36, 32.50], [45.76, 33.16],
+      [46.12, 33.68]
+    ];
+
+    const OCCUPIED_POLY = [
+      [46.58, 32.30], [46.78, 33.30], [47.34, 34.62], [47.52, 35.42],
+      [47.62, 36.48], [47.96, 37.32], [48.36, 37.82], [48.95, 38.08],
+      [49.56, 37.90], [50.10, 37.80], [49.68, 39.25], [49.25, 40.15],
+      [48.42, 39.95], [47.82, 39.42], [47.12, 38.22], [46.72, 36.78],
+      [46.32, 35.42], [46.12, 33.68], [46.18, 32.95], [46.58, 32.30]
+    ];
+
+    const FRONTLINE_CURVE = [
+      [46.58, 32.30], [46.78, 33.30], [47.34, 34.62], [47.52, 35.42],
+      [47.62, 36.48], [47.96, 37.32], [48.36, 37.82], [48.95, 38.08],
+      [49.56, 37.90], [50.10, 37.80]
+    ];
+
+    const NEIGHBOR_LINES = [
+      // Schwarzes Meer West/Süd/Ost
+      [[45.32, 29.68], [44.20, 28.65], [43.20, 27.95], [42.00, 28.00], [41.25, 29.10],
+       [41.45, 31.80], [42.02, 35.15], [41.02, 37.80], [41.15, 40.50], [42.15, 41.65],
+       [43.40, 39.95], [44.72, 37.78], [45.28, 36.68]],
+      // Asowsches Meer Ost
+      [[45.28, 36.68], [46.10, 38.15], [47.18, 39.20], [47.12, 38.22]],
+      // Polen
+      [[51.52, 23.62], [52.90, 23.95], [54.35, 22.80], [54.42, 19.65], [53.95, 16.50],
+       [51.10, 15.20], [49.85, 18.80], [49.05, 22.58]],
+      // Belarus
+      [[52.90, 23.95], [54.25, 25.50], [55.70, 28.10], [55.20, 30.90], [53.60, 32.50], [52.12, 31.78]],
+      // Rumänien
+      [[47.92, 25.15], [46.50, 24.50], [44.20, 25.80], [44.20, 28.65]]
+    ];
+
+    function pointInPoly(lat, lon, poly) {
+      let inside = false;
+      for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        const yi = poly[i][0], xi = poly[i][1];
+        const yj = poly[j][0], xj = poly[j][1];
+        const intersect = ((yi > lat) !== (yj > lat)) &&
+          (lon < (xj - xi) * (lat - yi) / ((yj - yi) || 1e-9) + xi);
+        if (intersect) inside = !inside;
+      }
+      return inside;
+    }
+
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return function () {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    // Erzeugt eine perfekt der Kugelkrümmung folgende, 1× unterteilte Polygon-Fläche
+    function createCurvedPolyFill(coords, colorHex, opacity, alt = 0.012, additive = false) {
+      const unique = coords.slice(0, -1); // letzter Punkt == erster
+      const contour = unique.map(([lat, lon]) => new THREE.Vector2(lon, lat));
+      const tris = THREE.ShapeUtils.triangulateShape(contour, []);
+      const positions = [];
+
+      function pushSubdivided(a, b, c, depth) {
+        if (depth === 0) {
+          const va = latLonToVec3(a.y, a.x, alt);
+          const vb = latLonToVec3(b.y, b.x, alt);
+          const vc = latLonToVec3(c.y, c.x, alt);
+          positions.push(va.x, va.y, va.z, vb.x, vb.y, vb.z, vc.x, vc.y, vc.z);
+          return;
+        }
+        const ab = a.clone().lerp(b, 0.5);
+        const bc = b.clone().lerp(c, 0.5);
+        const ca = c.clone().lerp(a, 0.5);
+        pushSubdivided(a, ab, ca, depth - 1);
+        pushSubdivided(ab, b, bc, depth - 1);
+        pushSubdivided(ca, bc, c, depth - 1);
+        pushSubdivided(ab, bc, ca, depth - 1);
+      }
+
+      tris.forEach(([i0, i1, i2]) => {
+        pushSubdivided(contour[i0], contour[i1], contour[i2], 1);
+      });
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geo.computeVertexNormals();
+      const mat = new THREE.MeshBasicMaterial({
+        color: colorHex,
+        transparent: true,
+        opacity,
+        side: THREE.DoubleSide,
+        depthWrite: false,
+        blending: additive ? THREE.AdditiveBlending : THREE.NormalBlending
+      });
+      return new THREE.Mesh(geo, mat);
+    }
+
+    // Erzeugt weiche kreisrunde Glow-Textur (garantiert 0 eckige Sprite-Kanten!)
+    function createRadialGlowTexture(innerRGBA, midRGBA) {
+      const size = 64;
+      const canvas = document.createElement('canvas');
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext('2d');
+      const g = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+      g.addColorStop(0.0, innerRGBA);
+      g.addColorStop(0.32, midRGBA);
+      g.addColorStop(1.0, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, size, size);
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    /* ========================================================================
+     * 3. THREE.JS + GLSL + UNREALBLOOM SETUP (Deep-Space Eclipse Standard)
+     * ====================================================================== */
+    const container = document.getElementById('webgl-container');
+    let renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    } catch (_) {
+      document.getElementById('webgl-fallback').style.display = 'flex';
+      throw new Error('WebGL not available');
+    }
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.06;
+    container.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x020408);
+
+    const camera = new THREE.PerspectiveCamera(39, window.innerWidth / window.innerHeight, 0.1, 220);
+    camera.position.set(...CHAPTERS[0].camera.pos);
+
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      0.52,
+      0.48,
+      0.62
+    );
+    composer.addPass(bloomPass);
+    composer.addPass(new OutputPass());
+
+    // Welt-Gruppe optisch rechts neben dem linken Editorial-Panel zentriert
+    const worldGroup = new THREE.Group();
+    worldGroup.position.set(1.38, -0.35, 0);
+    scene.add(worldGroup);
+
+    /* ---- 3.1 Tiefen-Sternenfeld (weit hinter der Erdkugel, runde Textur) ---- */
+    {
+      const rand = mulberry32(4209);
+      const count = 850;
+      const pos = new Float32Array(count * 3);
+      const col = new Float32Array(count * 3);
+      for (let i = 0; i < count; i++) {
+        pos[i * 3] = (rand() - 0.5) * 110;
+        pos[i * 3 + 1] = -25 + rand() * 85;
+        pos[i * 3 + 2] = -38 - rand() * 55;
+        const b = 0.25 + rand() * 0.65;
+        col[i * 3] = b * 0.85;
+        col[i * 3 + 1] = b * 0.92;
+        col[i * 3 + 2] = b;
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+      geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+      const starTex = createRadialGlowTexture('rgba(255,255,255,1)', 'rgba(185,220,255,0.45)');
+      const mat = new THREE.PointsMaterial({
+        size: 0.42,
+        map: starTex,
+        vertexColors: true,
+        transparent: true,
+        opacity: 0.72,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      });
+      scene.add(new THREE.Points(geo, mat));
+    }
+
+    /* ---- 3.2 Gekrümmte Nacht-Erde mit Topographie-Shader & Eclipse-Rim ---- */
+    const earthSphere = new THREE.Mesh(
+      new THREE.SphereGeometry(EARTH_R - 0.05, 128, 96),
+      new THREE.ShaderMaterial({
+        vertexShader: `
+          varying vec3 vNormalW;
+          varying vec3 vPosW;
+          varying vec3 vLocal;
+          void main() {
+            vLocal = position;
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vPosW = wp.xyz;
+            vNormalW = normalize(mat3(modelMatrix) * normal);
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: `
+          varying vec3 vNormalW;
+          varying vec3 vPosW;
+          varying vec3 vLocal;
+
+          float hash(vec2 p) {
+            return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+          }
+          float noise(vec2 p) {
+            vec2 i = floor(p);
+            vec2 f = fract(p);
+            f = f * f * (3.0 - 2.0 * f);
+            float a = hash(i);
+            float b = hash(i + vec2(1.0, 0.0));
+            float c = hash(i + vec2(0.0, 1.0));
+            float d = hash(i + vec2(1.0, 1.0));
+            return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+          }
+
+          void main() {
+            vec3 N = normalize(vNormalW);
+            vec3 V = normalize(cameraPosition - vPosW);
+            float ndotv = clamp(dot(N, V), 0.0, 1.0);
+            float fresnel = pow(1.0 - ndotv, 3.2);
+
+            // Dezente topografische Höhenlinien (wie taktischer Licht-Tisch)
+            vec2 p = vLocal.xy * 1.1;
+            float n = noise(p * 1.25) * 0.6 + noise(p * 2.9) * 0.3 + noise(p * 6.2) * 0.1;
+            float contour = smoothstep(0.032, 0.0, abs(fract(n * 10.0) - 0.5));
+
+            vec3 base = vec3(0.020, 0.034, 0.056);
+            base += vec3(0.015, 0.028, 0.048) * n;
+            base += vec3(0.030, 0.058, 0.090) * contour * 0.38;
+
+            // Saphirblauer Deep-Space Eclipse Atmosphären-Saum am oberen Horizont
+            float topRim = smoothstep(-0.05, 0.72, N.y);
+            vec3 rimColor = vec3(0.24, 0.66, 1.0) * fresnel * (0.48 + 1.35 * topRim);
+
+            gl_FragColor = vec4(base + rimColor, 1.0);
+          }
+        `
+      })
+    );
+    earthSphere.position.set(0, 0, -EARTH_R);
+    worldGroup.add(earthSphere);
+
+    // Äusserer atmosphärischer Halo-Bogen (Deep-Space Eclipse Signatur)
+    const atmoMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(EARTH_R + 0.28, 96, 64),
+      new THREE.ShaderMaterial({
+        transparent: true,
+        side: THREE.BackSide,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+        vertexShader: `
+          varying vec3 vNormalW;
+          varying vec3 vPosW;
+          void main() {
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vPosW = wp.xyz;
+            vNormalW = normalize(mat3(modelMatrix) * normal);
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: `
+          varying vec3 vNormalW;
+          varying vec3 vPosW;
+          void main() {
+            vec3 N = normalize(vNormalW);
+            vec3 V = normalize(cameraPosition - vPosW);
+            float rim = pow(clamp(1.0 + dot(N, V), 0.0, 1.0), 3.6);
+            float upper = smoothstep(-0.2, 0.65, N.y);
+            vec3 col = vec3(0.22, 0.64, 1.0) * rim * (0.42 + 1.15 * upper);
+            gl_FragColor = vec4(col, rim * 0.72);
+          }
+        `
+      })
+    );
+    atmoMesh.position.set(0, 0, -EARTH_R);
+    worldGroup.add(atmoMesh);
+
+    /* ---- 3.3 Präzise gekrümmte Flächen, Grenzen & Koordinatennetz ---- */
+    function makeSurfaceLine(coords, colorHex, opacity, alt = 0.02, dashed = false) {
+      const pts = coords.map(([lat, lon]) => latLonToVec3(lat, lon, alt));
+      const geo = new THREE.BufferGeometry().setFromPoints(pts);
+      const mat = dashed
+        ? new THREE.LineDashedMaterial({
+            color: colorHex,
+            transparent: true,
+            opacity,
+            dashSize: 0.11,
+            gapSize: 0.075
+          })
+        : new THREE.LineBasicMaterial({
+            color: colorHex,
+            transparent: true,
+            opacity
+          });
+      const line = new THREE.Line(geo, mat);
+      if (dashed) line.computeLineDistances();
+      return line;
+    }
+
+    // Feines geografisches Gradnetz
+    const gridGroup = new THREE.Group();
+    for (let lat = 40; lat <= 56; lat += 2) {
+      const pts = [];
+      for (let lon = 14; lon <= 46; lon += 1.0) pts.push([lat, lon]);
+      gridGroup.add(makeSurfaceLine(pts, 0x3b6088, 0.08, 0.005));
+    }
+    for (let lon = 16; lon <= 44; lon += 3) {
+      const pts = [];
+      for (let lat = 40; lat <= 56; lat += 1.0) pts.push([lat, lon]);
+      gridGroup.add(makeSurfaceLine(pts, 0x3b6088, 0.08, 0.005));
+    }
+    worldGroup.add(gridGroup);
+
+    // Subtile leuchtende Flächenfüllungen (sofortige geografische Lesbarkeit!)
+    const uaFill = createCurvedPolyFill(UKRAINE_MAINLAND, 0x124b73, 0.34, 0.008, true);
+    worldGroup.add(uaFill);
+
+    const occupiedFill = createCurvedPolyFill(OCCUPIED_POLY, 0x4a1916, 0.36, 0.013, false);
+    worldGroup.add(occupiedFill);
+
+    const crimeaFill = createCurvedPolyFill(CRIMEA_POLY, 0x7a1e18, 0.42, 0.016, false);
+    worldGroup.add(crimeaFill);
+
+    // Nachbarländer & Schwarzmeerküste
+    NEIGHBOR_LINES.forEach((coords) => {
+      worldGroup.add(makeSurfaceLine(coords, 0x6f90b4, 0.24, 0.015));
+    });
+
+    // Ukraine-Festland-Grenze (messerscharfer Cyan-Rand)
+    worldGroup.add(makeSurfaceLine(UKRAINE_MAINLAND, 0x74d8ff, 0.88, 0.028));
+
+    // Besetzte Ost-/Südfront (gestrichelte Demarkation)
+    const frontlineMesh = makeSurfaceLine(FRONTLINE_CURVE, 0xff8a65, 0.62, 0.036, true);
+    worldGroup.add(frontlineMesh);
+
+    // Krim-Halbinsel + passgenaue Geofence-Barriere (folgt exakt der Krim-Silhouette)
+    const crimeaBorder = makeSurfaceLine(CRIMEA_POLY, 0xff6e54, 0.94, 0.042);
+    worldGroup.add(crimeaBorder);
+
+    const crimeaFenceCoords = CRIMEA_POLY.map(([lat, lon]) => {
+      const cLat = 45.28, cLon = 34.42;
+      return [cLat + (lat - cLat) * 1.18, cLon + (lon - cLon) * 1.18];
+    });
+    const crimeaFenceOuter = makeSurfaceLine(crimeaFenceCoords, 0xff5a42, 0.56, 0.054, true);
+    worldGroup.add(crimeaFenceOuter);
+
+    /* ---- 3.4 Lebendiges Terminal-Netzwerk per InstancedMesh (100 % rund, 0 Sprite-Artefakte!) ---- */
+    const randTerm = mulberry32(202602);
+    const uaNodes = [];
+    const majorCities = [
+      { lat: 50.45, lon: 30.52 }, // Kyjiw
+      { lat: 49.84, lon: 24.03 }, // Lwiw
+      { lat: 46.48, lon: 30.73 }, // Odesa
+      { lat: 48.46, lon: 35.05 }, // Dnipro
+      { lat: 49.99, lon: 36.23 }, // Charkiw
+      { lat: 47.84, lon: 35.14 }, // Saporischschja
+      { lat: 49.23, lon: 28.47 }, // Winnyzja
+      { lat: 49.59, lon: 34.55 }  // Poltawa
+    ];
+
+    let attempts = 0;
+    while (uaNodes.length < 520 && attempts < 14000) {
+      attempts++;
+      let lat, lon;
+      if (uaNodes.length < 200) {
+        const c = majorCities[uaNodes.length % majorCities.length];
+        lat = c.lat + (randTerm() - 0.5) * 1.35;
+        lon = c.lon + (randTerm() - 0.5) * 1.95;
+      } else {
+        lat = 45.3 + randTerm() * 7.0;
+        lon = 22.2 + randTerm() * 17.8;
+      }
+      if (pointInPoly(lat, lon, UKRAINE_MAINLAND) && !pointInPoly(lat, lon, OCCUPIED_POLY)) {
+        const pos = latLonToVec3(lat, lon, 0.042);
+        uaNodes.push({
+          pos,
+          normal: surfaceNormalAt(pos),
+          baseScale: 0.022 + randTerm() * 0.028,
+          phase: randTerm() * Math.PI * 2,
+          threshold: randTerm()
+        });
+      }
+    }
+
+    // Saubere runde Scheiben-Geometrie tangential zur Erdkugel
+    const discGeo = new THREE.CircleGeometry(1, 16);
+    const uaDiscMat = new THREE.MeshBasicMaterial({
+      color: 0x8ee2ff,
+      transparent: true,
+      opacity: 0.92,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide
+    });
+    const uaInstanced = new THREE.InstancedMesh(discGeo, uaDiscMat, uaNodes.length);
+    worldGroup.add(uaInstanced);
+
+    // Zweiter weicher Halo-Layer auf den 8 Grossstadt-Hubs (wie Konzept B!)
+    const hubTex = createRadialGlowTexture('rgba(195,242,255,0.95)', 'rgba(64,190,255,0.34)');
+    const hubMat = new THREE.MeshBasicMaterial({
+      map: hubTex,
+      transparent: true,
+      opacity: 0.72,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+      side: THREE.DoubleSide
+    });
+    const hubPlaneGeo = new THREE.PlaneGeometry(0.46, 0.46);
+    majorCities.forEach((c) => {
+      const p = latLonToVec3(c.lat, c.lon, 0.048);
+      const m = new THREE.Mesh(hubPlaneGeo, hubMat);
+      m.position.copy(p);
+      m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), surfaceNormalAt(p));
+      worldGroup.add(m);
+    });
+
+    // Kuratiertes Backbone-Netzwerk zwischen den ukrainischen Knotenpunkten (ruhig & präzise)
+    const backbonePairs = [
+      [0, 1], [0, 2], [0, 3], [0, 4], [0, 6], [0, 7],
+      [1, 6], [6, 2], [2, 5], [5, 3], [3, 4], [3, 7], [7, 4]
+    ];
+    const backboneMats = [];
+    backbonePairs.forEach(([ia, ib]) => {
+      const a = majorCities[ia], b = majorCities[ib];
+      const pts = [];
+      for (let s = 0; s <= 20; s++) {
+        const f = s / 20;
+        const lat = a.lat + (b.lat - a.lat) * f;
+        const lon = a.lon + (b.lon - a.lon) * f;
+        pts.push(latLonToVec3(lat, lon, 0.036 + Math.sin(f * Math.PI) * 0.05));
+      }
+      const geo = new THREE.BufferGeometry().setFromPoints(pts);
+      const mat = new THREE.LineBasicMaterial({
+        color: 0x5cc8ff,
+        transparent: true,
+        opacity: 0.34,
+        blending: THREE.AdditiveBlending
+      });
+      backboneMats.push(mat);
+      worldGroup.add(new THREE.Line(geo, mat));
+    });
+
+    // Russische Schwarzmarkt-Terminals im besetzten Gebiet (ebenfalls sauberes InstancedMesh!)
+    const ruNodes = [];
+    attempts = 0;
+    while (ruNodes.length < 110 && attempts < 5500) {
+      attempts++;
+      const lat = 46.18 + randTerm() * 3.9;
+      const lon = 32.55 + randTerm() * 7.5;
+      if (pointInPoly(lat, lon, OCCUPIED_POLY)) {
+        const pos = latLonToVec3(lat, lon, 0.046);
+        ruNodes.push({
+          pos,
+          normal: surfaceNormalAt(pos),
+          baseScale: 0.026 + randTerm() * 0.022,
+          phase: randTerm() * Math.PI * 2
+        });
+      }
+    }
+    const ruDiscMat = new THREE.MeshBasicMaterial({
+      color: 0xff6e4a,
+      transparent: true,
+      opacity: 0.0,
+      depthWrite: false,
+      side: THREE.DoubleSide
+    });
+    const ruInstanced = new THREE.InstancedMesh(discGeo, ruDiscMat, ruNodes.length);
+    worldGroup.add(ruInstanced);
+
+    // Polnische Versorgungs-Bögen (leuchten in Kapitel 03: ~29'500 Terminals aus Polen)
+    const polandArcMats = [];
+    const warsaw = latLonToVec3(52.23, 21.01, 0.04);
+    [[49.84, 24.03], [50.45, 30.52], [48.46, 35.05]].forEach(([lat, lon]) => {
+      const dst = latLonToVec3(lat, lon, 0.04);
+      const mid = warsaw.clone().lerp(dst, 0.5);
+      mid.addScaledVector(surfaceNormalAt(mid), 0.44);
+      const curve = new THREE.QuadraticBezierCurve3(warsaw, mid, dst);
+      const mat = new THREE.LineBasicMaterial({
+        color: 0x82dcff,
+        transparent: true,
+        opacity: 0.0,
+        blending: THREE.AdditiveBlending
+      });
+      polandArcMats.push(mat);
+      worldGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(36)), mat));
+    });
+
+    /* ---- 3.5 ZWEI ORBIT-EBENEN AM HORIZONT (Konzept A: Starlink Cyan + Starshield Gold) ---- */
+    const orbitGroup = new THREE.Group();
+    worldGroup.add(orbitGroup);
+
+    function createOrbitalArc(latBase, alt, colorHex, opacity) {
+      const pts = [];
+      for (let lon = 10; lon <= 52; lon += 0.8) {
+        const lat = latBase + Math.sin((lon - 31) * 0.085) * 1.25;
+        pts.push(latLonToVec3(lat, lon, alt));
+      }
+      const curve = new THREE.CatmullRomCurve3(pts);
+      const geo = new THREE.BufferGeometry().setFromPoints(curve.getPoints(96));
+      const mat = new THREE.LineBasicMaterial({
+        color: colorHex,
+        transparent: true,
+        opacity,
+        blending: THREE.AdditiveBlending
+      });
+      return { line: new THREE.Line(geo, mat), curve, mat };
+    }
+
+    // 3 Starlink-Satellitenbögen (Cyan) über dem Horizont
+    const starlinkArcs = [
+      createOrbitalArc(50.2, 1.38, 0x5ecbff, 0.44),
+      createOrbitalArc(52.4, 1.56, 0x5ecbff, 0.62),
+      createOrbitalArc(54.5, 1.46, 0x5ecbff, 0.34)
+    ];
+    starlinkArcs.forEach((a) => orbitGroup.add(a.line));
+
+    const starlinkSats = [];
+    const satGeo = new THREE.SphereGeometry(0.056, 14, 14);
+    const satCyanMat = new THREE.MeshBasicMaterial({ color: 0xc2f0ff });
+    for (let i = 0; i < 8; i++) {
+      const mesh = new THREE.Mesh(satGeo, satCyanMat);
+      orbitGroup.add(mesh);
+      starlinkSats.push({
+        mesh,
+        arcIdx: i % starlinkArcs.length,
+        t: (i / 8 + 0.06) % 1,
+        speed: 0.02 + (i % 3) * 0.0045
+      });
+    }
+
+    // Feine Cyan-Signalstrahlen von den Starlink-Bögen herunter auf die Ukraine
+    const beamAnchors = [
+      [50.45, 30.52], // Kyjiw
+      [49.84, 24.03], // Lwiw
+      [48.46, 35.05], // Dnipro
+      [49.99, 36.23], // Charkiw
+      [46.48, 30.73], // Odesa
+      [49.23, 28.47]  // Winnyzja
+    ];
+    const starlinkBeams = [];
+    beamAnchors.forEach(([lat, lon], idx) => {
+      const ground = latLonToVec3(lat, lon, 0.045);
+      const tParam = THREE.MathUtils.clamp((lon - 10) / 42, 0.14, 0.86);
+      const satPt = starlinkArcs[idx % starlinkArcs.length].curve.getPoint(tParam);
+      const mat = new THREE.LineBasicMaterial({
+        color: 0x6cd6ff,
+        transparent: true,
+        opacity: 0.36,
+        blending: THREE.AdditiveBlending
+      });
+      const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([ground, satPt]), mat);
+      orbitGroup.add(line);
+      starlinkBeams.push({ line, mat });
+    });
+
+    // Starshield-Orbit (Gold, höherer US-Militär-Layer, sichtbar ab Kapitel 03)
+    const starshieldArc = createOrbitalArc(53.4, 2.38, 0xf2bf5e, 0.0);
+    orbitGroup.add(starshieldArc.line);
+
+    const starshieldSats = [];
+    const satGoldMat = new THREE.MeshBasicMaterial({ color: 0xffe4a8, transparent: true, opacity: 0 });
+    for (let i = 0; i < 4; i++) {
+      const mesh = new THREE.Mesh(new THREE.SphereGeometry(0.068, 14, 14), satGoldMat);
+      orbitGroup.add(mesh);
+      starshieldSats.push({ mesh, t: 0.16 + i * 0.22, speed: 0.014 });
+    }
+
+    const starshieldBeams = [];
+    [[50.45, 30.52], [48.46, 35.05], [47.84, 35.14]].forEach(([lat, lon], idx) => {
+      const ground = latLonToVec3(lat, lon, 0.05);
+      const satPt = starshieldArc.curve.getPoint(0.45 + idx * 0.1);
+      const mat = new THREE.LineBasicMaterial({
+        color: 0xf2bf5e,
+        transparent: true,
+        opacity: 0.0,
+        blending: THREE.AdditiveBlending
+      });
+      const line = new THREE.Line(new THREE.BufferGeometry().setFromPoints([ground, satPt]), mat);
+      orbitGroup.add(line);
+      starshieldBeams.push({ line, mat });
+    });
+
+    /* ---- 3.6 Spezielle Kapitel-Effekte ---- */
+
+    // (Kapitel 02) Seedrohnen-Versuch von Odesa Richtung Krim-Geofence (stoppt an der Grenze!)
+    const navalDroneCurve = new THREE.CatmullRomCurve3([
+      latLonToVec3(46.45, 30.78, 0.05),
+      latLonToVec3(45.88, 31.38, 0.05),
+      latLonToVec3(45.32, 32.02, 0.05),
+      latLonToVec3(44.92, 32.68, 0.05)
+    ]);
+    const navalDroneMat = new THREE.LineDashedMaterial({
+      color: 0xff9b7d,
+      transparent: true,
+      opacity: 0.0,
+      dashSize: 0.08,
+      gapSize: 0.055
+    });
+    const navalDroneLine = new THREE.Line(
+      new THREE.BufferGeometry().setFromPoints(navalDroneCurve.getPoints(48)),
+      navalDroneMat
+    );
+    navalDroneLine.computeLineDistances();
+    worldGroup.add(navalDroneLine);
+
+    const navalStopMarker = new THREE.Mesh(
+      new THREE.RingGeometry(0.055, 0.1, 24),
+      new THREE.MeshBasicMaterial({ color: 0xff6b52, side: THREE.DoubleSide, transparent: true, opacity: 0.0 })
+    );
+    const navalEndPt = navalDroneCurve.getPoint(1.0);
+    navalStopMarker.position.copy(navalEndPt);
+    navalStopMarker.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), surfaceNormalAt(navalEndPt));
+    worldGroup.add(navalStopMarker);
+
+    // (Kapitel 04) Whitelist-Scan-Welle über die Ostfront
+    const whitelistWave = new THREE.Mesh(
+      new THREE.RingGeometry(0.76, 0.84, 64),
+      new THREE.MeshBasicMaterial({
+        color: 0x6cd6ff,
+        side: THREE.DoubleSide,
+        transparent: true,
+        opacity: 0.0,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending
+      })
+    );
+    const waveOrigin = latLonToVec3(48.3, 35.8, 0.09);
+    whitelistWave.position.copy(waveOrigin);
+    whitelistWave.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), surfaceNormalAt(waveOrigin));
+    worldGroup.add(whitelistWave);
+
+    // (Kapitel 05) Schnelle Abfangdrohnen-Flugbahn (~160 km/h Grenze)
+    const interceptorCurve = new THREE.CatmullRomCurve3([
+      latLonToVec3(48.46, 35.05, 0.08),
+      latLonToVec3(48.95, 34.05, 0.34),
+      latLonToVec3(49.55, 32.75, 0.54),
+      latLonToVec3(50.10, 31.55, 0.40)
+    ]);
+    const interceptorMat = new THREE.LineBasicMaterial({
+      color: 0xffb84d,
+      transparent: true,
+      opacity: 0.0,
+      blending: THREE.AdditiveBlending
+    });
+    worldGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(interceptorCurve.getPoints(64)), interceptorMat));
+
+    const interceptorDotMat = new THREE.MeshBasicMaterial({ color: 0xffd17a, transparent: true, opacity: 0.0 });
+    const interceptorDot = new THREE.Mesh(new THREE.SphereGeometry(0.078, 16, 16), interceptorDotMat);
+    worldGroup.add(interceptorDot);
+
+    /* ========================================================================
+     * 4. UI-AUFBAU & KAPITEL-STEUERUNG
+     * ====================================================================== */
+    const stepRail = document.getElementById('stepRail');
+    const timelineDock = document.getElementById('timelineDock');
+    const chapterStage = document.getElementById('chapterStage');
+    const sourcesRow = document.getElementById('sourcesRow');
+    const ctrlCounter = document.getElementById('ctrlCounter');
+    const btnPrev = document.getElementById('btnPrev');
+    const btnNext = document.getElementById('btnNext');
+    const topStatusText = document.getElementById('topStatusText');
+    const topStatusDot = document.getElementById('topStatusDot');
+
+    let currentStep = 0;
+    let stepEnteredAt = performance.now();
+
+    CHAPTERS.forEach((ch, idx) => {
+      const rBtn = document.createElement('button');
+      rBtn.type = 'button';
+      rBtn.className = 'rail-btn';
+      rBtn.dataset.step = idx;
+      rBtn.dataset.accent = ch.accent;
+      rBtn.textContent = ch.num;
+      rBtn.title = `${ch.num} · ${ch.shortDate}: ${ch.title}`;
+      rBtn.addEventListener('click', () => setStep(idx));
+      stepRail.appendChild(rBtn);
+
+      if (idx < CHAPTERS.length - 1) {
+        const line = document.createElement('div');
+        line.className = 'rail-line';
+        stepRail.appendChild(line);
+      }
+
+      const tBtn = document.createElement('button');
+      tBtn.type = 'button';
+      tBtn.className = 'tl-btn';
+      tBtn.dataset.step = idx;
+      tBtn.dataset.accent = ch.accent;
+      tBtn.innerHTML = `<span class="tl-dot"></span><span>${ch.shortDate}</span>`;
+      tBtn.addEventListener('click', () => setStep(idx));
+      timelineDock.appendChild(tBtn);
+    });
+
+    const ACCENT_HEX = {
+      cyan: '#5ecbff',
+      crimson: '#ff7357',
+      gold: '#f2bf5e',
+      amber: '#ffb84d'
+    };
+
+    const camTargetPos = new THREE.Vector3(...CHAPTERS[0].camera.pos);
+    const camTargetLook = new THREE.Vector3(...CHAPTERS[0].camera.look);
+    const camCurrentLook = camTargetLook.clone();
+
+    function renderChapterDOM(ch) {
+      const calloutHtml = ch.callout
+        ? `<div class="myth-callout">${ch.callout}</div>`
+        : '';
+
+      const metricsHtml = ch.metrics
+        .map((m) => `
+          <div class="metric-box">
+            <div class="metric-val is-${m.accent}">${m.val}</div>
+            <div class="metric-lbl">${m.lbl}</div>
+          </div>
+        `)
+        .join('');
+
+      chapterStage.innerHTML = `
+        <div class="chapter-kicker is-${ch.accent}">${ch.kicker}</div>
+        <h2 class="chapter-title">${ch.title}</h2>
+        <div class="chapter-body">
+          ${ch.paragraphs.map((p) => `<p>${p}</p>`).join('')}
+        </div>
+        ${calloutHtml}
+        <div class="metrics-row">${metricsHtml}</div>
+      `;
+
+      sourcesRow.innerHTML = ch.sources
+        .map((s) => `<a class="src-chip" href="${s.url}" target="_blank" rel="noopener noreferrer">${s.name} ↗</a>`)
+        .join('');
+    }
+
+    function setStep(idx, immediate = false) {
+      const next = Math.max(0, Math.min(CHAPTERS.length - 1, idx));
+      if (next === currentStep && !immediate) return;
+      currentStep = next;
+      stepEnteredAt = performance.now();
+
+      const ch = CHAPTERS[currentStep];
+      camTargetPos.set(...ch.camera.pos);
+      camTargetLook.set(...ch.camera.look);
+
+      topStatusText.textContent = `KAPITEL ${ch.num} / 05 · ${ch.shortDate.toUpperCase()}`;
+      const col = ACCENT_HEX[ch.accent] || '#5ecbff';
+      topStatusDot.style.background = col;
+      topStatusDot.style.boxShadow = `0 0 10px ${col}`;
+
+      ctrlCounter.textContent = `${ch.num} / 05`;
+      btnPrev.disabled = currentStep === 0;
+      btnNext.disabled = currentStep === CHAPTERS.length - 1;
+      btnNext.textContent = currentStep === CHAPTERS.length - 1 ? 'Alle 5 Fakten gesehen' : 'Nächster Fakt →';
+
+      stepRail.querySelectorAll('.rail-btn').forEach((b, i) => {
+        b.classList.toggle('is-active', i === currentStep);
+      });
+      stepRail.querySelectorAll('.rail-line').forEach((l, i) => {
+        l.classList.toggle('is-lit', i < currentStep);
+      });
+      timelineDock.querySelectorAll('.tl-btn').forEach((b, i) => {
+        b.classList.toggle('is-active', i === currentStep);
+      });
+
+      if (immediate) {
+        renderChapterDOM(ch);
+      } else {
+        chapterStage.classList.add('is-switching');
+        window.setTimeout(() => {
+          renderChapterDOM(ch);
+          chapterStage.classList.remove('is-switching');
+        }, 120);
+      }
+    }
+
+    btnPrev.addEventListener('click', () => setStep(currentStep - 1));
+    btnNext.addEventListener('click', () => setStep(currentStep + 1));
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+        e.preventDefault();
+        setStep(currentStep + 1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        setStep(currentStep - 1);
+      } else if (e.key >= '1' && e.key <= '5') {
+        setStep(parseInt(e.key, 10) - 1);
+      }
+    });
+
+    let lastWheelAt = 0;
+    container.addEventListener('wheel', (e) => {
+      const now = performance.now();
+      if (now - lastWheelAt < 520) return;
+      if (Math.abs(e.deltaY) < 18) return;
+      lastWheelAt = now;
+      if (e.deltaY > 0) setStep(currentStep + 1);
+      else setStep(currentStep - 1);
+    }, { passive: true });
+
+    let isDragging = false;
+    let dragStartX = 0, dragStartY = 0;
+    let targetRotY = 0, targetRotX = 0;
+    let curRotY = 0, curRotX = 0;
+
+    container.addEventListener('pointerdown', (e) => {
+      isDragging = true;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      container.classList.add('is-dragging');
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging) return;
+      const dx = (e.clientX - dragStartX) * 0.002;
+      const dy = (e.clientY - dragStartY) * 0.002;
+      dragStartX = e.clientX;
+      dragStartY = e.clientY;
+      targetRotY = THREE.MathUtils.clamp(targetRotY + dx, -0.2, 0.2);
+      targetRotX = THREE.MathUtils.clamp(targetRotX + dy, -0.12, 0.12);
+    });
+    window.addEventListener('pointerup', () => {
+      isDragging = false;
+      container.classList.remove('is-dragging');
+    });
+
+    setStep(0, true);
+
+    /* ========================================================================
+     * 5. 3D-PROJIZIERTE LABELS
+     * ====================================================================== */
+    const labelItems = [
+      { el: document.getElementById('lblUkraine'), pos: latLonToVec3(48.95, 31.0, 0.12), steps: [0, 1, 2, 3, 4] },
+      { el: document.getElementById('lblPoland'), pos: latLonToVec3(51.4, 20.8, 0.10), steps: [0, 2] },
+      { el: document.getElementById('lblRussia'), pos: latLonToVec3(51.1, 40.5, 0.10), steps: [0, 2, 3, 4] },
+      { el: document.getElementById('lblBlackSea'), pos: latLonToVec3(43.2, 32.8, 0.08), steps: [0, 1, 2, 4] },
+      { el: document.getElementById('lblKyiv'), pos: latLonToVec3(50.45, 30.52, 0.10), steps: [0, 2, 4] },
+      { el: document.getElementById('lblOdesa'), pos: latLonToVec3(46.48, 30.73, 0.10), steps: [1] },
+      { el: document.getElementById('lblSevastopol'), pos: latLonToVec3(44.62, 33.52, 0.10), steps: [1] },
+      { el: document.getElementById('pillStarlink'), pos: starlinkArcs[1].curve.getPoint(0.36), steps: [0, 2, 4] },
+      { el: document.getElementById('pillStarshield'), pos: starshieldArc.curve.getPoint(0.66), steps: [2, 4] },
+      { el: document.getElementById('pillCrimea'), pos: latLonToVec3(44.15, 34.45, 0.25), steps: [1] },
+      { el: document.getElementById('pillWhitelist'), pos: latLonToVec3(47.95, 38.45, 0.28), steps: [3] },
+      { el: document.getElementById('pillSpeed'), pos: interceptorCurve.getPoint(0.60), steps: [4] }
+    ];
+
+    const projVec = new THREE.Vector3();
+    function updateLabels() {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const leftClearance = w > 780 ? 492 : 16;
+
+      labelItems.forEach((item) => {
+        if (!item.steps.includes(currentStep)) {
+          item.el.classList.remove('is-visible');
+          return;
+        }
+        projVec.copy(item.pos);
+        worldGroup.localToWorld(projVec);
+        projVec.project(camera);
+
+        if (projVec.z > 1 || projVec.z < -1) {
+          item.el.classList.remove('is-visible');
+          return;
+        }
+        const sx = (projVec.x * 0.5 + 0.5) * w;
+        const sy = (-projVec.y * 0.5 + 0.5) * h;
+
+        const inBounds = sx > leftClearance && sx < w - 36 && sy > 58 && sy < h - 78;
+        item.el.classList.toggle('is-visible', inBounds);
+        if (inBounds) {
+          item.el.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -50%)`;
+        }
+      });
+    }
+
+    /* ========================================================================
+     * 6. ANIMATIONSLOOP & ZUSTANDS-INTERPOLATION PRO KAPITEL
+     * ====================================================================== */
+    const clock = new THREE.Clock();
+    const dummy = new THREE.Object3D();
+    const zAxis = new THREE.Vector3(0, 0, 1);
+    const ruColorActive = new THREE.Color(0xff6b4a);
+    const ruColorDead = new THREE.Color(0x523a3d);
+    const ruColorCur = new THREE.Color();
+
+    let uaDensityCur = 0.62;
+    let ruBlockedCur = 0.0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      const t = clock.getElapsedTime();
+      const stepAge = (performance.now() - stepEnteredAt) * 0.001;
+
+      // Sanfte Kamera-Interpolation
+      const camLerp = 1 - Math.exp(-dt * 3.4);
+      camera.position.lerp(camTargetPos, camLerp);
+      camCurrentLook.lerp(camTargetLook, camLerp);
+      camera.lookAt(camCurrentLook);
+
+      if (!isDragging) {
+        targetRotY *= Math.exp(-dt * 0.4);
+        targetRotX *= Math.exp(-dt * 0.4);
+      }
+      curRotY += (targetRotY - curRotY) * Math.min(1, dt * 6);
+      curRotX += (targetRotX - curRotX) * Math.min(1, dt * 6);
+      worldGroup.rotation.y = curRotY;
+      worldGroup.rotation.x = curRotX;
+
+      const sLerp = Math.min(1, dt * 4.2);
+
+      // Zielwerte je Kapitel (0..4)
+      const uaDensityTarget = currentStep === 0 ? 0.58 : 1.0;
+      const starshieldTarget = (currentStep === 2 || currentStep === 4) ? 1.0 : (currentStep === 3 ? 0.35 : 0.0);
+      const crimeaFocus = currentStep === 1 ? 1.0 : 0.0;
+      const navalTarget = currentStep === 1 ? 0.88 : 0.0;
+      const polandTarget = currentStep === 2 ? 0.52 : 0.0;
+      const ruVisTarget = currentStep === 3 ? 0.92 : (currentStep === 2 ? 0.55 : 0.0);
+      const ruBlockedTarget = currentStep === 3 ? THREE.MathUtils.clamp((stepAge - 0.85) / 1.35, 0, 1) : 0.0;
+      const interceptorTarget = currentStep === 4 ? 0.94 : 0.0;
+
+      // Ukraine-Terminals (InstancedMesh): bleiben in ALLEN 5 Kapiteln hell aktiv!
+      uaDensityCur += (uaDensityTarget - uaDensityCur) * sLerp;
+      for (let i = 0; i < uaNodes.length; i++) {
+        const n = uaNodes[i];
+        const visible = n.threshold <= uaDensityCur ? 1 : 0;
+        const pulse = 0.78 + 0.28 * Math.sin(t * 2.2 + n.phase);
+        const sc = n.baseScale * pulse * visible;
+        dummy.position.copy(n.pos);
+        dummy.quaternion.setFromUnitVectors(zAxis, n.normal);
+        dummy.scale.set(sc, sc, 1);
+        dummy.updateMatrix();
+        uaInstanced.setMatrixAt(i, dummy.matrix);
+      }
+      uaInstanced.instanceMatrix.needsUpdate = true;
+
+      backboneMats.forEach((m) => {
+        m.opacity += ((currentStep === 0 ? 0.22 : 0.36) - m.opacity) * sLerp;
+      });
+
+      // Krim-Geofence (pulsierend in Kapitel 02)
+      const crimeaPulse = 0.78 + 0.22 * Math.sin(t * 3.0);
+      crimeaFill.material.opacity += ((0.24 + crimeaFocus * 0.36 * crimeaPulse) - crimeaFill.material.opacity) * sLerp;
+      crimeaFenceOuter.material.opacity += ((0.35 + crimeaFocus * 0.58) - crimeaFenceOuter.material.opacity) * sLerp;
+
+      // Seedrohnen-Versuch vor Krim (Kapitel 02)
+      navalDroneMat.opacity += (navalTarget - navalDroneMat.opacity) * sLerp;
+      navalStopMarker.material.opacity += (navalTarget * (0.55 + 0.45 * Math.sin(t * 4.5)) - navalStopMarker.material.opacity) * sLerp;
+
+      // Polen-Versorgung (Kapitel 03)
+      polandArcMats.forEach((m) => {
+        m.opacity += (polandTarget - m.opacity) * sLerp;
+      });
+
+      // Starlink-Satelliten + Signalstrahlen
+      starlinkSats.forEach((s) => {
+        s.t = (s.t + dt * s.speed) % 1;
+        s.mesh.position.copy(starlinkArcs[s.arcIdx].curve.getPoint(s.t));
+      });
+      starlinkBeams.forEach((b, i) => {
+        const pulse = 0.24 + 0.16 * Math.sin(t * 1.9 + i * 1.1);
+        b.mat.opacity += (pulse - b.mat.opacity) * sLerp;
+      });
+
+      // Starshield-Orbit & Gold-Strahlen (ab Kapitel 03)
+      starshieldArc.mat.opacity += (starshieldTarget * 0.72 - starshieldArc.mat.opacity) * sLerp;
+      satGoldMat.opacity += (starshieldTarget - satGoldMat.opacity) * sLerp;
+      starshieldSats.forEach((s) => {
+        s.t = (s.t + dt * s.speed) % 1;
+        s.mesh.position.copy(starshieldArc.curve.getPoint(s.t));
+      });
+      starshieldBeams.forEach((b, i) => {
+        const pulse = starshieldTarget * (0.30 + 0.16 * Math.sin(t * 2.3 + i));
+        b.mat.opacity += (pulse - b.mat.opacity) * sLerp;
+      });
+
+      // Russische Schwarzmarkt-Terminals & Whitelist-Welle (Kapitel 04)
+      ruDiscMat.opacity += (ruVisTarget * (1.0 - ruBlockedCur * 0.62) - ruDiscMat.opacity) * sLerp;
+      ruBlockedCur += (ruBlockedTarget - ruBlockedCur) * Math.min(1, dt * 3.0);
+      ruColorCur.copy(ruColorActive).lerp(ruColorDead, ruBlockedCur);
+      ruDiscMat.color.copy(ruColorCur);
+
+      for (let i = 0; i < ruNodes.length; i++) {
+        const n = ruNodes[i];
+        const flicker = THREE.MathUtils.lerp(0.75 + 0.35 * Math.sin(t * 4.2 + n.phase), 0.58, ruBlockedCur);
+        const sc = n.baseScale * flicker;
+        dummy.position.copy(n.pos);
+        dummy.quaternion.setFromUnitVectors(zAxis, n.normal);
+        dummy.scale.set(sc, sc, 1);
+        dummy.updateMatrix();
+        ruInstanced.setMatrixAt(i, dummy.matrix);
+      }
+      ruInstanced.instanceMatrix.needsUpdate = true;
+
+      if (currentStep === 3) {
+        const cycle = (stepAge % 3.2) / 3.2;
+        const sc = 0.2 + cycle * 4.0;
+        whitelistWave.scale.set(sc, sc, 1);
+        whitelistWave.material.opacity = (1 - cycle) * 0.48;
+      } else {
+        whitelistWave.material.opacity *= Math.exp(-dt * 6);
+      }
+
+      // Abfangdrohne + 160-km/h-Grenze (Kapitel 05)
+      interceptorMat.opacity += (interceptorTarget - interceptorMat.opacity) * sLerp;
+      interceptorDotMat.opacity += (interceptorTarget - interceptorDotMat.opacity) * sLerp;
+      if (currentStep === 4) {
+        const prog = (t * 0.25) % 1.0;
+        interceptorDot.position.copy(interceptorCurve.getPoint(prog));
+        interceptorDotMat.color.setHex(prog > 0.58 ? 0xff7b4d : 0xffd782);
+      }
+
+      updateLabels();
+      composer.render();
+    }
+
+    animate();
+
+    window.addEventListener('resize', () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      composer.setSize(w, h);
+      bloomPass.setSize(w, h);
+    });
+  </script>
+</body>
+</html>

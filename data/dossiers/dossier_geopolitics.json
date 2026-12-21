@@ -93,9 +93,9 @@
                 "metric": "Nur verifizierte Terminals aktiv"
               },
               {
-                "date": "Okt.–Nov. 2026",
-                "title": "Streit über Starshield-Geschwindigkeitslimit",
-                "detail": "Kiew beklagt eine 160-km/h-Grenze bei Abfangdrohnen; Musk verweist auf die Hoheit des US-Militärs über Starshield, Trump und SpaceX bestreiten neue Restriktionen — die strukturelle Abhängigkeit bleibt brisant.",
+                "date": "Okt.–Dez. 2026",
+                "title": "Streit über Starshield-Tempolimit & Kongress-Vorstoss",
+                "detail": "Kiew beklagt eine ~160-km/h-Grenze bei Abfangdrohnen; Musk verweist auf die Hoheit des US-Militärs über Starshield, Weisses Haus und Pentagon bestreiten eine Anordnung. Im Dezember 2026 leiten US-Abgeordnete Untersuchungen ein und bringen am 16. Dez. den «Ukraine Satellite Communications Accountability Act» ein.",
                 "category": "dispute",
                 "metric": "~160 km/h strittiges Tempolimit"
               }
@@ -137,7 +137,7 @@
       },
       "soberVerdict": {
         "whatIsFalseOrDistorted": "Die Behauptung, Musk habe Starlink für die Ukraine abgestellt oder handle im Interesse Russlands, ist faktisch unhaltbar. Über der Krim wurde kein bestehender Dienst gekappt, die Ukraine betreibt seit 2022 über 50'000 Terminals als militärisch-ziviles Rückgrat, und die gemeinsame Whitelist vom Februar 2026 schaltete gezielt russische Schwarzmarkt-Terminals ab.",
-        "legitimateCriticism": "Der geopolitische Kern der Kritik ist hochrelevant: Es ist sicherheitspolitisch heikel, wenn ein einzelner, nicht gewählter Privatunternehmer faktische Schlüsselgewalt über kriegskritische Kommunikationsinfrastruktur besitzt. Verstärkt wurde diese Sorge durch Musks eigenmächtige Friedensvorschläge (Oktober 2022), seine abfällige Tonlage gegenüber dem polnischen Aussenminister Sikorski (März 2025) sowie die bis Ende 2026 anhaltenden Kontroversen um intransparente Geschwindigkeitslimits bei Starshield-Drohneneinsätzen."
+        "legitimateCriticism": "Der geopolitische Kern der Kritik ist hochrelevant: Es ist sicherheitspolitisch heikel, wenn ein einzelner, nicht gewählter Privatunternehmer faktische Schlüsselgewalt über kriegskritische Kommunikationsinfrastruktur besitzt. Verstärkt wurde diese Sorge durch Musks eigenmächtige Friedensvorschläge (Oktober 2022), seine abfällige Tonlage gegenüber dem polnischen Aussenminister Sikorski (März 2025) sowie die bis Dezember 2026 anhaltenden Kontroversen und US-Kongress-Untersuchungen um intransparente Geschwindigkeitslimits bei Starshield-Drohneneinsätzen."
       },
       "sources": [
         {
@@ -169,6 +169,16 @@
           "name": "CNN & Verteidigungsministerium der Ukraine (2026)",
           "detail": "Belegen die im Februar 2026 eingeführte Starlink-Whitelist und die Sperrung unautorisierter russischer Terminals an der Front.",
           "url": "https://edition.cnn.com/2026/02/05/europe/starlink-ukraine-russia-blocked-intl"
+        },
+        {
+          "name": "CSIS (Nov. 2026)",
+          "detail": "Analysiert das ~160-km/h-Limit bei Starshield-Terminals und die strukturelle Abhängigkeit der Ukraine.",
+          "url": "https://www.csis.org/analysis/who-controls-ukraines-starlink-access"
+        },
+        {
+          "name": "RFE/RL (Dez. 2026)",
+          "detail": "Dokumentiert die US-Kongress-Untersuchungen und den am 16. Dezember 2026 eingebrachten Gesetzesentwurf zu den Starshield-Einschränkungen.",
+          "url": "https://www.rferl.org/a/bill-targets-spacex-over-ukraine-satellite-disruptions/33923962.html"
         }
       ]
     },
