@@ -655,11 +655,85 @@
       box-shadow: 0 0 8px currentColor;
     }
 
+    .cinema-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(94, 203, 255, 0.36);
+      background: rgba(12, 34, 56, 0.72);
+      color: #d6f3ff;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: border-color 180ms ease, background-color 180ms ease, box-shadow 200ms ease, color 180ms ease;
+    }
+    .cinema-btn:hover {
+      border-color: rgba(94, 203, 255, 0.72);
+      background: rgba(18, 48, 78, 0.9);
+      color: #ffffff;
+    }
+    .cinema-btn.is-playing {
+      border-color: rgba(114, 218, 255, 0.78);
+      background: rgba(20, 62, 98, 0.88);
+      color: #ffffff;
+      box-shadow: 0 0 18px rgba(94, 203, 255, 0.28);
+    }
+
+    .cinema-time {
+      display: none;
+      padding: 0 4px 0 2px;
+      font-size: 10.5px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.05em;
+      color: rgba(184, 218, 246, 0.82);
+      white-space: nowrap;
+    }
+    .cinema-time.is-visible {
+      display: inline-block;
+    }
+
+    .tl-divider {
+      width: 1px;
+      height: 18px;
+      margin: 0 4px;
+      background: rgba(255, 255, 255, 0.14);
+      flex-shrink: 0;
+    }
+
+    .intro-cta-row {
+      margin-top: 18px;
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .intro-cta-row .scroll-cue {
+      margin-top: 0;
+    }
+    .scroll-cue.is-cinema {
+      border-color: rgba(94, 203, 255, 0.62);
+      background: rgba(16, 48, 78, 0.86);
+      color: #ffffff;
+      box-shadow: 0 0 26px rgba(94, 203, 255, 0.22);
+    }
+    .scroll-cue.is-cinema:hover {
+      border-color: rgba(140, 224, 255, 0.92);
+      background: rgba(22, 64, 102, 0.94);
+      box-shadow: 0 0 32px rgba(94, 203, 255, 0.34);
+    }
+
     .timeline-hint {
       font-size: 10px;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: rgba(164, 188, 214, 0.5);
+      color: rgba(164, 188, 214, 0.56);
       pointer-events: none;
     }
 
@@ -744,12 +818,17 @@
       <span class="verdict-pill">Stark verzerrt · Stand Dez. 2026</span>
       <h1 class="intro-h1">«Hat Elon der Ukraine Starlink wieder weggenommen?»</h1>
       <p class="intro-sub">
-        <strong>Nein</strong> — das Netz läuft seit 2022 ununterbrochen. Scroll langsam durch 5 visualisierte Momente direkt auf der Karte.
+        <strong>Nein</strong> — das Netz läuft seit 2022 ununterbrochen. Erlebe die 5 Momente als ruhigen 3D-Film oder scroll selbst durch die Karte.
       </p>
-      <button type="button" id="startScrollBtn" class="scroll-cue">
-        <span>Zeitreise starten (2022 → 2026)</span>
-        <span class="scroll-arrow">↓</span>
-      </button>
+      <div class="intro-cta-row">
+        <button type="button" id="startCinemaBtn" class="scroll-cue is-cinema">
+          <span>▶ Als Film erleben (~1 Min.)</span>
+        </button>
+        <button type="button" id="startScrollBtn" class="scroll-cue">
+          <span>Selbst scrollen</span>
+          <span class="scroll-arrow">↓</span>
+        </button>
+      </div>
     </section>
 
     <!-- Schwebende On-Map Story-Callouts (docken per Zeigerlinie direkt am 3D-Ort an!) -->
@@ -866,7 +945,10 @@
       </div>
 
       <div class="finale-actions">
-        <button type="button" id="replayBtn" class="action-btn">↑ Zeitreise nochmals erleben</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" id="replayCinemaBtn" class="action-btn">▶ Film nochmals abspielen</button>
+          <button type="button" id="replayBtn" class="action-btn">↑ Zum Start</button>
+        </div>
         <a href="../../index.html" class="action-btn">Alle 16 Fakten →</a>
       </div>
     </section>
@@ -891,10 +973,16 @@
     </div>
   </header>
 
-  <!-- Zentrierte, hauchdünne Zeit-Leiste unten -->
+  <!-- Zentrierte, hauchdünne Zeit-Leiste unten (inkl. Kino-Modus Play/Pause) -->
   <nav class="timeline-bar" aria-label="Zeitleiste 2022 bis 2026">
-    <div class="timeline-hint" id="timelineHint">LANGSAM SCROLLEN ODER ZEITPUNKT WÄHLEN</div>
+    <div class="timeline-hint" id="timelineHint">LANGSAM SCROLLEN ODER ▶ FILM STARTEN</div>
     <div class="timeline-track" id="timelineTrack">
+      <button type="button" id="cinemaToggleBtn" class="cinema-btn" aria-pressed="false" title="Kino-Modus starten oder pausieren (Leertaste)">
+        <span id="cinemaBtnIcon">▶</span>
+        <span id="cinemaBtnLabel">Film</span>
+      </button>
+      <span id="cinemaTime" class="cinema-time">0:00 / 1:07</span>
+      <span class="tl-divider" aria-hidden="true"></span>
       <div class="timeline-progress-wrap">
         <div class="timeline-progress-fill" id="timelineProgress"></div>
       </div>
@@ -1760,18 +1848,127 @@
     const speedBreakMarker = createBreakMarker(speedBreakPt, 0xffb84d, 0.12);
 
     /* ========================================================================
-     * 4. ZEITLEISTE, SCROLL-STEUERUNG & TASTATUR
+     * 4. ZEITLEISTE, KINO-MODUS (AUTO-PLAY) & NAHTLOSE HAND-ÜBERGABE
      * ====================================================================== */
     const timelineTrack = document.getElementById('timelineTrack');
     const timelineProgress = document.getElementById('timelineProgress');
     const topDateText = document.getElementById('topDateText');
     const topDot = document.getElementById('topDot');
     const timelineHint = document.getElementById('timelineHint');
+    const cinemaToggleBtn = document.getElementById('cinemaToggleBtn');
+    const cinemaBtnIcon = document.getElementById('cinemaBtnIcon');
+    const cinemaBtnLabel = document.getElementById('cinemaBtnLabel');
+    const cinemaTimeEl = document.getElementById('cinemaTime');
+
+    // Regie-Zeitplan (~67 Sek.): 3-Sek.-Kamerafahrten + 8–10 Sek. ruhige Lesezeit pro Moment
+    const CINEMA_KEYS = [
+      { t: 0.0,  p: 0.000, ease: true  }, // Start
+      { t: 1.4,  p: 0.000, ease: false }, // kurzer Auftakt
+      { t: 4.4,  p: 0.140, ease: true  }, // Flug in Moment 01 (Viasat -> Cyan-Welle)
+      { t: 12.6, p: 0.195, ease: false }, // 8.2s ruhiges Lesen + Welle vollendet sich
+      { t: 15.8, p: 0.315, ease: true  }, // Flug in Moment 02 (Krim-Zoom)
+      { t: 25.6, p: 0.362, ease: false }, // 9.8s ruhiges Lesen + Seedrohne zur Sperrwand
+      { t: 29.0, p: 0.495, ease: true  }, // Flug in Moment 03 (Starlink + Starshield)
+      { t: 38.8, p: 0.545, ease: false }, // 9.8s ruhiges Lesen + Polen-Pulse & Gold-Orbit
+      { t: 42.0, p: 0.650, ease: true  }, // Flug in Moment 04 (Ostfront Whitelist)
+      { t: 51.0, p: 0.715, ease: false }, // 9.0s ruhiges Lesen + russ. Punkte erlöschen live
+      { t: 54.2, p: 0.825, ease: true  }, // Flug in Moment 05 (~160 km/h)
+      { t: 63.8, p: 0.875, ease: false }, // 9.6s ruhiges Lesen + Abfangdrohnen-Abbruch
+      { t: 67.2, p: 0.995, ease: true  }  // Ausflug ins Fazit & Quellen -> automatischer Stopp
+    ];
+    const CINEMA_TOTAL = CINEMA_KEYS[CINEMA_KEYS.length - 1].t;
+
+    let cinemaPlaying = false;
+    let cinemaTime = 0;
+
+    function formatClock(sec) {
+      const s = Math.max(0, Math.round(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${m}:${r < 10 ? '0' : ''}${r}`;
+    }
+
+    function sampleCinemaProgress(tSec) {
+      if (tSec <= 0) return CINEMA_KEYS[0].p;
+      if (tSec >= CINEMA_TOTAL) return CINEMA_KEYS[CINEMA_KEYS.length - 1].p;
+      for (let i = 0; i < CINEMA_KEYS.length - 1; i++) {
+        const k0 = CINEMA_KEYS[i];
+        const k1 = CINEMA_KEYS[i + 1];
+        if (tSec >= k0.t && tSec <= k1.t) {
+          const raw = (tSec - k0.t) / Math.max(0.0001, k1.t - k0.t);
+          const s = k1.ease ? (raw * raw * (3 - 2 * raw)) : raw;
+          return THREE.MathUtils.lerp(k0.p, k1.p, s);
+        }
+      }
+      return 1;
+    }
+
+    function cinemaTimeForProgress(pVal) {
+      if (pVal <= 0.005) return 0;
+      if (pVal >= 0.96) return 0; // am Ende: sauber von vorne starten
+      for (let i = 0; i < CINEMA_KEYS.length - 1; i++) {
+        const k0 = CINEMA_KEYS[i];
+        const k1 = CINEMA_KEYS[i + 1];
+        if (pVal >= k0.p && pVal <= k1.p) {
+          const span = k1.p - k0.p;
+          const frac = span > 0.0001 ? (pVal - k0.p) / span : 0;
+          return THREE.MathUtils.lerp(k0.t, k1.t, frac);
+        }
+      }
+      return 0;
+    }
+
+    function syncCinemaUI() {
+      cinemaToggleBtn.classList.toggle('is-playing', cinemaPlaying);
+      cinemaToggleBtn.setAttribute('aria-pressed', cinemaPlaying ? 'true' : 'false');
+      cinemaBtnIcon.textContent = cinemaPlaying ? '⏸' : '▶';
+      cinemaBtnLabel.textContent = cinemaPlaying ? 'Pause' : 'Film';
+      cinemaTimeEl.classList.toggle('is-visible', cinemaPlaying);
+      if (cinemaPlaying) {
+        cinemaTimeEl.textContent = `${formatClock(cinemaTime)} / ${formatClock(CINEMA_TOTAL)}`;
+        timelineHint.textContent = 'KINO-MODUS · LEERTASTE ODER SCROLLEN ZUM PAUSIEREN';
+        timelineHint.style.opacity = '0.82';
+      } else {
+        timelineHint.textContent = 'LANGSAM SCROLLEN ODER ▶ FILM STARTEN';
+      }
+    }
+
+    function startCinema(fromStart = false) {
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const curP = THREE.MathUtils.clamp(window.scrollY / maxScroll, 0, 1);
+      cinemaTime = fromStart ? 0.6 : (curP < 0.02 ? 1.2 : cinemaTimeForProgress(curP));
+      cinemaPlaying = true;
+      syncCinemaUI();
+    }
+
+    function pauseCinema() {
+      if (!cinemaPlaying) return;
+      cinemaPlaying = false;
+      syncCinemaUI();
+    }
+
+    function toggleCinema() {
+      if (cinemaPlaying) pauseCinema();
+      else startCinema(false);
+    }
 
     function scrollToProgress(targetP) {
+      pauseCinema();
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       window.scrollTo({ top: targetP * maxScroll, behavior: 'smooth' });
     }
+
+    // Sobald der Nutzer selbst scrollt oder wischt, übergibt der Kino-Modus sofort und ruckelfrei
+    window.addEventListener('wheel', () => { if (cinemaPlaying) pauseCinema(); }, { passive: true });
+    window.addEventListener('touchstart', () => { if (cinemaPlaying) pauseCinema(); }, { passive: true });
+
+    cinemaToggleBtn.addEventListener('click', toggleCinema);
+    document.getElementById('startCinemaBtn').addEventListener('click', () => startCinema(true));
+    document.getElementById('replayCinemaBtn').addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      scrollSmooth = 0;
+      startCinema(true);
+    });
 
     STATIONS.forEach((st) => {
       const btn = document.createElement('button');
@@ -1788,8 +1985,13 @@
     document.getElementById('jumpSourcesBtn').addEventListener('click', () => scrollToProgress(1.0));
     document.getElementById('replayBtn').addEventListener('click', () => scrollToProgress(0.0));
 
-    // Pfeiltasten / Ziffern 0–6 springen sanft zu Stationen
+    // Pfeiltasten, Ziffern 1–5 & Leertaste (Play/Pause)
     window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && !e.target.closest('a, button')) {
+        e.preventDefault();
+        toggleCinema();
+        return;
+      }
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       const curP = window.scrollY / maxScroll;
       let curIdx = 0;
@@ -2017,7 +2219,9 @@
 
       // 5. Fortschrittsleiste & aktive Station unten + Datums-Pill oben
       timelineProgress.style.width = `${(p * 100).toFixed(2)}%`;
-      timelineHint.style.opacity = (1 - ramp01(p, 0.04, 0.14)).toFixed(2);
+      if (!cinemaPlaying) {
+        timelineHint.style.opacity = (1 - ramp01(p, 0.04, 0.14)).toFixed(2);
+      }
 
       let activeStation = STATIONS[0];
       let best = 99;
@@ -2059,7 +2263,22 @@
       const gentleBreath = 0.92 + 0.08 * Math.sin(t * 1.45);
 
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const scrollTarget = THREE.MathUtils.clamp(window.scrollY / maxScroll, 0, 1);
+      let scrollTarget;
+      if (cinemaPlaying) {
+        cinemaTime += dt;
+        if (cinemaTime >= CINEMA_TOTAL) {
+          cinemaTime = CINEMA_TOTAL;
+          scrollTarget = 1.0;
+          window.scrollTo(0, maxScroll);
+          pauseCinema();
+        } else {
+          scrollTarget = sampleCinemaProgress(cinemaTime);
+          window.scrollTo(0, scrollTarget * maxScroll);
+          cinemaTimeEl.textContent = `${formatClock(cinemaTime)} / ${formatClock(CINEMA_TOTAL)}`;
+        }
+      } else {
+        scrollTarget = THREE.MathUtils.clamp(window.scrollY / maxScroll, 0, 1);
+      }
       scrollSmooth += (scrollTarget - scrollSmooth) * (1 - Math.exp(-dt * 6.5));
       const p = scrollSmooth;
 
