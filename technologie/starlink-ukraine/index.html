@@ -698,6 +698,31 @@
       display: inline-block;
     }
 
+    .audio-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(12, 24, 40, 0.68);
+      color: #c8e9ff;
+      font-size: 13px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: border-color 180ms ease, background-color 180ms ease, color 180ms ease, opacity 180ms ease;
+    }
+    .audio-btn:hover {
+      border-color: rgba(94, 203, 255, 0.62);
+      background: rgba(18, 42, 68, 0.88);
+      color: #ffffff;
+    }
+    .audio-btn.is-muted {
+      color: rgba(164, 184, 208, 0.56);
+      border-color: rgba(255, 255, 255, 0.1);
+    }
+
     .tl-divider {
       width: 1px;
       height: 18px;
@@ -807,6 +832,7 @@
       <div id="badgeStarlink" class="micro-badge is-cyan">STARLINK · ZIVIL (550 KM)</div>
       <div id="badgeStarshield" class="micro-badge is-gold">STARSHIELD · US-MILITÄR</div>
       <div id="badgeCrimea" class="micro-badge is-crimson">OFAC-GEOFENCE · SEIT BEGINN GESPERRT</div>
+      <div id="badgeFleet" class="map-tag is-muted" style="color: rgba(255, 178, 160, 0.72); font-size: 9.5px;">SCHWARZMEERFLOTTE</div>
       <div id="badgeDroneStop" class="micro-badge is-crimson">✕ KEIN SIGNAL AN KRIM-GRENZE</div>
       <div id="badgeWhitelist" class="micro-badge is-cyan">WHITELIST · NUR UKRAINE VERIFIZIERT</div>
       <div id="badgeShahed" class="micro-badge is-crimson">SHAHED-ANGRIFF</div>
@@ -818,11 +844,11 @@
       <span class="verdict-pill">Stark verzerrt · Stand Dez. 2026</span>
       <h1 class="intro-h1">«Hat Elon der Ukraine Starlink wieder weggenommen?»</h1>
       <p class="intro-sub">
-        <strong>Nein</strong> — das Netz läuft seit 2022 ununterbrochen. Erlebe die 5 Momente als ruhigen 3D-Film oder scroll selbst durch die Karte.
+        <strong>Nein</strong> — das Netz läuft seit 2022 ununterbrochen. Erlebe die 5 Momente als ruhigen 3D-Film mit Erzählerstimme oder scroll selbst durch die Karte.
       </p>
       <div class="intro-cta-row">
         <button type="button" id="startCinemaBtn" class="scroll-cue is-cinema">
-          <span>▶ Als Film erleben (~1 Min.)</span>
+          <span>▶ Film mit Stimme starten (~3 Min.)</span>
         </button>
         <button type="button" id="startScrollBtn" class="scroll-cue">
           <span>Selbst scrollen</span>
@@ -973,15 +999,16 @@
     </div>
   </header>
 
-  <!-- Zentrierte, hauchdünne Zeit-Leiste unten (inkl. Kino-Modus Play/Pause) -->
+  <!-- Zentrierte, hauchdünne Zeit-Leiste unten (inkl. Kino-Modus Play/Pause & Stimme) -->
   <nav class="timeline-bar" aria-label="Zeitleiste 2022 bis 2026">
-    <div class="timeline-hint" id="timelineHint">LANGSAM SCROLLEN ODER ▶ FILM STARTEN</div>
+    <div class="timeline-hint" id="timelineHint">LANGSAM SCROLLEN ODER ▶ FILM MIT STIMME STARTEN</div>
     <div class="timeline-track" id="timelineTrack">
       <button type="button" id="cinemaToggleBtn" class="cinema-btn" aria-pressed="false" title="Kino-Modus starten oder pausieren (Leertaste)">
         <span id="cinemaBtnIcon">▶</span>
         <span id="cinemaBtnLabel">Film</span>
       </button>
-      <span id="cinemaTime" class="cinema-time">0:00 / 1:07</span>
+      <button type="button" id="audioToggleBtn" class="audio-btn" aria-pressed="true" aria-label="Erzählerstimme ein- oder ausschalten" title="Erzählerstimme ein/aus (M)">🔊</button>
+      <span id="cinemaTime" class="cinema-time">0:00 / 2:59</span>
       <span class="tl-divider" aria-hidden="true"></span>
       <div class="timeline-progress-wrap">
         <div class="timeline-progress-fill" id="timelineProgress"></div>
@@ -1606,7 +1633,307 @@
     const ruInstanced = new THREE.InstancedMesh(discGeo, ruDiscMat, ruNodes.length);
     worldGroup.add(ruInstanced);
 
-    /* ---- 3.5 ZWEI ORBIT-EBENEN AM HORIZONT (Starlink Cyan + Starshield Gold) ---- */
+    // Sanfte Orbital-Beleuchtung für metallische 3D-Satelliten, Solarflügel, Schiffe & Drohnen
+    const sunLight = new THREE.DirectionalLight(0xeef6ff, 2.2);
+    sunLight.position.set(12, 16, 18);
+    scene.add(sunLight);
+    scene.add(new THREE.HemisphereLight(0x8ec8ff, 0x0b1628, 0.95));
+
+    // Hilfsfunktionen: Detaillierte, erkennbare 3D-Miniatur-Modelle (federleicht, 0 externe Assets)
+    function makeModelController(group) {
+      const mats = [];
+      group.traverse((obj) => {
+        if (obj.material) {
+          const arr = Array.isArray(obj.material) ? obj.material : [obj.material];
+          arr.forEach((m) => {
+            m.transparent = true;
+            mats.push({ m, base: m.opacity ?? 1 });
+          });
+        }
+      });
+      return {
+        group,
+        setOpacity(a) {
+          const clamped = THREE.MathUtils.clamp(a, 0, 1);
+          group.visible = clamped > 0.015;
+          mats.forEach(({ m, base }) => { m.opacity = base * clamped; });
+        }
+      };
+    }
+
+    // 1) Starlink V2-Mini Satellit: Flaches Chassis + ausgeklappter Saphir-Solarflügel mit Zellgitter + Cyan-Phased-Array
+    function createStarlinkSatellite() {
+      const g = new THREE.Group();
+      const chassis = new THREE.Mesh(
+        new THREE.BoxGeometry(0.14, 0.022, 0.085),
+        new THREE.MeshStandardMaterial({ color: 0xdbe9f6, metalness: 0.65, roughness: 0.3, emissive: 0x1a4a6e, emissiveIntensity: 0.45 })
+      );
+      g.add(chassis);
+
+      // Leuchtende Phased-Array-Antennen-Unterseite (Richtung Erde)
+      const arrayMat = new THREE.MeshBasicMaterial({ color: 0x8be4ff, opacity: 0.92 });
+      const array = new THREE.Mesh(new THREE.PlaneGeometry(0.11, 0.062), arrayMat);
+      array.rotation.x = Math.PI / 2;
+      array.position.y = -0.013;
+      g.add(array);
+
+      // Ausgeklappter Solarflügel + feine Solarzellen-Linien
+      const wing = new THREE.Mesh(
+        new THREE.BoxGeometry(0.36, 0.008, 0.105),
+        new THREE.MeshStandardMaterial({ color: 0x1c568c, metalness: 0.5, roughness: 0.25, emissive: 0x1e6ea8, emissiveIntensity: 0.65 })
+      );
+      wing.position.set(0.24, 0.012, 0);
+      wing.rotation.z = 0.14;
+      g.add(wing);
+
+      const wingEdge = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(0.36, 0.009, 0.106)),
+        new THREE.LineBasicMaterial({ color: 0x8ce2ff, opacity: 0.85 })
+      );
+      wingEdge.position.copy(wing.position);
+      wingEdge.rotation.copy(wing.rotation);
+      g.add(wingEdge);
+
+      // Kleiner Cyan-Laser-Beacon
+      const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.018, 10, 10), new THREE.MeshBasicMaterial({ color: 0xdaf6ff }));
+      beacon.position.set(-0.075, 0.005, 0);
+      g.add(beacon);
+
+      return makeModelController(g);
+    }
+
+    // 2) Starshield Militär-Satellit: Kantiges gepanzertes Bus-Gehäuse + doppelte goldene Flügel + Optik-Sensor
+    function createStarshieldSatellite() {
+      const g = new THREE.Group();
+      const bus = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.075, 0.088, 0.09, 6),
+        new THREE.MeshStandardMaterial({ color: 0x453a28, metalness: 0.78, roughness: 0.28, emissive: 0x705018, emissiveIntensity: 0.55 })
+      );
+      g.add(bus);
+
+      const goldTrim = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.CylinderGeometry(0.077, 0.090, 0.092, 6)),
+        new THREE.LineBasicMaterial({ color: 0xf6cf74, opacity: 0.95 })
+      );
+      g.add(goldTrim);
+
+      // Symmetrische Doppel-Solarflügel mit Goldrahmen
+      [-1, 1].forEach((side) => {
+        const wing = new THREE.Mesh(
+          new THREE.BoxGeometry(0.24, 0.009, 0.10),
+          new THREE.MeshStandardMaterial({ color: 0x3a2c14, metalness: 0.65, roughness: 0.25, emissive: 0x8a6420, emissiveIntensity: 0.68 })
+        );
+        wing.position.set(side * 0.20, 0, 0);
+        g.add(wing);
+
+        const edge = new THREE.LineSegments(
+          new THREE.EdgesGeometry(new THREE.BoxGeometry(0.242, 0.011, 0.102)),
+          new THREE.LineBasicMaterial({ color: 0xffe29c, opacity: 0.92 })
+        );
+        edge.position.copy(wing.position);
+        g.add(edge);
+      });
+
+      // Abwärts gerichtete Aufklärungs-/Laser-Optik
+      const sensor = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.032, 0.024, 0.055, 12),
+        new THREE.MeshStandardMaterial({ color: 0xf2bf5e, metalness: 0.85, roughness: 0.2, emissive: 0xb88628, emissiveIntensity: 0.75 })
+      );
+      sensor.position.y = -0.065;
+      g.add(sensor);
+
+      return makeModelController(g);
+    }
+
+    // 3) Hoher klassischer Viasat-Satellit (Moment 01: ein einzelner anfälliger Parabol-Satellit mit roter Störung)
+    function createViasatSatellite() {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(
+        new THREE.BoxGeometry(0.14, 0.13, 0.14),
+        new THREE.MeshStandardMaterial({ color: 0x56322d, metalness: 0.6, roughness: 0.35, emissive: 0x7a2418, emissiveIntensity: 0.55 })
+      );
+      g.add(body);
+      g.add(new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(0.144, 0.134, 0.144)),
+        new THREE.LineBasicMaterial({ color: 0xff7b61, opacity: 0.9 })
+      ));
+
+      // Breite Doppel-Solarflügel (klassischer GEO-Satellit)
+      [-1, 1].forEach((side) => {
+        const wing = new THREE.Mesh(
+          new THREE.BoxGeometry(0.32, 0.01, 0.11),
+          new THREE.MeshStandardMaterial({ color: 0x3b2220, metalness: 0.5, roughness: 0.3, emissive: 0x6b241c, emissiveIntensity: 0.45 })
+        );
+        wing.position.set(side * 0.25, 0, 0);
+        g.add(wing);
+        const wEdge = new THREE.LineSegments(
+          new THREE.EdgesGeometry(new THREE.BoxGeometry(0.322, 0.012, 0.112)),
+          new THREE.LineBasicMaterial({ color: 0xff8a70, opacity: 0.75 })
+        );
+        wEdge.position.copy(wing.position);
+        g.add(wEdge);
+      });
+
+      // Parabol-Schüssel nach unten gerichtet
+      const dish = new THREE.Mesh(
+        new THREE.ConeGeometry(0.11, 0.055, 18, 1, true),
+        new THREE.MeshStandardMaterial({ color: 0xff9278, metalness: 0.7, roughness: 0.25, side: THREE.DoubleSide, emissive: 0x9e2a1a, emissiveIntensity: 0.6 })
+      );
+      dish.position.y = -0.10;
+      g.add(dish);
+
+      return makeModelController(g);
+    }
+
+    // 4) Ukrainische Seedrohne (Sea Baby / Magura Silhouette mit kleiner Starlink-Flachantenne am Heck)
+    function createNavalDrone() {
+      const g = new THREE.Group();
+      // Schlanker Keil-Rumpf (Nase entlang +Z)
+      const hullShape = new THREE.Shape();
+      hullShape.moveTo(0, 0.13);
+      hullShape.lineTo(0.036, 0.02);
+      hullShape.lineTo(0.030, -0.10);
+      hullShape.lineTo(-0.030, -0.10);
+      hullShape.lineTo(-0.036, 0.02);
+      hullShape.closePath();
+
+      const hullGeo = new THREE.ExtrudeGeometry(hullShape, { depth: 0.022, bevelEnabled: false });
+      hullGeo.rotateX(Math.PI / 2);
+      const hull = new THREE.Mesh(
+        hullGeo,
+        new THREE.MeshStandardMaterial({ color: 0xbfd4e6, metalness: 0.6, roughness: 0.3, emissive: 0x3a6a8a, emissiveIntensity: 0.55 })
+      );
+      g.add(hull);
+
+      // Kleine weisse Starlink-Flachantenne auf dem Rücken
+      const dish = new THREE.Mesh(
+        new THREE.BoxGeometry(0.038, 0.008, 0.048),
+        new THREE.MeshBasicMaterial({ color: 0xdff6ff })
+      );
+      dish.position.set(0, 0.012, -0.035);
+      g.add(dish);
+
+      // Zartes Heck-Kielwasser-Glühen
+      const wake = new THREE.Mesh(
+        new THREE.ConeGeometry(0.024, 0.11, 8),
+        new THREE.MeshBasicMaterial({ color: 0xffb396, opacity: 0.65 })
+      );
+      wake.rotation.x = Math.PI / 2;
+      wake.position.set(0, 0, -0.14);
+      g.add(wake);
+
+      return makeModelController(g);
+    }
+
+    // 5) Stilisierte russische Schwarzmeerflotten-Schiffe vor Sewastopol (Moment 02)
+    function createFleetShip(scale = 1.0) {
+      const g = new THREE.Group();
+      const hull = new THREE.Mesh(
+        new THREE.BoxGeometry(0.042 * scale, 0.022 * scale, 0.17 * scale),
+        new THREE.MeshStandardMaterial({ color: 0x5c3636, metalness: 0.55, roughness: 0.35, emissive: 0x6b221e, emissiveIntensity: 0.55 })
+      );
+      g.add(hull);
+      const bridge = new THREE.Mesh(
+        new THREE.BoxGeometry(0.03 * scale, 0.032 * scale, 0.055 * scale),
+        new THREE.MeshStandardMaterial({ color: 0x784444, metalness: 0.6, roughness: 0.3, emissive: 0x852a22, emissiveIntensity: 0.6 })
+      );
+      bridge.position.set(0, 0.024 * scale, -0.015 * scale);
+      g.add(bridge);
+      const outline = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(0.044 * scale, 0.024 * scale, 0.174 * scale)),
+        new THREE.LineBasicMaterial({ color: 0xff8268, opacity: 0.85 })
+      );
+      g.add(outline);
+      return makeModelController(g);
+    }
+
+    // 6) Stilisierte Starlink-Bodenantennen an wichtigen Hubs (Polen & Ukraine, Moment 03)
+    function createGroundDish() {
+      const g = new THREE.Group();
+      const mast = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.008, 0.012, 0.07, 6),
+        new THREE.MeshBasicMaterial({ color: 0x7acbff, opacity: 0.85 })
+      );
+      mast.position.y = 0.035;
+      g.add(mast);
+
+      const panel = new THREE.Mesh(
+        new THREE.BoxGeometry(0.095, 0.01, 0.068),
+        new THREE.MeshStandardMaterial({ color: 0xe6f7ff, metalness: 0.4, roughness: 0.2, emissive: 0x4db8f0, emissiveIntensity: 0.72 })
+      );
+      panel.position.y = 0.078;
+      panel.rotation.x = -0.35;
+      g.add(panel);
+
+      return makeModelController(g);
+    }
+
+    // 7) Russische Shahed-136 Deltaflügel-Drohne (Moment 05)
+    function createShahedDrone() {
+      const g = new THREE.Group();
+      const delta = new THREE.Shape();
+      delta.moveTo(0, 0.14);      // spitze Nase (+Z nach Rotation)
+      delta.lineTo(0.11, -0.09);  // rechter Deltaflügel
+      delta.lineTo(0.03, -0.07);
+      delta.lineTo(0, -0.10);
+      delta.lineTo(-0.03, -0.07);
+      delta.lineTo(-0.11, -0.09); // linker Deltaflügel
+      delta.closePath();
+
+      const wingGeo = new THREE.ExtrudeGeometry(delta, { depth: 0.016, bevelEnabled: false });
+      wingGeo.rotateX(Math.PI / 2);
+      const wing = new THREE.Mesh(
+        wingGeo,
+        new THREE.MeshStandardMaterial({ color: 0xff6e54, metalness: 0.45, roughness: 0.28, emissive: 0xd9351c, emissiveIntensity: 0.9 })
+      );
+      g.add(wing);
+
+      const wingEdge = new THREE.LineSegments(
+        new THREE.EdgesGeometry(wingGeo),
+        new THREE.LineBasicMaterial({ color: 0xffc6b8, opacity: 0.95 })
+      );
+      g.add(wingEdge);
+
+      // Doppel-Flügelspitzen-Leitwerke
+      [-0.105, 0.105].forEach((xPos) => {
+        const fin = new THREE.Mesh(
+          new THREE.BoxGeometry(0.01, 0.048, 0.05),
+          new THREE.MeshBasicMaterial({ color: 0xffb39e })
+        );
+        fin.position.set(xPos, 0.014, -0.078);
+        g.add(fin);
+      });
+
+      g.scale.setScalar(1.55);
+      return makeModelController(g);
+    }
+
+    // 8) Schnelle ukrainische Abfangdrohne (Moment 05: schlanker Pfeilflügler)
+    function createInterceptorDrone() {
+      const g = new THREE.Group();
+      const bodyMat = new THREE.MeshStandardMaterial({ color: 0xffe49c, metalness: 0.5, roughness: 0.22, emissive: 0xe6a630, emissiveIntensity: 0.95, transparent: true });
+      const fuselage = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.21, 8), bodyMat);
+      fuselage.rotation.x = Math.PI / 2;
+      g.add(fuselage);
+
+      const wing = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.011, 0.05), bodyMat);
+      wing.position.set(0, 0, -0.02);
+      g.add(wing);
+
+      const wingEdge = new THREE.LineSegments(
+        new THREE.EdgesGeometry(new THREE.BoxGeometry(0.202, 0.013, 0.052)),
+        new THREE.LineBasicMaterial({ color: 0xfff5d6, opacity: 0.92 })
+      );
+      wingEdge.position.copy(wing.position);
+      g.add(wingEdge);
+
+      g.scale.setScalar(1.55);
+      const ctrl = makeModelController(g);
+      ctrl.bodyMat = bodyMat;
+      return ctrl;
+    }
+
+    /* ---- 3.5 ZWEI ORBIT-EBENEN AM HORIZONT (Starlink V2-Mini + Starshield Militär) ---- */
     const orbitGroup = new THREE.Group();
     worldGroup.add(orbitGroup);
 
@@ -1628,13 +1955,12 @@
     ];
     starlinkArcs.forEach((a) => orbitGroup.add(a.line));
 
+    // 8 echte 3D-Starlink-V2-Mini-Satelliten mit Solarflügeln
     const starlinkSats = [];
-    const satGeo = new THREE.SphereGeometry(0.056, 14, 14);
-    const satCyanMat = new THREE.MeshBasicMaterial({ color: 0xc2f0ff });
     for (let i = 0; i < 8; i++) {
-      const mesh = new THREE.Mesh(satGeo, satCyanMat);
-      orbitGroup.add(mesh);
-      starlinkSats.push({ mesh, arcIdx: i % starlinkArcs.length, t: (i / 8 + 0.06) % 1, speed: 0.02 + (i % 3) * 0.0045 });
+      const sat = createStarlinkSatellite();
+      orbitGroup.add(sat.group);
+      starlinkSats.push({ sat, arcIdx: i % starlinkArcs.length, t: (i / 8 + 0.06) % 1, speed: 0.017 + (i % 3) * 0.0035 });
     }
 
     // Cyan-Signalstrahlen zur Ukraine
@@ -1652,7 +1978,7 @@
       starlinkBeams.push({ mat });
     });
 
-    // Hilfsfunktion: Ruhiger, selbsterklärender 3D-Bruch-/Sperr-Marker (feiner Ring + X, kein Aufblähen!)
+    // Hilfsfunktion: Ruhiger, selbsterklärender 3D-Bruch-/Sperr-Marker (feiner Ring + X)
     function createBreakMarker(pos, colorHex, size = 0.11) {
       const group = new THREE.Group();
       group.position.copy(pos);
@@ -1664,32 +1990,27 @@
         depthWrite: false,
         blending: THREE.AdditiveBlending
       });
-      const ring = new THREE.Mesh(new THREE.RingGeometry(size * 0.82, size, 28), ringMat);
-      group.add(ring);
+      group.add(new THREE.Mesh(new THREE.RingGeometry(size * 0.82, size, 28), ringMat));
 
       const d = size * 0.44;
       const crossPts = [
         new THREE.Vector3(-d, -d, 0), new THREE.Vector3(d, d, 0),
         new THREE.Vector3(-d, d, 0),  new THREE.Vector3(d, -d, 0)
       ];
-      const crossMat = new THREE.LineBasicMaterial({
-        color: colorHex,
-        transparent: true,
-        opacity: 0.0,
-        blending: THREE.AdditiveBlending
-      });
+      const crossMat = new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending });
       group.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(crossPts), crossMat));
       worldGroup.add(group);
       return {
         group,
         setOpacity(a) {
+          group.visible = a > 0.015;
           ringMat.opacity = a * 0.85;
           crossMat.opacity = a;
         }
       };
     }
 
-    // Illegale rote russische Uplink-Strahlen: vor Whitelist durchgehend -> ab Feb. 2026 sichtbar in der Luft gekappt (Stummel + X)
+    // Illegale rote russische Uplink-Strahlen: vor Whitelist durchgehend -> ab Feb. 2026 gekappt (Stummel + X)
     const ruUplinks = [];
     [[48.2, 38.6], [47.4, 37.8], [46.9, 36.2]].forEach(([lat, lon], idx) => {
       const ground = latLonToVec3(lat, lon, 0.05);
@@ -1708,21 +2029,23 @@
       ruUplinks.push({ fullMat, stubMat, cutMarker });
     });
 
-    // Starshield-Orbit (Gold, höherer US-Militär-Layer, zündet ab Moment 03)
+    // Starshield-Orbit (Gold, höherer US-Militär-Layer mit gepanzerten 3D-Satelliten + Laser-Mesh)
     const starshieldArc = createOrbitalArc(53.4, 2.38, 0xf2bf5e, 0.0);
     orbitGroup.add(starshieldArc.line);
 
     const starshieldSats = [];
-    const satGoldMat = new THREE.MeshBasicMaterial({ color: 0xffe4a8, transparent: true, opacity: 0 });
-    const satGoldRingMat = new THREE.MeshBasicMaterial({ color: 0xf2bf5e, side: THREE.DoubleSide, transparent: true, opacity: 0 });
     for (let i = 0; i < 4; i++) {
-      const g = new THREE.Group();
-      g.add(new THREE.Mesh(new THREE.SphereGeometry(0.068, 14, 14), satGoldMat));
-      const ring = new THREE.Mesh(new THREE.RingGeometry(0.10, 0.125, 24), satGoldRingMat);
-      g.add(ring);
-      orbitGroup.add(g);
-      starshieldSats.push({ mesh: g, t: 0.16 + i * 0.22, speed: 0.014 });
+      const sat = createStarshieldSatellite();
+      orbitGroup.add(sat.group);
+      starshieldSats.push({ sat, t: 0.15 + i * 0.23, speed: 0.012 });
     }
+
+    // Inter-Satelliten-Gold-Laser-Mesh zwischen benachbarten Starshield-Satelliten
+    const starshieldLaserGeo = new THREE.BufferGeometry().setFromPoints(
+      Array.from({ length: 6 }, () => new THREE.Vector3())
+    );
+    const starshieldLaserMat = new THREE.LineBasicMaterial({ color: 0xffe29c, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending });
+    orbitGroup.add(new THREE.LineSegments(starshieldLaserGeo, starshieldLaserMat));
 
     const starshieldBeams = [];
     [[50.45, 30.52], [48.46, 35.05], [47.84, 35.14]].forEach(([lat, lon], idx) => {
@@ -1733,14 +2056,19 @@
       starshieldBeams.push({ mat });
     });
 
-    /* ---- 3.6 RUHIGE, DAUERHAFT LESBARE ZUSTANDS-GRAFIKEN PRO MOMENT (Option C) ---- */
+    /* ---- 3.6 DETAILLIERTE 3D-KONTEXT-OBJEKTE PRO MOMENT ---- */
 
-    // [Moment 01] Gebrochener roter Viasat-Satellitenstrahl neben Kyjiw (bleibend sichtbar, ruhig — kein Radar-Ring!)
+    // [Moment 01] Hoher klassischer Viasat-Satellit + gebrochener roter Strahl neben Kyjiw
     const viasatGround = latLonToVec3(49.85, 32.15, 0.06);
-    const viasatTop = latLonToVec3(51.45, 33.45, 2.05);
+    const viasatTop = latLonToVec3(51.45, 33.45, 2.25);
     const viasatBreakPt = viasatGround.clone().lerp(viasatTop, 0.44);
     const viasatGapLow = viasatGround.clone().lerp(viasatTop, 0.34);
     const viasatGapHigh = viasatGround.clone().lerp(viasatTop, 0.54);
+
+    const viasatSat = createViasatSatellite();
+    viasatSat.group.position.copy(viasatTop);
+    viasatSat.group.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), surfaceNormalAt(viasatTop));
+    worldGroup.add(viasatSat.group);
 
     const viasatTopMat = new THREE.LineDashedMaterial({ color: 0xff6242, transparent: true, opacity: 0.0, dashSize: 0.09, gapSize: 0.065 });
     const viasatTopLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([viasatGapHigh, viasatTop]), viasatTopMat);
@@ -1754,7 +2082,7 @@
 
     const viasatBreakMarker = createBreakMarker(viasatBreakPt, 0xff664a, 0.125);
 
-    // [Moment 02] Seedrohne Odesa -> ruhiger, fester roter Sperr-Punkt (X) vor der Krim-Wand
+    // [Moment 02] 3D-Seedrohne Odesa -> Krim-Sperrwand + stilisierte russische Schwarzmeerflotte vor Sewastopol
     const navalDroneCurve = new THREE.CatmullRomCurve3([
       latLonToVec3(46.45, 30.78, 0.055),
       latLonToVec3(45.88, 31.38, 0.055),
@@ -1766,14 +2094,25 @@
     navalDroneLine.computeLineDistances();
     worldGroup.add(navalDroneLine);
 
-    const navalDroneDotMat = new THREE.MeshBasicMaterial({ color: 0xffd2b8, transparent: true, opacity: 0.0 });
-    const navalDroneDot = new THREE.Mesh(new THREE.SphereGeometry(0.05, 14, 14), navalDroneDotMat);
-    worldGroup.add(navalDroneDot);
+    const navalDroneModel = createNavalDrone();
+    worldGroup.add(navalDroneModel.group);
 
     const navalEndPt = navalDroneCurve.getPoint(1.0);
     const navalStopMarker = createBreakMarker(navalEndPt.clone().add(new THREE.Vector3(0, 0, 0.05)), 0xff6242, 0.115);
 
-    // [Moment 03] Polnische Versorgungs-Bögen + sanfte Licht-Impulse (Warschau -> Ukraine)
+    // 3 stilisierte Kriegsschiffe der russischen Schwarzmeerflotte in der Bucht vor Sewastopol
+    const fleetShips = [];
+    [[44.68, 33.18, 1.0, 0.35], [44.52, 33.08, 0.85, -0.2], [44.44, 33.32, 0.78, 0.7]].forEach(([lat, lon, sc, yaw]) => {
+      const ship = createFleetShip(sc);
+      const pos = latLonToVec3(lat, lon, 0.048);
+      ship.group.position.copy(pos);
+      ship.group.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), surfaceNormalAt(pos));
+      ship.group.rotateY(yaw);
+      worldGroup.add(ship.group);
+      fleetShips.push(ship);
+    });
+
+    // [Moment 03] Polnische Versorgungs-Bögen + 3D-Starlink-Bodenantennen (Dishes) an den Hubs
     const polandCurves = [];
     const polandArcMats = [];
     const polandPulses = [];
@@ -1793,13 +2132,23 @@
       polandPulses.push({ mesh: pMesh, mat: pMat, curve, offset: idx * 0.33 });
     });
 
-    // [Moment 04] Ruhige Cyan-Whitelist-Filterlinie entlang der Front (ersetzt aufblähenden Kreis!)
+    const groundDishes = [];
+    [[52.23, 21.01], [49.84, 24.03], [50.45, 30.52], [48.46, 35.05], [46.48, 30.73]].forEach(([lat, lon]) => {
+      const dish = createGroundDish();
+      const pos = latLonToVec3(lat, lon, 0.042);
+      dish.group.position.copy(pos);
+      dish.group.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), surfaceNormalAt(pos));
+      worldGroup.add(dish.group);
+      groundDishes.push(dish);
+    });
+
+    // [Moment 04] Ruhige Cyan-Whitelist-Filterlinie entlang der Front
     const whitelistCurtain = createGeofenceCurtain(FRONTLINE_CURVE, 0.28, [0.34, 0.84, 1.0]);
     worldGroup.add(whitelistCurtain);
     const whitelistLine = makeSurfaceLine(FRONTLINE_CURVE, 0x8ce2ff, 0.0, 0.052, false);
     worldGroup.add(whitelistLine);
 
-    // [Moment 05] Russische Shahed-Angriffsbahn vs. ukrainische Abfangdrohne + ruhiger 160-km/h-Bruchpunkt!
+    // [Moment 05] 3D-Shahed-Deltaflügel-Drohne vs. 3D-Abfangdrohne + ruhiger 160-km/h-Bruchpunkt
     const shahedCurve = new THREE.CatmullRomCurve3([
       latLonToVec3(49.2, 39.6, 0.22),
       latLonToVec3(49.6, 36.8, 0.34),
@@ -1811,9 +2160,8 @@
     shahedLine.computeLineDistances();
     worldGroup.add(shahedLine);
 
-    const shahedDotMat = new THREE.MeshBasicMaterial({ color: 0xff785a, transparent: true, opacity: 0.0 });
-    const shahedDot = new THREE.Mesh(new THREE.SphereGeometry(0.052, 12, 12), shahedDotMat);
-    worldGroup.add(shahedDot);
+    const shahedModel = createShahedDrone();
+    worldGroup.add(shahedModel.group);
 
     const interceptorOkCurve = new THREE.CatmullRomCurve3([
       latLonToVec3(48.46, 35.05, 0.08),
@@ -1833,22 +2181,19 @@
     interceptorDropLine.computeLineDistances();
     worldGroup.add(interceptorDropLine);
 
-    const interceptorDotMat = new THREE.MeshBasicMaterial({ color: 0xffdb84, transparent: true, opacity: 0.0 });
-    const interceptorDot = new THREE.Mesh(new THREE.SphereGeometry(0.07, 16, 16), interceptorDotMat);
-    worldGroup.add(interceptorDot);
+    const interceptorModel = createInterceptorDrone();
+    worldGroup.add(interceptorModel.group);
 
-    // Dynamischer goldener Starshield-Beam zur Abfangdrohne (bricht ab > 160 km/h ab!)
     const interceptorBeamGeo = new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), new THREE.Vector3()]);
     const interceptorBeamMat = new THREE.LineBasicMaterial({ color: 0xf2bf5e, transparent: true, opacity: 0.0, blending: THREE.AdditiveBlending });
     const interceptorBeam = new THREE.Line(interceptorBeamGeo, interceptorBeamMat);
     worldGroup.add(interceptorBeam);
 
-    // Ruhiger bernsteinfarbener Bruch-Marker (X) am exakten 160-km/h-Knickpunkt
     const speedBreakPt = interceptorOkCurve.getPoint(1.0);
     const speedBreakMarker = createBreakMarker(speedBreakPt, 0xffb84d, 0.12);
 
     /* ========================================================================
-     * 4. ZEITLEISTE, KINO-MODUS (AUTO-PLAY) & NAHTLOSE HAND-ÜBERGABE
+     * 4. ZEITLEISTE, KINO-MODUS & SYNCHRONE ERZÄHLERSTIMME (MP3)
      * ====================================================================== */
     const timelineTrack = document.getElementById('timelineTrack');
     const timelineProgress = document.getElementById('timelineProgress');
@@ -1859,27 +2204,121 @@
     const cinemaBtnIcon = document.getElementById('cinemaBtnIcon');
     const cinemaBtnLabel = document.getElementById('cinemaBtnLabel');
     const cinemaTimeEl = document.getElementById('cinemaTime');
+    const audioToggleBtn = document.getElementById('audioToggleBtn');
 
-    // Regie-Zeitplan (~67 Sek.): 3-Sek.-Kamerafahrten + 8–10 Sek. ruhige Lesezeit pro Moment
+    // Exakt auf die 7 gemessenen Voiceover-Clips abgestimmter Regie-Zeitplan (~2:59 Min.)
     const CINEMA_KEYS = [
-      { t: 0.0,  p: 0.000, ease: true  }, // Start
-      { t: 1.4,  p: 0.000, ease: false }, // kurzer Auftakt
-      { t: 4.4,  p: 0.140, ease: true  }, // Flug in Moment 01 (Viasat -> Cyan-Welle)
-      { t: 12.6, p: 0.195, ease: false }, // 8.2s ruhiges Lesen + Welle vollendet sich
-      { t: 15.8, p: 0.315, ease: true  }, // Flug in Moment 02 (Krim-Zoom)
-      { t: 25.6, p: 0.362, ease: false }, // 9.8s ruhiges Lesen + Seedrohne zur Sperrwand
-      { t: 29.0, p: 0.495, ease: true  }, // Flug in Moment 03 (Starlink + Starshield)
-      { t: 38.8, p: 0.545, ease: false }, // 9.8s ruhiges Lesen + Polen-Pulse & Gold-Orbit
-      { t: 42.0, p: 0.650, ease: true  }, // Flug in Moment 04 (Ostfront Whitelist)
-      { t: 51.0, p: 0.715, ease: false }, // 9.0s ruhiges Lesen + russ. Punkte erlöschen live
-      { t: 54.2, p: 0.825, ease: true  }, // Flug in Moment 05 (~160 km/h)
-      { t: 63.8, p: 0.875, ease: false }, // 9.6s ruhiges Lesen + Abfangdrohnen-Abbruch
-      { t: 67.2, p: 0.995, ease: true  }  // Ausflug ins Fazit & Quellen -> automatischer Stopp
+      { t: 0.0,   p: 0.000, ease: true  }, // Start (00_intro.mp3: 12.96s)
+      { t: 10.6,  p: 0.005, ease: false }, // ruhige Einstiegs-Präsenz
+      { t: 13.8,  p: 0.140, ease: true  }, // Flug in Moment 01 (01_feb2022.mp3: 22.58s)
+      { t: 37.2,  p: 0.200, ease: false }, // Viasat-Ausfall -> Cyan-Aktivierungswelle
+      { t: 40.4,  p: 0.315, ease: true  }, // Zoom in Moment 02 (02_sept2022.mp3: 31.85s)
+      { t: 73.2,  p: 0.365, ease: false }, // Krim-Sperrwand, Seedrohne & Schwarzmeerflotte
+      { t: 76.6,  p: 0.495, ease: true  }, // Aufzug in Moment 03 (03_2023_25.mp3: 26.76s)
+      { t: 104.2, p: 0.550, ease: false }, // Polen-Dishes + Starlink & goldener Starshield-Orbit
+      { t: 107.4, p: 0.650, ease: true  }, // Flug in Moment 04 (04_feb2026.mp3: 21.89s)
+      { t: 130.2, p: 0.720, ease: false }, // Whitelist-Barriere & gekappte russ. Uplinks
+      { t: 133.4, p: 0.825, ease: true  }, // Schwenk in Moment 05 (05_ende2026.mp3: 22.18s)
+      { t: 156.5, p: 0.878, ease: false }, // Shahed-Deltaflügel vs. 160-km/h-Abfangdrohne
+      { t: 159.8, p: 0.995, ease: true  }, // Ausflug ins Fazit (06_fazit.mp3: 18.62s)
+      { t: 179.4, p: 1.000, ease: false }  // ruhiger Abschluss & Stopp
     ];
     const CINEMA_TOTAL = CINEMA_KEYS[CINEMA_KEYS.length - 1].t;
 
+    const AUDIO_CUES = [
+      { id: 'intro',  tStart: 0.2,   tEnd: 13.6,  src: './audio/00_intro.mp3' },
+      { id: 'm1',     tStart: 13.8,  tEnd: 37.0,  src: './audio/01_feb2022.mp3' },
+      { id: 'm2',     tStart: 40.4,  tEnd: 73.0,  src: './audio/02_sept2022.mp3' },
+      { id: 'm3',     tStart: 76.6,  tEnd: 104.0, src: './audio/03_2023_25.mp3' },
+      { id: 'm4',     tStart: 107.4, tEnd: 130.0, src: './audio/04_feb2026.mp3' },
+      { id: 'm5',     tStart: 133.4, tEnd: 156.3, src: './audio/05_ende2026.mp3' },
+      { id: 'finale', tStart: 159.8, tEnd: 179.2, src: './audio/06_fazit.mp3' }
+    ];
+
+    const audioCache = new Map();
+    AUDIO_CUES.forEach((cue) => {
+      const a = new Audio(cue.src);
+      a.preload = 'auto';
+      audioCache.set(cue.id, a);
+    });
+
     let cinemaPlaying = false;
     let cinemaTime = 0;
+    let audioEnabled = true;
+    let activeCueId = null;
+
+    function stopAllAudio() {
+      audioCache.forEach((a) => {
+        a.pause();
+        try { a.currentTime = 0; } catch (_) {}
+      });
+      activeCueId = null;
+    }
+
+    function pauseActiveAudio() {
+      if (!activeCueId) return;
+      const a = audioCache.get(activeCueId);
+      if (a) a.pause();
+    }
+
+    function syncAudioToCinemaTime(tSec) {
+      if (!cinemaPlaying || !audioEnabled) return;
+      const cue = AUDIO_CUES.find((c) => tSec >= c.tStart && tSec < c.tEnd);
+      if (!cue) {
+        if (activeCueId) {
+          const prev = audioCache.get(activeCueId);
+          if (prev && !prev.paused) prev.pause();
+          activeCueId = null;
+        }
+        return;
+      }
+
+      if (activeCueId !== cue.id) {
+        if (activeCueId) {
+          const prev = audioCache.get(activeCueId);
+          if (prev) {
+            prev.pause();
+            try { prev.currentTime = 0; } catch (_) {}
+          }
+        }
+        activeCueId = cue.id;
+        const nextAudio = audioCache.get(cue.id);
+        if (nextAudio) {
+          const offset = Math.max(0, tSec - cue.tStart);
+          try {
+            if (isFinite(nextAudio.duration) && offset < nextAudio.duration - 0.3) {
+              nextAudio.currentTime = offset;
+            } else {
+              nextAudio.currentTime = 0;
+            }
+          } catch (_) {}
+          nextAudio.muted = !audioEnabled;
+          nextAudio.play().catch(() => {});
+        }
+      } else {
+        const curAudio = audioCache.get(cue.id);
+        if (curAudio && curAudio.paused && !curAudio.ended) {
+          curAudio.muted = !audioEnabled;
+          curAudio.play().catch(() => {});
+        }
+      }
+    }
+
+    function syncAudioButtonUI() {
+      audioToggleBtn.classList.toggle('is-muted', !audioEnabled);
+      audioToggleBtn.setAttribute('aria-pressed', audioEnabled ? 'true' : 'false');
+      audioToggleBtn.textContent = audioEnabled ? '🔊' : '🔇';
+    }
+
+    function toggleAudio() {
+      audioEnabled = !audioEnabled;
+      syncAudioButtonUI();
+      if (!audioEnabled) {
+        pauseActiveAudio();
+      } else if (cinemaPlaying) {
+        syncAudioToCinemaTime(cinemaTime);
+      }
+    }
 
     function formatClock(sec) {
       const s = Math.max(0, Math.round(sec));
@@ -1905,7 +2344,7 @@
 
     function cinemaTimeForProgress(pVal) {
       if (pVal <= 0.005) return 0;
-      if (pVal >= 0.96) return 0; // am Ende: sauber von vorne starten
+      if (pVal >= 0.96) return 0;
       for (let i = 0; i < CINEMA_KEYS.length - 1; i++) {
         const k0 = CINEMA_KEYS[i];
         const k1 = CINEMA_KEYS[i + 1];
@@ -1926,43 +2365,59 @@
       cinemaTimeEl.classList.toggle('is-visible', cinemaPlaying);
       if (cinemaPlaying) {
         cinemaTimeEl.textContent = `${formatClock(cinemaTime)} / ${formatClock(CINEMA_TOTAL)}`;
-        timelineHint.textContent = 'KINO-MODUS · LEERTASTE ODER SCROLLEN ZUM PAUSIEREN';
+        timelineHint.textContent = 'KINO-MODUS · LEERTASTE PAUSE · M TON · SCROLLEN ÜBERNIMMT';
         timelineHint.style.opacity = '0.82';
       } else {
-        timelineHint.textContent = 'LANGSAM SCROLLEN ODER ▶ FILM STARTEN';
+        timelineHint.textContent = 'LANGSAM SCROLLEN ODER ▶ FILM MIT STIMME STARTEN';
       }
     }
 
     function startCinema(fromStart = false) {
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       const curP = THREE.MathUtils.clamp(window.scrollY / maxScroll, 0, 1);
-      cinemaTime = fromStart ? 0.6 : (curP < 0.02 ? 1.2 : cinemaTimeForProgress(curP));
+      if (fromStart || curP >= 0.96) {
+        stopAllAudio();
+        cinemaTime = 0.25;
+      } else if (curP < 0.02) {
+        stopAllAudio();
+        cinemaTime = 0.25;
+      } else {
+        // Nahtlos ab der aktuellen Stelle (inkl. zugehörigem Voiceover-Segment) weiterlaufen
+        const mappedT = cinemaTimeForProgress(curP);
+        if (Math.abs(mappedT - cinemaTime) > 1.5) {
+          stopAllAudio();
+          cinemaTime = mappedT;
+        }
+      }
       cinemaPlaying = true;
       syncCinemaUI();
+      syncAudioToCinemaTime(cinemaTime);
     }
 
-    function pauseCinema() {
+    function pauseCinema(resetAudio = false) {
+      if (resetAudio) stopAllAudio();
+      else pauseActiveAudio();
       if (!cinemaPlaying) return;
       cinemaPlaying = false;
       syncCinemaUI();
     }
 
     function toggleCinema() {
-      if (cinemaPlaying) pauseCinema();
+      if (cinemaPlaying) pauseCinema(false);
       else startCinema(false);
     }
 
     function scrollToProgress(targetP) {
-      pauseCinema();
+      pauseCinema(true);
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       window.scrollTo({ top: targetP * maxScroll, behavior: 'smooth' });
     }
 
-    // Sobald der Nutzer selbst scrollt oder wischt, übergibt der Kino-Modus sofort und ruckelfrei
-    window.addEventListener('wheel', () => { if (cinemaPlaying) pauseCinema(); }, { passive: true });
-    window.addEventListener('touchstart', () => { if (cinemaPlaying) pauseCinema(); }, { passive: true });
+    window.addEventListener('wheel', () => { if (cinemaPlaying) pauseCinema(true); }, { passive: true });
+    window.addEventListener('touchstart', () => { if (cinemaPlaying) pauseCinema(true); }, { passive: true });
 
     cinemaToggleBtn.addEventListener('click', toggleCinema);
+    audioToggleBtn.addEventListener('click', toggleAudio);
     document.getElementById('startCinemaBtn').addEventListener('click', () => startCinema(true));
     document.getElementById('replayCinemaBtn').addEventListener('click', () => {
       window.scrollTo({ top: 0, behavior: 'instant' });
@@ -1985,11 +2440,15 @@
     document.getElementById('jumpSourcesBtn').addEventListener('click', () => scrollToProgress(1.0));
     document.getElementById('replayBtn').addEventListener('click', () => scrollToProgress(0.0));
 
-    // Pfeiltasten, Ziffern 1–5 & Leertaste (Play/Pause)
+    // Pfeiltasten, Ziffern 1–5, Leertaste (Play/Pause) & M (Ton an/aus)
     window.addEventListener('keydown', (e) => {
       if (e.code === 'Space' && !e.target.closest('a, button')) {
         e.preventDefault();
         toggleCinema();
+        return;
+      }
+      if ((e.key === 'm' || e.key === 'M') && !e.target.closest('input, textarea')) {
+        toggleAudio();
         return;
       }
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
@@ -2026,20 +2485,19 @@
     const introHero = document.getElementById('introHero');
     const finalePanel = document.getElementById('finalePanel');
 
-    // Jede schwebende Info-Karte kennt ihren exakten 3D-Anker auf der Karte + bevorzugte Ablage (dx, dy)
     const CALLOUT_DEFS = [
       {
         id: 'm1',
         el: document.getElementById('co-m1'),
-        anchor3D: latLonToVec3(50.45, 30.52, 0.14), // direkt an Kyjiw
-        offsetDesktop: [-270, -135],
+        anchor3D: latLonToVec3(50.45, 30.52, 0.14),
+        offsetDesktop: [-335, -75],
         color: '#5ecbff',
         weightFn: (p) => windowWeight(p, 0.075, 0.125, 0.215, 0.265)
       },
       {
         id: 'm2',
         el: document.getElementById('co-m2'),
-        anchor3D: latLonToVec3(45.32, 36.15, 0.16), // Ostkante Krim-Geofence -> Karte rechts im freien Raum (Odesa & Drohne bleiben 100 % frei!)
+        anchor3D: latLonToVec3(45.32, 36.15, 0.16),
         offsetDesktop: [295, -55],
         color: '#ff7357',
         weightFn: (p) => windowWeight(p, 0.255, 0.300, 0.385, 0.435)
@@ -2047,7 +2505,7 @@
       {
         id: 'm3a',
         el: document.getElementById('co-m3a'),
-        anchor3D: latLonToVec3(49.84, 24.40, 0.12), // direkt an Polen/West-Ukraine
+        anchor3D: latLonToVec3(49.84, 24.40, 0.12),
         offsetDesktop: [-265, 88],
         color: '#5ecbff',
         weightFn: (p) => windowWeight(p, 0.435, 0.480, 0.565, 0.612)
@@ -2055,15 +2513,15 @@
       {
         id: 'm3b',
         el: document.getElementById('co-m3b'),
-        anchor3D: starshieldArc.curve.getPoint(0.62), // direkt am goldenen Starshield-Orbit!
-        offsetDesktop: [225, -45],
+        anchor3D: starshieldArc.curve.getPoint(0.62),
+        offsetDesktop: [305, -45],
         color: '#f2bf5e',
         weightFn: (p) => windowWeight(p, 0.455, 0.495, 0.565, 0.612)
       },
       {
         id: 'm4',
         el: document.getElementById('co-m4'),
-        anchor3D: latLonToVec3(48.35, 39.35, 0.14), // Ostkante der erloschenen russischen Terminals -> Karte rechts im freien Raum (Ukraine & Whitelist-Badge bleiben 100 % frei!)
+        anchor3D: latLonToVec3(48.35, 39.35, 0.14),
         offsetDesktop: [275, -65],
         color: '#5ecbff',
         weightFn: (p) => windowWeight(p, 0.608, 0.650, 0.735, 0.780)
@@ -2071,14 +2529,13 @@
       {
         id: 'm5',
         el: document.getElementById('co-m5'),
-        anchor3D: speedBreakPt.clone(), // direkt am 160-km/h-Knickpunkt -> Karte links-unten im freien Raum (kein Overlap mit Kyjiw oder Orbits!)
+        anchor3D: speedBreakPt.clone(),
         offsetDesktop: [-355, 130],
         color: '#ffb84d',
         weightFn: (p) => windowWeight(p, 0.775, 0.815, 0.892, 0.930)
       }
     ];
 
-    // SVG-Linien & Zielringe einmal anlegen
     const svgNs = 'http://www.w3.org/2000/svg';
     const calloutVisuals = CALLOUT_DEFS.map((def) => {
       const g = document.createElementNS(svgNs, 'g');
@@ -2102,7 +2559,6 @@
       return { def, g, line, ring, dot };
     });
 
-    // 3D-Orts- & Telemetrie-Badges
     const LABEL_ITEMS = [
       { el: document.getElementById('lblUkraine'), pos: latLonToVec3(48.85, 31.1, 0.12), w: (p) => 1 - ramp01(p, 0.91, 0.97) },
       { el: document.getElementById('lblPoland'),  pos: latLonToVec3(51.5, 20.6, 0.10),  w: (p) => windowWeight(p, 0.0, 0.02, 0.22, 0.28) + windowWeight(p, 0.42, 0.47, 0.58, 0.62) },
@@ -2113,9 +2569,10 @@
       { el: document.getElementById('lblSevastopol'), pos: latLonToVec3(44.62, 33.52, 0.10), w: (p) => windowWeight(p, 0.25, 0.30, 0.39, 0.43) },
 
       { el: document.getElementById('badgeViasat'),    pos: viasatBreakPt.clone().add(new THREE.Vector3(0.95, 0.14, 0.0)), w: (p) => windowWeight(p, 0.08, 0.12, 0.215, 0.26) },
-      { el: document.getElementById('badgeStarlink'),  pos: starlinkArcs[1].curve.getPoint(0.32), w: (p) => windowWeight(p, 0.11, 0.16, 0.24, 0.28) + windowWeight(p, 0.43, 0.48, 0.74, 0.78) },
+      { el: document.getElementById('badgeStarlink'),  pos: starlinkArcs[1].curve.getPoint(0.45), w: (p) => windowWeight(p, 0.11, 0.16, 0.24, 0.28) + windowWeight(p, 0.43, 0.48, 0.74, 0.78) },
       { el: document.getElementById('badgeStarshield'),pos: starshieldArc.curve.getPoint(0.45), w: (p) => windowWeight(p, 0.77, 0.81, 0.89, 0.93) },
       { el: document.getElementById('badgeCrimea'),    pos: latLonToVec3(44.05, 34.7, 0.24), w: (p) => windowWeight(p, 0.26, 0.30, 0.39, 0.43) },
+      { el: document.getElementById('badgeFleet'),     pos: latLonToVec3(45.22, 34.15, 0.22), w: (p) => windowWeight(p, 0.27, 0.31, 0.39, 0.43) },
       { el: document.getElementById('badgeDroneStop'), pos: navalEndPt.clone().add(new THREE.Vector3(-0.62, -0.22, 0.14)), w: (p) => windowWeight(p, 0.28, 0.32, 0.39, 0.43) },
       { el: document.getElementById('badgeWhitelist'), pos: latLonToVec3(49.45, 33.3, 0.24), w: (p) => windowWeight(p, 0.62, 0.66, 0.74, 0.78) },
       { el: document.getElementById('badgeShahed'),    pos: shahedCurve.getPoint(0.38), w: (p) => windowWeight(p, 0.78, 0.82, 0.89, 0.93) },
@@ -2270,11 +2727,12 @@
           cinemaTime = CINEMA_TOTAL;
           scrollTarget = 1.0;
           window.scrollTo(0, maxScroll);
-          pauseCinema();
+          pauseCinema(true);
         } else {
           scrollTarget = sampleCinemaProgress(cinemaTime);
           window.scrollTo(0, scrollTarget * maxScroll);
           cinemaTimeEl.textContent = `${formatClock(cinemaTime)} / ${formatClock(CINEMA_TOTAL)}`;
+          syncAudioToCinemaTime(cinemaTime);
         }
       } else {
         scrollTarget = THREE.MathUtils.clamp(window.scrollY / maxScroll, 0, 1);
@@ -2297,7 +2755,11 @@
       const m4W = windowWeight(p, 0.60, 0.66, 0.74, 0.80);
       const m5W = windowWeight(p, 0.76, 0.81, 0.90, 0.94);
 
-      // ---- [M1] GEBROCHENER VIASAT-STRAHL (RUHIG BLEIBEND) + CYAN-AKTIVIERUNGSWELLE ----
+      // ---- [M1] HOHER VIASAT-PARABOLSATELLIT + GEBROCHENER STRAHL + CYAN-WELLE ----
+      viasatSat.setOpacity(m1W);
+      if (m1W > 0.02) {
+        viasatSat.group.rotateY(dt * 0.15);
+      }
       viasatTopMat.opacity = m1W * 0.74 * gentleBreath;
       viasatLowMat.opacity = m1W * 0.42 * gentleBreath;
       viasatBreakMarker.setOpacity(m1W * 0.92 * gentleBreath);
@@ -2331,26 +2793,30 @@
 
       backboneMats.forEach((m) => { m.opacity = 0.12 + 0.24 * ramp01(p, 0.14, 0.26); });
 
-      // ---- [M2] KRIM-SPERRWAND & RUHIGER SPERR-MARKER VOR DER GRENZE ----
+      // ---- [M2] KRIM-SPERRWAND, 3D-SEEDROHNE & SCHWARZMEERFLOTTE VOR SEWASTOPOL ----
       crimeaFill.material.opacity = 0.24 + m2W * 0.38 * gentleBreath;
       crimeaFenceOuter.material.opacity = 0.36 + m2W * 0.58;
       crimeaCurtain.material.uniforms.uTime.value = t;
       crimeaCurtain.material.uniforms.uOpacity.value = 0.12 + m2W * 0.78;
 
+      fleetShips.forEach((ship) => ship.setOpacity(m2W * 0.96));
       navalDroneMat.opacity = m2W * 0.85;
       navalStopMarker.setOpacity(m2W * 0.94 * gentleBreath);
       navalStopMarker.group.lookAt(camera.position);
       if (m2W > 0.02) {
-        // Sehr ruhiges, langsames Gleiten der Seedrohne bis zum festen Sperr-Punkt
-        const cyc = (t * 0.16) % 1.0;
-        const posT = Math.min(1.0, cyc * 1.25);
-        navalDroneDot.position.copy(navalDroneCurve.getPoint(posT));
-        navalDroneDotMat.opacity = m2W * (posT >= 0.99 ? 0.45 : 0.92);
+        const cyc = (t * 0.14) % 1.0;
+        const posT = Math.min(0.995, cyc * 1.22);
+        const curPos = navalDroneCurve.getPoint(posT);
+        const nextPos = navalDroneCurve.getPoint(Math.min(1.0, posT + 0.01));
+        navalDroneModel.group.position.copy(curPos);
+        navalDroneModel.group.up.copy(surfaceNormalAt(curPos));
+        navalDroneModel.group.lookAt(nextPos);
+        navalDroneModel.setOpacity(m2W * (posT >= 0.985 ? 0.55 : 1.0));
       } else {
-        navalDroneDotMat.opacity = 0;
+        navalDroneModel.setOpacity(0);
       }
 
-      // ---- [M3] POLEN-VERSORGUNGSPULSE + STARLINK & GOLDENER STARSHIELD-ORBIT ----
+      // ---- [M3] POLEN-DISHES, STARLINK V2-MINI & STARSHIELD + GOLD-LASER-MESH ----
       polandArcMats.forEach((m) => { m.opacity = m3W * 0.54; });
       polandPulses.forEach((pp) => {
         pp.mat.opacity = m3W * 0.9;
@@ -2359,12 +2825,19 @@
           pp.mesh.position.copy(pp.curve.getPoint(prog));
         }
       });
+      groundDishes.forEach((d) => d.setOpacity(m3W * 0.95));
 
       const slActive = 0.35 + 0.65 * ramp01(p, 0.10, 0.18);
       starlinkArcs.forEach((a, i) => { a.mat.opacity = ([0.42, 0.62, 0.34][i]) * slActive; });
       starlinkSats.forEach((s) => {
         s.t = (s.t + dt * s.speed) % 1;
-        s.mesh.position.copy(starlinkArcs[s.arcIdx].curve.getPoint(s.t));
+        const curve = starlinkArcs[s.arcIdx].curve;
+        const pos = curve.getPoint(s.t);
+        const ahead = curve.getPoint((s.t + 0.01) % 1);
+        s.sat.group.position.copy(pos);
+        s.sat.group.up.copy(surfaceNormalAt(pos));
+        s.sat.group.lookAt(ahead);
+        s.sat.setOpacity(slActive);
       });
       starlinkBeams.forEach((b, i) => {
         b.mat.opacity = slActive * (0.28 + 0.08 * Math.sin(t * 1.3 + i * 1.1));
@@ -2372,13 +2845,24 @@
 
       const starshieldW = ramp01(p, 0.43, 0.49) * (1 - 0.55 * m4W);
       starshieldArc.mat.opacity = starshieldW * 0.78;
-      satGoldMat.opacity = starshieldW;
-      satGoldRingMat.opacity = starshieldW * 0.65;
-      starshieldSats.forEach((s) => {
+      const laserAttr = starshieldLaserGeo.attributes.position;
+      starshieldSats.forEach((s, i) => {
         s.t = (s.t + dt * s.speed) % 1;
-        s.mesh.position.copy(starshieldArc.curve.getPoint(s.t));
-        s.mesh.lookAt(camera.position);
+        const pos = starshieldArc.curve.getPoint(s.t);
+        const ahead = starshieldArc.curve.getPoint((s.t + 0.01) % 1);
+        s.sat.group.position.copy(pos);
+        s.sat.group.up.copy(surfaceNormalAt(pos));
+        s.sat.group.lookAt(ahead);
+        s.sat.setOpacity(starshieldW);
+        if (i < 3) {
+          const nextPos = starshieldArc.curve.getPoint((starshieldSats[i + 1].t) % 1);
+          laserAttr.setXYZ(i * 2, pos.x, pos.y, pos.z);
+          laserAttr.setXYZ(i * 2 + 1, nextPos.x, nextPos.y, nextPos.z);
+        }
       });
+      laserAttr.needsUpdate = true;
+      starshieldLaserMat.opacity = starshieldW * 0.52;
+
       starshieldBeams.forEach((b, i) => {
         b.mat.opacity = starshieldW * (0.34 + 0.08 * Math.sin(t * 1.5 + i));
       });
@@ -2390,7 +2874,6 @@
       ruColorCur.copy(ruColorActive).lerp(ruColorDead, ruBlocked);
       ruDiscMat.color.copy(ruColorCur);
 
-      // Vor Whitelist: durchgehender roter Strahl; ab Whitelist: sichtbarer abgerissener Stummel + ruhiges rotes X!
       const ruActiveLink = ruVis * (1 - ruBlocked);
       const ruCutLink = m4W * ruBlocked;
       ruUplinks.forEach((u, i) => {
@@ -2412,29 +2895,34 @@
       }
       ruInstanced.instanceMatrix.needsUpdate = true;
 
-      // Ruhige Cyan-Whitelist-Filterbarriere entlang der Frontlinie
       whitelistCurtain.material.uniforms.uTime.value = t;
       whitelistCurtain.material.uniforms.uOpacity.value = m4W * 0.82;
       whitelistLine.material.opacity = m4W * 0.92 * gentleBreath;
 
-      // ---- [M5] SHAHED-ANGRIFF VS. ABFANGDROHNE + RUHIGER ~160-KM/H-BRUCHPUNKT ----
+      // ---- [M5] 3D-SHAHED-DELTAFLÜGEL VS. 3D-ABFANGDROHNE + ~160-KM/H-BRUCHPUNKT ----
       shahedMat.opacity = m5W * 0.72;
-      shahedDotMat.opacity = m5W;
       interceptorOkMat.opacity = m5W * 0.90;
       interceptorDropMat.opacity = m5W * 0.72;
-      interceptorDotMat.opacity = m5W;
       speedBreakMarker.setOpacity(m5W * 0.95 * gentleBreath);
       speedBreakMarker.group.lookAt(camera.position);
 
       if (m5W > 0.02) {
-        const shProg = (t * 0.16) % 1;
-        shahedDot.position.copy(shahedCurve.getPoint(shProg));
+        const shProg = (t * 0.15) % 0.985;
+        const shPos = shahedCurve.getPoint(shProg);
+        const shAhead = shahedCurve.getPoint(Math.min(1.0, shProg + 0.012));
+        shahedModel.group.position.copy(shPos);
+        shahedModel.group.up.copy(surfaceNormalAt(shPos));
+        shahedModel.group.lookAt(shAhead);
+        shahedModel.setOpacity(m5W);
 
-        const drProg = (t * 0.20) % 1;
-        let drPos;
+        const drProg = (t * 0.19) % 1;
+        let drPos, drAhead;
         if (drProg < 0.62) {
-          drPos = interceptorOkCurve.getPoint(drProg / 0.62);
-          interceptorDotMat.color.setHex(0xffe08a);
+          const f = drProg / 0.62;
+          drPos = interceptorOkCurve.getPoint(f);
+          drAhead = interceptorOkCurve.getPoint(Math.min(1.0, f + 0.015));
+          interceptorModel.bodyMat.color.setHex(0xffe49c);
+          interceptorModel.bodyMat.emissive.setHex(0xd69628);
           const satPt = starshieldArc.curve.getPoint(0.55);
           const posAttr = interceptorBeamGeo.attributes.position;
           posAttr.setXYZ(0, drPos.x, drPos.y, drPos.z);
@@ -2442,12 +2930,20 @@
           posAttr.needsUpdate = true;
           interceptorBeamMat.opacity = m5W * 0.76;
         } else {
-          drPos = interceptorDropCurve.getPoint((drProg - 0.62) / 0.38);
-          interceptorDotMat.color.setHex(0xff6b4a);
+          const f = (drProg - 0.62) / 0.38;
+          drPos = interceptorDropCurve.getPoint(f);
+          drAhead = interceptorDropCurve.getPoint(Math.min(1.0, f + 0.02));
+          interceptorModel.bodyMat.color.setHex(0xff7854);
+          interceptorModel.bodyMat.emissive.setHex(0xb83018);
           interceptorBeamMat.opacity = 0.0;
         }
-        interceptorDot.position.copy(drPos);
+        interceptorModel.group.position.copy(drPos);
+        interceptorModel.group.up.copy(surfaceNormalAt(drPos));
+        interceptorModel.group.lookAt(drAhead);
+        interceptorModel.setOpacity(m5W);
       } else {
+        shahedModel.setOpacity(0);
+        interceptorModel.setOpacity(0);
         interceptorBeamMat.opacity = 0.0;
       }
 
